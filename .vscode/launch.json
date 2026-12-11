@@ -5,7 +5,7 @@
       "name": "edu.Api",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build",
+      "preLaunchTask": "build-edu-api",
       "program": "${workspaceFolder}/src/apps/edu/edu.Api/bin/Debug/net8.0/edu.Api.dll",
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/edu/edu.Api",
@@ -27,7 +27,7 @@
       "name": "edu.Worker",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build",
+      "preLaunchTask": "build-edu-worker",
       "program": "${workspaceFolder}/src/apps/edu/edu.Worker/bin/Debug/net8.0/edu.Worker.dll",
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/edu/edu.Worker",
@@ -47,7 +47,7 @@
       "name": "rms.Api",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build",
+      "preLaunchTask": "build-rms-api",
       "program": "${workspaceFolder}/src/apps/rms/rms.Api/bin/Debug/net8.0/rms.Api.dll",
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/rms/rms.Api",
@@ -69,7 +69,7 @@
       "name": "rms.Worker",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build",
+      "preLaunchTask": "build-rms-worker",
       "program": "${workspaceFolder}/src/apps/rms/rms.Worker/bin/Debug/net8.0/rms.Worker.dll",
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/rms/rms.Worker",
@@ -89,7 +89,7 @@
       "name": "hms.Api",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build",
+      "preLaunchTask": "build-hms-api",
       "program": "${workspaceFolder}/src/apps/hms/hms.Api/bin/Debug/net8.0/hms.Api.dll",
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/hms/hms.Api",
@@ -111,7 +111,7 @@
       "name": "hms.Worker",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build",
+      "preLaunchTask": "build-hms-worker",
       "program": "${workspaceFolder}/src/apps/hms/hms.Worker/bin/Debug/net8.0/hms.Worker.dll",
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/hms/hms.Worker",
@@ -131,7 +131,7 @@
       "name": "tms.Api",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build",
+      "preLaunchTask": "build-tms-api",
       "program": "${workspaceFolder}/src/apps/tms/tms.Api/bin/Debug/net8.0/tms.Api.dll",
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/tms/tms.Api",
@@ -153,7 +153,7 @@
       "name": "tms.Worker",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build",
+      "preLaunchTask": "build-tms-worker",
       "program": "${workspaceFolder}/src/apps/tms/tms.Worker/bin/Debug/net8.0/tms.Worker.dll",
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/tms/tms.Worker",
@@ -190,32 +190,28 @@
       "configurations": [
         "edu.Api",
         "edu.Worker"
-      ],
-      "preLaunchTask": "build-edu"
+      ]
     },
     {
       "name": "rms Api+Worker",
       "configurations": [
         "rms.Api",
         "rms.Worker"
-      ],
-      "preLaunchTask": "build-rms"
+      ]
     },
     {
       "name": "hms Api+Worker",
       "configurations": [
         "hms.Api",
         "hms.Worker"
-      ],
-      "preLaunchTask": "build-hms"
+      ]
     },
     {
       "name": "tms Api+Worker",
       "configurations": [
         "tms.Api",
         "tms.Worker"
-      ],
-      "preLaunchTask": "build-tms"
+      ]
     }
   ]
 }
