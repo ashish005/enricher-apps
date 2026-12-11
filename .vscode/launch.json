@@ -22,9 +22,9 @@
         "engineLogging": false
       },
       "env": {
-        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}",
+        "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
         "ASPNETCORE_URLS": "http://+:8080",
-        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}"
+        "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}"
       }
     },
     {
@@ -48,8 +48,8 @@
         "engineLogging": false
       },
       "env": {
-        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}",
-        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}"
+        "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
+        "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}"
       }
     },
     {
@@ -73,9 +73,9 @@
         "engineLogging": false
       },
       "env": {
-        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}",
+        "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
         "ASPNETCORE_URLS": "http://+:8081",
-        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}"
+        "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}"
       }
     },
     {
@@ -99,8 +99,8 @@
         "engineLogging": false
       },
       "env": {
-        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}",
-        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}"
+        "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
+        "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}"
       }
     },
     {
@@ -124,9 +124,9 @@
         "engineLogging": false
       },
       "env": {
-        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}",
+        "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
         "ASPNETCORE_URLS": "http://+:8082",
-        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}"
+        "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}"
       }
     },
     {
@@ -150,8 +150,8 @@
         "engineLogging": false
       },
       "env": {
-        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}",
-        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}"
+        "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
+        "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}"
       }
     },
     {
@@ -175,9 +175,9 @@
         "engineLogging": false
       },
       "env": {
-        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}",
+        "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
         "ASPNETCORE_URLS": "http://+:8083",
-        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}"
+        "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}"
       }
     },
     {
@@ -201,8 +201,8 @@
         "engineLogging": false
       },
       "env": {
-        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}",
-        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}"
+        "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
+        "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}"
       }
     }
   ],
@@ -248,20 +248,6 @@
         "tms.Api",
         "tms.Worker"
       ]
-    }
-  ],
-  "inputs": [
-    {
-      "id": "hostingEnvironment",
-      "description": "Hosting environment",
-      "type": "pickString",
-      "options": [
-        "Development",
-        "QA",
-        "UAT",
-        "Production"
-      ],
-      "default": "Development"
     }
   ]
 }

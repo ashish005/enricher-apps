@@ -29,5 +29,6 @@
   },
   "csharp.debug.logging": {
     "moduleLoad": false
-  }
+  },
+  "enricher.hostingEnvironment": "Development"
 }
