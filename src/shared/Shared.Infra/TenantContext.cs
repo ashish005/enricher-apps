@@ -24,7 +24,6 @@ public interface ITenantContext
     void SetSystemForTenantContext(Guid orgId, Guid orgBranchId, Guid systemUserId);
 
     void Clear();
-    string GetDocPath();
 }
 
 public sealed class TenantContext : ITenantContext
@@ -183,11 +182,6 @@ public sealed class TenantContext : ITenantContext
         {
             throw SecurityErrors.TenantAccessDenied();
         }
-    }
-
-    public string GetDocPath()
-    {
-        return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Enricher");
     }
 
     private void ValidateTenant(Guid? orgId, Guid? orgBranchId)

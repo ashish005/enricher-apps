@@ -28,7 +28,7 @@ public abstract class BaseRepository<T, TKey> : IBaseRepository<T, TKey> where T
         dbSet = _context.Set<T>();
     }
 
-    public virtual async Task<T> GetAsync(TKey id, CancellationToken ct) => await _context.Set<T>().FindAsync(id, ct);
+    public virtual async Task<T> GetAsync(TKey id, CancellationToken ct) => await _context.Set<T>().FindAsync(id, ct)!;
 
     public virtual async Task AddRangeAsync(IEnumerable<T> lst, CancellationToken ct) => await _context.Set<T>().AddRangeAsync(lst, ct);
 
@@ -41,7 +41,7 @@ public abstract class BaseRepository<T, TKey> : IBaseRepository<T, TKey> where T
     }
 
     public virtual async Task<T> FirstOrDefaultAsync(Expression<Func<T, bool>> match, CancellationToken ct) =>
-        await _context.Set<T>().Where(match).FirstOrDefaultAsync(ct);
+        await _context.Set<T>().Where(match).FirstOrDefaultAsync(ct)!;
 
     public async Task<int> CountAsync(Expression<Func<T, bool>> whereClause, CancellationToken ct) =>
         await _context.Set<T>().Where(whereClause).AsNoTracking().CountAsync(ct);

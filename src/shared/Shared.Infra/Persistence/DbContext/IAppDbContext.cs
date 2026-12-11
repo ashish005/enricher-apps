@@ -64,13 +64,12 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
                 await action(ct);
                 await transaction.CommitAsync(ct);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 await transaction.RollbackAsync(CancellationToken.None);
                 throw;
             }
         });
-    }
 
     public async Task<T> ExecuteStrategyAsync<T>(Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken = default)
     {
@@ -103,7 +102,7 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
             await SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             await transaction.RollbackAsync(CancellationToken.None);
             throw;
@@ -252,8 +251,8 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
         command.CommandText = sql;
         var transaction = Database.CurrentTransaction;
         if (transaction is not null) command.Transaction = transaction.GetDbTransaction();
-        AddParameter(command, "orgUnitId", _tenantContext.OrgId);
-        AddParameter(command, "orgBranchId", _tenantContext.OrgBranchId);
+        AddParameter(command, "orgUnitId", _tenantContext.OrgId!);
+        AddParameter(command, "orgBranchId", _tenantContext.OrgBranchId!);
         AddParameter(command, "voucherTypeId", voucherTypeId);
         AddParameter(command, "financialYear", financialYear);
         AddParameter(command, "startingSequence", startingSequence);
