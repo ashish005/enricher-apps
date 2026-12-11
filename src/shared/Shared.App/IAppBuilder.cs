@@ -1,12 +1,17 @@
+using System.Net.Mime;
+using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 public static partial class DependencyInjection
 {
-    public static void AddCoreBuilder(this IApplicationBuilder app)
+    public static void AddCoreBuilder(this WebApplication app)
     {
         IWebHostEnvironment env = app.Environment;
 
-        // Configure the HTTP request pipeline.
         if (env.IsDevelopment())
         {
             app.UseSwagger();
@@ -16,11 +21,26 @@ public static partial class DependencyInjection
         }
         else
         {
-            //app.Logger.LogInformation("Adding non-Development middleware...");
             app.UseHsts();
         }
 
-        app.UseHealthChecks("/health", new HealthCheckOptions
+        app.Use(async (context, next) =>
+        {
+            if (HttpMethods.IsOptions(context.Request.Method))
+            {
+                context.Response.StatusCode = StatusCodes.Status204NoContent;
+                return;
+            }
+            await next(context);
+        });
+
+        app.UseHttpsRedirection();
+        app.UseCors();
+
+        app.UseAuthentication();
+        app.UseAuthorization();
+
+        app.MapHealthChecks("/health", new HealthCheckOptions
         {
             ResponseWriter = async (context, report) =>
             {
@@ -34,28 +54,10 @@ public static partial class DependencyInjection
                     })
                 };
                 context.Response.ContentType = MediaTypeNames.Application.Json;
-                await context.Response.WriteAsync(JsonConvert.SerializeObject(result));
+                await context.Response.WriteAsync(JsonSerializer.Serialize(result));
             }
-        });
+        }).AllowAnonymous();
 
-        // ✅ Allow preflight OPTIONS to skip authentication
-        app.Use(async (context, next) =>
-        {
-            if (context.Request.Method == HttpMethods.Options)
-            {
-                context.Response.StatusCode = StatusCodes.Status204NoContent;
-                return;
-            }
-            await next(context);
-        });
-
-        app.UseHttpsRedirection();
-        app.MapHealthChecks("/health").AllowAnonymous();
-
-        app.UseCors();
-
-        app.UseAuthentication();
-        app.UseAuthorization();
         app.MapControllers();
     }
 }

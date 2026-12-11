@@ -1,13 +1,17 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Shared.App.Identity;
+using Microsoft.IdentityModel.Tokens;
 using Shared.App;
+using Shared.App.Identity;
 
 namespace Microsoft.Extensions.DependencyInjection
 {
     public static partial class DependencyInjection
     {
-        public static void RegisterAppServices(this IServiceCollection services, IConfiguration configuration)
+        public static void RegisterAppServices(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
         {
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen();
@@ -16,6 +20,7 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddCors();
             services.AddMemoryCache();
             services.AddProblemDetails();
+            services.AddHttpContextAccessor();
 
             services
                 .AddOptions<IdentityAuthenticationOptions>()
@@ -33,7 +38,7 @@ namespace Microsoft.Extensions.DependencyInjection
                 {
                     options.Authority = authority;
                     options.Audience = audience;
-                    options.RequireHttpsMetadata = builder.Environment.IsProduction();
+                    options.RequireHttpsMetadata = !environment.IsDevelopment();
                     options.MapInboundClaims = false;
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
