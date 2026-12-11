@@ -21,6 +21,11 @@
       },
       "presentation": {
         "hidden": true
+      },
+      "logging": {
+        "moduleLoad": false,
+        "threadExit": false,
+        "engineLogging": false
       }
     },
     {
@@ -41,6 +46,11 @@
       },
       "presentation": {
         "hidden": true
+      },
+      "logging": {
+        "moduleLoad": false,
+        "threadExit": false,
+        "engineLogging": false
       }
     },
     {
@@ -63,6 +73,11 @@
       },
       "presentation": {
         "hidden": true
+      },
+      "logging": {
+        "moduleLoad": false,
+        "threadExit": false,
+        "engineLogging": false
       }
     },
     {
@@ -83,6 +98,11 @@
       },
       "presentation": {
         "hidden": true
+      },
+      "logging": {
+        "moduleLoad": false,
+        "threadExit": false,
+        "engineLogging": false
       }
     },
     {
@@ -105,6 +125,11 @@
       },
       "presentation": {
         "hidden": true
+      },
+      "logging": {
+        "moduleLoad": false,
+        "threadExit": false,
+        "engineLogging": false
       }
     },
     {
@@ -125,6 +150,11 @@
       },
       "presentation": {
         "hidden": true
+      },
+      "logging": {
+        "moduleLoad": false,
+        "threadExit": false,
+        "engineLogging": false
       }
     },
     {
@@ -147,6 +177,11 @@
       },
       "presentation": {
         "hidden": true
+      },
+      "logging": {
+        "moduleLoad": false,
+        "threadExit": false,
+        "engineLogging": false
       }
     },
     {
@@ -167,6 +202,11 @@
       },
       "presentation": {
         "hidden": true
+      },
+      "logging": {
+        "moduleLoad": false,
+        "threadExit": false,
+        "engineLogging": false
       }
     }
   ],

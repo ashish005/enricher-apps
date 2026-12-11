@@ -26,5 +26,8 @@
   "terminal.integrated.env.osx": {
     "ASPNETCORE_ENVIRONMENT": "Development",
     "DOTNET_ENVIRONMENT": "Development"
+  },
+  "csharp.debug.logging": {
+    "moduleLoad": false
   }
 }
