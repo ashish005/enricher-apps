@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <AnalysisLevel>latest</AnalysisLevel>
+  </PropertyGroup>
+  <PropertyGroup>
+    <PublicDataDirectory>$(MSBuildThisFileDirectory)Public/Data/</PublicDataDirectory>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(PublicDataDirectory)')">
+    <Content Include="$(PublicDataDirectory)**/*.json"
+             Link="Data/%(RecursiveDir)%(Filename)%(Extension)"
+             TargetPath="Data/%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

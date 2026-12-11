@@ -1,0 +1,95 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/enricher-apps.sln",
+        "-c",
+        "Debug",
+        "-v",
+        "q"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "build-all",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/enricher-apps.sln",
+        "-c",
+        "Debug",
+        "-v",
+        "q"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "build-release",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/enricher-apps.sln",
+        "-c",
+        "Release",
+        "-v",
+        "q"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "publish-all",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "publish",
+        "${workspaceFolder}/enricher-apps.sln",
+        "-c",
+        "Release",
+        "-o",
+        "${workspaceFolder}/publish",
+        "-v",
+        "q"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "clean",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "clean",
+        "${workspaceFolder}/enricher-apps.sln",
+        "-c",
+        "Debug",
+        "-v",
+        "q"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "restore",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "restore",
+        "${workspaceFolder}/enricher-apps.sln",
+        "-v",
+        "q"
+      ],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

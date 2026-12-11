@@ -1,0 +1,31 @@
+{
+  "editor.formatOnSave": true,
+  "files.exclude": {
+    "**/bin": true,
+    "**/obj": true
+  },
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "explicit",
+    "source.fixAll": "explicit"
+  },
+  "dotnet.defaultSolution": "enricher-apps.sln",
+  "dotnet.test.autoDiscover": true,
+  "csharp.backgroundAnalysis.fullSolutionAnalysis": true,
+  "csharp.completion.protectionLevel": "includingProtected",
+  "csharp.completion.showAdditionalInformation": true,
+  "csharp.completion.showItemsFromUnimportedNamespaces": true,
+  "csharp.completion.showCompletionItemsFromUnimportedNamespaces": true,
+  "csharp.inlayHints.typeHints": true,
+  "csharp.inlayHints.parameterHints": true,
+  "csharp.inlayHints.nullableHints": true,
+  "dotnet.test.explorer.backgroundDiscovery": true,
+  "files.associations": {
+    "*.cshtml": "htmlrazor",
+    "*.razor": "htmlrazor"
+  },
+  "terminal.integrated.defaultProfile.osx": "zsh",
+  "terminal.integrated.env.osx": {
+    "ASPNETCORE_ENVIRONMENT": "Development",
+    "DOTNET_ENVIRONMENT": "Development"
+  }
+}

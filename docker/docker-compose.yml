@@ -1,0 +1,125 @@
+services:
+  edu-api:
+    build:
+      context: .
+      dockerfile: Services/edu/edu.Api/Dockerfile
+    image: edu_api
+    env_file:
+      - .env.${ENVIRONMENT:-production}
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ENVIRONMENT:-Production}
+      - ASPNETCORE_URLS=http://+:8080
+    restart: unless-stopped
+
+  edu-worker:
+    build:
+      context: .
+      dockerfile: Services/edu/edu.Worker/Dockerfile
+    image: edu_worker
+    env_file:
+      - .env.${ENVIRONMENT:-production}
+    environment:
+      - DOTNET_ENVIRONMENT=${ENVIRONMENT:-Production}
+    restart: unless-stopped
+
+  rms-api:
+    build:
+      context: .
+      dockerfile: Services/rms/rms.Api/Dockerfile
+    image: rms_api
+    env_file:
+      - .env.${ENVIRONMENT:-production}
+    ports:
+      - "8081:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ENVIRONMENT:-Production}
+      - ASPNETCORE_URLS=http://+:8080
+    restart: unless-stopped
+
+  rms-worker:
+    build:
+      context: .
+      dockerfile: Services/rms/rms.Worker/Dockerfile
+    image: rms_worker
+    env_file:
+      - .env.${ENVIRONMENT:-production}
+    environment:
+      - DOTNET_ENVIRONMENT=${ENVIRONMENT:-Production}
+    restart: unless-stopped
+
+  hms-api:
+    build:
+      context: .
+      dockerfile: Services/hms/hms.Api/Dockerfile
+    image: hms_api
+    env_file:
+      - .env.${ENVIRONMENT:-production}
+    ports:
+      - "8082:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ENVIRONMENT:-Production}
+      - ASPNETCORE_URLS=http://+:8080
+    restart: unless-stopped
+
+  hms-worker:
+    build:
+      context: .
+      dockerfile: Services/hms/hms.Worker/Dockerfile
+    image: hms_worker
+    env_file:
+      - .env.${ENVIRONMENT:-production}
+    environment:
+      - DOTNET_ENVIRONMENT=${ENVIRONMENT:-Production}
+    restart: unless-stopped
+
+  tms-api:
+    build:
+      context: .
+      dockerfile: Services/tms/tms.Api/Dockerfile
+    image: tms_api
+    env_file:
+      - .env.${ENVIRONMENT:-production}
+    ports:
+      - "8083:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ENVIRONMENT:-Production}
+      - ASPNETCORE_URLS=http://+:8080
+    restart: unless-stopped
+
+  tms-worker:
+    build:
+      context: .
+      dockerfile: Services/tms/tms.Worker/Dockerfile
+    image: tms_worker
+    env_file:
+      - .env.${ENVIRONMENT:-production}
+    environment:
+      - DOTNET_ENVIRONMENT=${ENVIRONMENT:-Production}
+    restart: unless-stopped
+
+  enricher-api:
+    build:
+      context: .
+      dockerfile: Services/enricher/Enricher.Api/Dockerfile
+    image: enricher_api
+    env_file:
+      - .env.${ENVIRONMENT:-production}
+    ports:
+      - "8084:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=${ENVIRONMENT:-Production}
+      - ASPNETCORE_URLS=http://+:8080
+    restart: unless-stopped
+
+  enricher-worker:
+    build:
+      context: .
+      dockerfile: Services/enricher/Enricher.Worker/Dockerfile
+    image: enricher_worker
+    env_file:
+      - .env.${ENVIRONMENT:-production}
+    environment:
+      - DOTNET_ENVIRONMENT=${ENVIRONMENT:-Production}
+    restart: unless-stopped

@@ -1,0 +1,11 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /
+COPY . .
+RUN dotnet restore Src/Enricher.Worker/Enricher.Worker.csproj
+RUN dotnet publish Src/Enricher.Worker/Enricher.Worker.csproj -c Release -o /app/publish /p:UseAppHost=false
+
+FROM mcr.microsoft.com/dotnet/runtime:8.0 AS runtime
+WORKDIR /app
+COPY --from=build /app/publish .
+USER $APP_UID
+ENTRYPOINT ["dotnet", "Enricher.Worker.dll"]

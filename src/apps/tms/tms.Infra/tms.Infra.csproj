@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../tms.BAL/tms.BAL.csproj" />
+    <ProjectReference Include="../../../Shared/Shared.Infra/Shared.Infra.csproj" />
+    <ProjectReference Include="../../../Shared/Shared.Core/Shared.Core.csproj" />
+  </ItemGroup>
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>

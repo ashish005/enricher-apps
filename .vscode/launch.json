@@ -1,0 +1,217 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "edu.Api",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/apps/edu/edu.Api/bin/Debug/net8.0/edu.Api.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/apps/edu/edu.Api",
+      "stopAtEntry": false,
+      "envFile": "${workspaceFolder}/.env.development",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://+:8080",
+        "DOTNET_ENVIRONMENT": "Development"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/src/apps/edu/edu.Api/Views"
+      }
+    },
+    {
+      "name": "edu.Worker",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/apps/edu/edu.Worker/bin/Debug/net8.0/edu.Worker.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/apps/edu/edu.Worker",
+      "stopAtEntry": false,
+      "envFile": "${workspaceFolder}/.env.development",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/src/apps/edu/edu.Worker/Views"
+      }
+    },
+    {
+      "name": "rms.Api",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/apps/rms/rms.Api/bin/Debug/net8.0/rms.Api.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/apps/rms/rms.Api",
+      "stopAtEntry": false,
+      "envFile": "${workspaceFolder}/.env.development",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://+:8081",
+        "DOTNET_ENVIRONMENT": "Development"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/src/apps/rms/rms.Api/Views"
+      }
+    },
+    {
+      "name": "rms.Worker",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/apps/rms/rms.Worker/bin/Debug/net8.0/rms.Worker.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/apps/rms/rms.Worker",
+      "stopAtEntry": false,
+      "envFile": "${workspaceFolder}/.env.development",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/src/apps/rms/rms.Worker/Views"
+      }
+    },
+    {
+      "name": "hms.Api",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/apps/hms/hms.Api/bin/Debug/net8.0/hms.Api.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/apps/hms/hms.Api",
+      "stopAtEntry": false,
+      "envFile": "${workspaceFolder}/.env.development",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://+:8082",
+        "DOTNET_ENVIRONMENT": "Development"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/src/apps/hms/hms.Api/Views"
+      }
+    },
+    {
+      "name": "hms.Worker",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/apps/hms/hms.Worker/bin/Debug/net8.0/hms.Worker.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/apps/hms/hms.Worker",
+      "stopAtEntry": false,
+      "envFile": "${workspaceFolder}/.env.development",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/src/apps/hms/hms.Worker/Views"
+      }
+    },
+    {
+      "name": "tms.Api",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/apps/tms/tms.Api/bin/Debug/net8.0/tms.Api.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/apps/tms/tms.Api",
+      "stopAtEntry": false,
+      "envFile": "${workspaceFolder}/.env.development",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://+:8083",
+        "DOTNET_ENVIRONMENT": "Development"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/src/apps/tms/tms.Api/Views"
+      }
+    },
+    {
+      "name": "tms.Worker",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/apps/tms/tms.Worker/bin/Debug/net8.0/tms.Worker.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/apps/tms/tms.Worker",
+      "stopAtEntry": false,
+      "envFile": "${workspaceFolder}/.env.development",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      },
+      "sourceFileMap": {
+        "/Views": "${workspaceFolder}/src/apps/tms/tms.Worker/Views"
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "All Services",
+      "configuration": [
+        "edu.Api",
+        "edu.Worker",
+        "rms.Api",
+        "rms.Worker",
+        "hms.Api",
+        "hms.Worker",
+        "tms.Api",
+        "tms.Worker"
+      ],
+      "preLaunchTask": "build-all"
+    },
+    {
+      "name": "All APIs",
+      "configuration": [
+        "edu.Api",
+        "rms.Api",
+        "hms.Api",
+        "tms.Api"
+      ],
+      "preLaunchTask": "build-all"
+    },
+    {
+      "name": "All Workers",
+      "configuration": [
+        "edu.Worker",
+        "rms.Worker",
+        "hms.Worker",
+        "tms.Worker"
+      ],
+      "preLaunchTask": "build-all"
+    },
+    {
+      "name": "edu Api+Worker",
+      "configuration": [
+        "edu.Api",
+        "edu.Worker"
+      ],
+      "preLaunchTask": "build-all"
+    },
+    {
+      "name": "rms Api+Worker",
+      "configuration": [
+        "rms.Api",
+        "rms.Worker"
+      ],
+      "preLaunchTask": "build-all"
+    },
+    {
+      "name": "hms Api+Worker",
+      "configuration": [
+        "hms.Api",
+        "hms.Worker"
+      ],
+      "preLaunchTask": "build-all"
+    },
+    {
+      "name": "tms Api+Worker",
+      "configuration": [
+        "tms.Api",
+        "tms.Worker"
+      ],
+      "preLaunchTask": "build-all"
+    }
+  ]
+}
