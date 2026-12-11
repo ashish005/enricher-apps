@@ -1,10 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.*" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.*" />
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
-  </ItemGroup>
-  <ItemGroup>
     <ProjectReference Include="../rms.BAL/rms.BAL.csproj" />
     <ProjectReference Include="../../../Shared/Shared.App/Shared.App.csproj" />
     <ProjectReference Include="../../../Shared/Shared.Infra/Shared.Infra.csproj" />
