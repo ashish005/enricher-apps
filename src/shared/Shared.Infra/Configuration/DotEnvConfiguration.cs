@@ -33,12 +33,8 @@ public static class DotEnvConfiguration
     private static IEnumerable<string> Directories(string contentRoot)
     {
         var dirs = new List<string> { contentRoot, AppContext.BaseDirectory };
-        var parents = new List<string>();
-        for (var d = new DirectoryInfo(contentRoot).Parent; d is not null && parents.Count < 4; d = d.Parent)
-        {
-            parents.Add(d.FullName);
-            if (d.GetFiles("*.sln").Length > 0) { dirs.AddRange(parents); break; }
-        }
+        for (var d = new DirectoryInfo(contentRoot).Parent; d is not null && dirs.Count < 8; d = d.Parent)
+            dirs.Add(d.FullName);
         return dirs.Select(d => Path.GetFullPath(d).TrimEnd(Path.DirectorySeparatorChar)).Distinct(StringComparer.Ordinal);
     }
 

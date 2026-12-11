@@ -97,7 +97,7 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/app/edu/edu.Api/edu.Api.csproj"
+        "${workspaceFolder}/src/apps/edu/edu.Api/edu.Api.csproj"
       ],
       "problemMatcher": "$msCompile"
     },
@@ -107,7 +107,7 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/app/edu/edu.Worker/edu.Worker.csproj"
+        "${workspaceFolder}/src/apps/edu/edu.Worker/edu.Worker.csproj"
       ],
       "problemMatcher": "$msCompile"
     },
@@ -117,7 +117,7 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/app/rms/rms.Api/rms.Api.csproj"
+        "${workspaceFolder}/src/apps/rms/rms.Api/rms.Api.csproj"
       ],
       "problemMatcher": "$msCompile"
     },
@@ -127,7 +127,7 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/app/rms/rms.Worker/rms.Worker.csproj"
+        "${workspaceFolder}/src/apps/rms/rms.Worker/rms.Worker.csproj"
       ],
       "problemMatcher": "$msCompile"
     },
@@ -137,7 +137,7 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/app/hms/hms.Api/hms.Api.csproj"
+        "${workspaceFolder}/src/apps/hms/hms.Api/hms.Api.csproj"
       ],
       "problemMatcher": "$msCompile"
     },
@@ -147,7 +147,7 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/app/hms/hms.Worker/hms.Worker.csproj"
+        "${workspaceFolder}/src/apps/hms/hms.Worker/hms.Worker.csproj"
       ],
       "problemMatcher": "$msCompile"
     },
@@ -157,7 +157,7 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/app/tms/tms.Api/tms.Api.csproj"
+        "${workspaceFolder}/src/apps/tms/tms.Api/tms.Api.csproj"
       ],
       "problemMatcher": "$msCompile"
     },
@@ -167,7 +167,7 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/app/tms/tms.Worker/tms.Worker.csproj"
+        "${workspaceFolder}/src/apps/tms/tms.Worker/tms.Worker.csproj"
       ],
       "problemMatcher": "$msCompile"
     }
