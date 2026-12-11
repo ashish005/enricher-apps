@@ -18,8 +18,7 @@
       },
       "logging": {
         "moduleLoad": false,
-        "threadExit": false,
-        "engineLogging": false
+        "threadExit": false
       },
       "env": {
         "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
@@ -44,8 +43,7 @@
       },
       "logging": {
         "moduleLoad": false,
-        "threadExit": false,
-        "engineLogging": false
+        "threadExit": false
       },
       "env": {
         "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
@@ -69,8 +67,7 @@
       },
       "logging": {
         "moduleLoad": false,
-        "threadExit": false,
-        "engineLogging": false
+        "threadExit": false
       },
       "env": {
         "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
@@ -95,8 +92,7 @@
       },
       "logging": {
         "moduleLoad": false,
-        "threadExit": false,
-        "engineLogging": false
+        "threadExit": false
       },
       "env": {
         "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
@@ -120,8 +116,7 @@
       },
       "logging": {
         "moduleLoad": false,
-        "threadExit": false,
-        "engineLogging": false
+        "threadExit": false
       },
       "env": {
         "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
@@ -146,8 +141,7 @@
       },
       "logging": {
         "moduleLoad": false,
-        "threadExit": false,
-        "engineLogging": false
+        "threadExit": false
       },
       "env": {
         "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
@@ -171,8 +165,7 @@
       },
       "logging": {
         "moduleLoad": false,
-        "threadExit": false,
-        "engineLogging": false
+        "threadExit": false
       },
       "env": {
         "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
@@ -197,8 +190,7 @@
       },
       "logging": {
         "moduleLoad": false,
-        "threadExit": false,
-        "engineLogging": false
+        "threadExit": false
       },
       "env": {
         "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
