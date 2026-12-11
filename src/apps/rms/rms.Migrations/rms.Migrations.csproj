@@ -3,7 +3,7 @@
     <ProjectReference Include="../rms.Infra/rms.Infra.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="EFCore.NamingConventions" Version="10.0.3" />
+    <PackageReference Include="EFCore.NamingConventions" Version="10.*" />
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.11" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.11" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.11" />
