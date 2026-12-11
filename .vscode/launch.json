@@ -10,12 +10,6 @@
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/edu/edu.Api",
       "stopAtEntry": false,
-      "envFile": "${workspaceFolder}/.env.development",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "ASPNETCORE_URLS": "http://+:8080",
-        "DOTNET_ENVIRONMENT": "Development"
-      },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/edu/edu.Api/Views"
       },
@@ -26,6 +20,11 @@
         "moduleLoad": false,
         "threadExit": false,
         "engineLogging": false
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}",
+        "ASPNETCORE_URLS": "http://+:8080",
+        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}"
       }
     },
     {
@@ -37,10 +36,6 @@
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/edu/edu.Worker",
       "stopAtEntry": false,
-      "envFile": "${workspaceFolder}/.env.development",
-      "environmentVariables": {
-        "DOTNET_ENVIRONMENT": "Development"
-      },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/edu/edu.Worker/Views"
       },
@@ -51,6 +46,10 @@
         "moduleLoad": false,
         "threadExit": false,
         "engineLogging": false
+      },
+      "env": {
+        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}",
+        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}"
       }
     },
     {
@@ -62,12 +61,6 @@
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/rms/rms.Api",
       "stopAtEntry": false,
-      "envFile": "${workspaceFolder}/.env.development",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "ASPNETCORE_URLS": "http://+:8081",
-        "DOTNET_ENVIRONMENT": "Development"
-      },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/rms/rms.Api/Views"
       },
@@ -78,6 +71,11 @@
         "moduleLoad": false,
         "threadExit": false,
         "engineLogging": false
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}",
+        "ASPNETCORE_URLS": "http://+:8081",
+        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}"
       }
     },
     {
@@ -89,10 +87,6 @@
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/rms/rms.Worker",
       "stopAtEntry": false,
-      "envFile": "${workspaceFolder}/.env.development",
-      "environmentVariables": {
-        "DOTNET_ENVIRONMENT": "Development"
-      },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/rms/rms.Worker/Views"
       },
@@ -103,6 +97,10 @@
         "moduleLoad": false,
         "threadExit": false,
         "engineLogging": false
+      },
+      "env": {
+        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}",
+        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}"
       }
     },
     {
@@ -114,12 +112,6 @@
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/hms/hms.Api",
       "stopAtEntry": false,
-      "envFile": "${workspaceFolder}/.env.development",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "ASPNETCORE_URLS": "http://+:8082",
-        "DOTNET_ENVIRONMENT": "Development"
-      },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/hms/hms.Api/Views"
       },
@@ -130,6 +122,11 @@
         "moduleLoad": false,
         "threadExit": false,
         "engineLogging": false
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}",
+        "ASPNETCORE_URLS": "http://+:8082",
+        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}"
       }
     },
     {
@@ -141,10 +138,6 @@
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/hms/hms.Worker",
       "stopAtEntry": false,
-      "envFile": "${workspaceFolder}/.env.development",
-      "environmentVariables": {
-        "DOTNET_ENVIRONMENT": "Development"
-      },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/hms/hms.Worker/Views"
       },
@@ -155,6 +148,10 @@
         "moduleLoad": false,
         "threadExit": false,
         "engineLogging": false
+      },
+      "env": {
+        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}",
+        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}"
       }
     },
     {
@@ -166,12 +163,6 @@
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/tms/tms.Api",
       "stopAtEntry": false,
-      "envFile": "${workspaceFolder}/.env.development",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "ASPNETCORE_URLS": "http://+:8083",
-        "DOTNET_ENVIRONMENT": "Development"
-      },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/tms/tms.Api/Views"
       },
@@ -182,6 +173,11 @@
         "moduleLoad": false,
         "threadExit": false,
         "engineLogging": false
+      },
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}",
+        "ASPNETCORE_URLS": "http://+:8083",
+        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}"
       }
     },
     {
@@ -193,10 +189,6 @@
       "args": [],
       "cwd": "${workspaceFolder}/src/apps/tms/tms.Worker",
       "stopAtEntry": false,
-      "envFile": "${workspaceFolder}/.env.development",
-      "environmentVariables": {
-        "DOTNET_ENVIRONMENT": "Development"
-      },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/tms/tms.Worker/Views"
       },
@@ -207,6 +199,10 @@
         "moduleLoad": false,
         "threadExit": false,
         "engineLogging": false
+      },
+      "env": {
+        "DOTNET_ENVIRONMENT": "${input:hostingEnvironment}",
+        "ASPNETCORE_ENVIRONMENT": "${input:hostingEnvironment}"
       }
     }
   ],
@@ -252,6 +248,20 @@
         "tms.Api",
         "tms.Worker"
       ]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "hostingEnvironment",
+      "description": "Hosting environment",
+      "type": "pickString",
+      "options": [
+        "Development",
+        "QA",
+        "UAT",
+        "Production"
+      ],
+      "default": "Development"
     }
   ]
 }
