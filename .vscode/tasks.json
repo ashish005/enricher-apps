@@ -90,6 +90,70 @@
         "q"
       ],
       "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build-edu",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/src/apps/edu/edu.Api/edu.Api.csproj",
+        "${workspaceFolder}/src/apps/edu/edu.Worker/edu.Worker.csproj",
+        "-c",
+        "Debug",
+        "-v",
+        "q"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "build-rms",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/src/apps/rms/rms.Api/rms.Api.csproj",
+        "${workspaceFolder}/src/apps/rms/rms.Worker/rms.Worker.csproj",
+        "-c",
+        "Debug",
+        "-v",
+        "q"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "build-hms",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/src/apps/hms/hms.Api/hms.Api.csproj",
+        "${workspaceFolder}/src/apps/hms/hms.Worker/hms.Worker.csproj",
+        "-c",
+        "Debug",
+        "-v",
+        "q"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "build-tms",
+      "command": "dotnet",
+      "type": "process",
+      "args": [
+        "build",
+        "${workspaceFolder}/src/apps/tms/tms.Api/tms.Api.csproj",
+        "${workspaceFolder}/src/apps/tms/tms.Worker/tms.Worker.csproj",
+        "-c",
+        "Debug",
+        "-v",
+        "q"
+      ],
+      "problemMatcher": "$msCompile",
+      "group": "build"
     }
   ]
 }
