@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="../../../Shared/Shared.Infra/Shared.Infra.csproj" />
+    <ProjectReference Include="../../../shared/Shared.Infra/Shared.Infra.csproj" />
     <ProjectReference Include="..\hms.Core\hms.Core.csproj" />
   </ItemGroup>
   <PropertyGroup>

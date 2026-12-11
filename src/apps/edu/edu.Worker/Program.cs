@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Hosting;
-using Shared.Infra.Configuration;
+using Shared.Infra;
 
 var builder = Host.CreateApplicationBuilder(args);
 builder.Configuration.AddDotEnvFiles(builder.Environment.ContentRootPath, builder.Environment.EnvironmentName);

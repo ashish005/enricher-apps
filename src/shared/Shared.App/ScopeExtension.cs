@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Shared.App;
+using Shared.Infra;
 using Shared.App.Identity;
 
 namespace Microsoft.Extensions.DependencyInjection
@@ -13,6 +14,9 @@ namespace Microsoft.Extensions.DependencyInjection
     {
         public static void RegisterAppServices(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
         {
+            if (configuration is IConfigurationBuilder configurationBuilder)
+                configurationBuilder.AddDotEnvFiles(environment.ContentRootPath, environment.EnvironmentName);
+
             services.AddEndpointsApiExplorer();
             services.AddSwaggerGen();
             services.AddHealthChecks();

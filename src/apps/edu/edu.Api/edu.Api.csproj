@@ -2,9 +2,9 @@
   
   <ItemGroup>
     <ProjectReference Include="../edu.BAL/edu.BAL.csproj" />
-    <ProjectReference Include="../../../Shared/Shared.App/Shared.App.csproj" />
-    <ProjectReference Include="../../../Shared/Shared.Infra/Shared.Infra.csproj" />
-    <ProjectReference Include="../../../Shared/Shared.Core/Shared.Core.csproj" />
+    <ProjectReference Include="../../../shared/Shared.App/Shared.App.csproj" />
+    <ProjectReference Include="../../../shared/Shared.Infra/Shared.Infra.csproj" />
+    <ProjectReference Include="../../../shared/Shared.Core/Shared.Core.csproj" />
   </ItemGroup>
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>

@@ -3,7 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Primitives;
-namespace Shared.Infra.Configuration;
+namespace Shared.Infra;
 
 public static class DotEnvConfiguration
 {
