@@ -8,7 +8,6 @@
     "source.organizeImports": "explicit",
     "source.fixAll": "explicit"
   },
-  "dotnet.defaultSolution": "enricher-apps.sln",
   "dotnet.test.autoDiscover": true,
   "csharp.backgroundAnalysis.fullSolutionAnalysis": true,
   "csharp.completion.protectionLevel": "includingProtected",

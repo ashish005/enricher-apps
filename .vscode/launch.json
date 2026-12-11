@@ -18,6 +18,9 @@
       },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/edu/edu.Api/Views"
+      },
+      "presentation": {
+        "hidden": true
       }
     },
     {
@@ -35,6 +38,9 @@
       },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/edu/edu.Worker/Views"
+      },
+      "presentation": {
+        "hidden": true
       }
     },
     {
@@ -54,6 +60,9 @@
       },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/rms/rms.Api/Views"
+      },
+      "presentation": {
+        "hidden": true
       }
     },
     {
@@ -71,6 +80,9 @@
       },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/rms/rms.Worker/Views"
+      },
+      "presentation": {
+        "hidden": true
       }
     },
     {
@@ -90,6 +102,9 @@
       },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/hms/hms.Api/Views"
+      },
+      "presentation": {
+        "hidden": true
       }
     },
     {
@@ -107,6 +122,9 @@
       },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/hms/hms.Worker/Views"
+      },
+      "presentation": {
+        "hidden": true
       }
     },
     {
@@ -126,6 +144,9 @@
       },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/tms/tms.Api/Views"
+      },
+      "presentation": {
+        "hidden": true
       }
     },
     {
@@ -143,13 +164,16 @@
       },
       "sourceFileMap": {
         "/Views": "${workspaceFolder}/src/apps/tms/tms.Worker/Views"
+      },
+      "presentation": {
+        "hidden": true
       }
     }
   ],
   "compounds": [
     {
       "name": "All Services",
-      "configuration": [
+      "configurations": [
         "edu.Api",
         "edu.Worker",
         "rms.Api",
@@ -157,61 +181,41 @@
         "hms.Api",
         "hms.Worker",
         "tms.Api",
-        "tms.Worker"
-      ],
-      "preLaunchTask": "build-all"
-    },
-    {
-      "name": "All APIs",
-      "configuration": [
-        "edu.Api",
-        "rms.Api",
-        "hms.Api",
-        "tms.Api"
-      ],
-      "preLaunchTask": "build-all"
-    },
-    {
-      "name": "All Workers",
-      "configuration": [
-        "edu.Worker",
-        "rms.Worker",
-        "hms.Worker",
         "tms.Worker"
       ],
       "preLaunchTask": "build-all"
     },
     {
       "name": "edu Api+Worker",
-      "configuration": [
+      "configurations": [
         "edu.Api",
         "edu.Worker"
       ],
-      "preLaunchTask": "build-all"
+      "preLaunchTask": "build-edu"
     },
     {
       "name": "rms Api+Worker",
-      "configuration": [
+      "configurations": [
         "rms.Api",
         "rms.Worker"
       ],
-      "preLaunchTask": "build-all"
+      "preLaunchTask": "build-rms"
     },
     {
       "name": "hms Api+Worker",
-      "configuration": [
+      "configurations": [
         "hms.Api",
         "hms.Worker"
       ],
-      "preLaunchTask": "build-all"
+      "preLaunchTask": "build-hms"
     },
     {
       "name": "tms Api+Worker",
-      "configuration": [
+      "configurations": [
         "tms.Api",
         "tms.Worker"
       ],
-      "preLaunchTask": "build-all"
+      "preLaunchTask": "build-tms"
     }
   ]
 }

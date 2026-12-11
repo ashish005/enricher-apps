@@ -29,7 +29,7 @@ namespace Microsoft.Extensions.DependencyInjection
                 if (instance == null)
                     throw new InvalidOperationException($"No database type implementation found for '{instanceType}'.");
 
-                var databaseTypeInstance = (IDatabaseType)Activator.CreateInstance(instance);
+                var databaseTypeInstance = (IDatabaseType)Activator.CreateInstance(instance)!;
                 services.AddSingleton<IDatabaseType>(databaseTypeInstance);
                 databaseTypeInstance.EnableDatabase(services, settings);
 
@@ -37,7 +37,7 @@ namespace Microsoft.Extensions.DependencyInjection
                 {
                     var dbType = serviceProvider.GetRequiredService<DBProvider.IDatabaseType>();
                     var connectionOptions = serviceProvider.GetRequiredService<IOptions<DBProvider.ConnectionSettings>>().Value;
-                    string connectionString = configuration.GetConnectionString("DefaultConnection");
+                    string connectionString = configuration.GetConnectionString("DefaultConnection")!;
                     if (string.IsNullOrWhiteSpace(connectionString))
                         throw new InvalidOperationException("ConnectionStrings:DefaultConnection is missing.");
 

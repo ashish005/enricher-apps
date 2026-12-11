@@ -9,5 +9,5 @@ public class PagedGridResult<T>
     public bool HasPrevious { get; set; }
     public long Count { get; set; }
     public List<T> Entities { get; set; } = [];
-    public dynamic Data { get; set; } = null;
+    public dynamic Data { get; set; } = null!;
 }

@@ -5,6 +5,7 @@ using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Storage;
 using Shared.Infra.Persistence.DbContext.Helper;
 namespace Shared.Infra.Persistence.DbContext;
+
 public interface IAppDbContext
 {
     string Schema { get; }
@@ -70,6 +71,7 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
                 throw;
             }
         });
+    }
 
     public async Task<T> ExecuteStrategyAsync<T>(Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken = default)
     {
