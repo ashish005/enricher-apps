@@ -13,8 +13,8 @@ namespace TMS.DomainEntities
         public DateTime DueDate { get; set; }// DateOnly
         public Guid? InspectionById { get; set; }
         public InspectionStatusEnum InspectionStatus { get; set; }
-        public virtual Vehicle Vehicle { get; set; }
-        public virtual Employee InspectionBy { get; set; }
-        public ICollection<VehicleInspectionDetail> Details { get; set; }
+        public virtual Vehicle Vehicle { get; set; } = null!;
+        public virtual Employee InspectionBy { get; set; } = null!;
+        public ICollection<VehicleInspectionDetail> Details { get; set; } = new List<VehicleInspectionDetail>();
    }
 }

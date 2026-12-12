@@ -10,10 +10,10 @@ namespace TMS.DomainEntities
     {
         public Guid Id { get; set; }
         public Guid UserId { get; set; }
-        public string Name { get; set; }
-        public string MobileNo { get; set; }
-        public string EmailId { get; set; }
-        public virtual User User { get; set; }
+        public string Name { get; set; } = null!;
+        public string MobileNo { get; set; } = null!;
+        public string EmailId { get; set; } = null!;
+        public virtual User User { get; set; } = null!;
 
         // ==================== Rental Fields ====================
         [StringLength(100)] public string? City { get; set; }
@@ -26,7 +26,7 @@ namespace TMS.DomainEntities
         public DateTime? RegistrationDate { get; set; }
 
         // Navigation to Rental entities
-        public virtual RenterKyc? Kyc { get; set; }
+        public virtual RenterKyc? Kyc { get; set; } = null!;
         public virtual ICollection<RenterActivity> Activities { get; set; } = new List<RenterActivity>();
         public virtual ICollection<RentalAgreement> Agreements { get; set; } = new List<RentalAgreement>();
         public virtual ICollection<RentalPayment> Payments { get; set; } = new List<RentalPayment>();

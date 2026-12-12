@@ -15,8 +15,8 @@ namespace TMS.DomainEntities
         public decimal TaxDeduction { get; set; }
         public decimal NetAmount { get; set; }
         [StringLength(300)]
-        public string Remark { get; set; }
-        public virtual DriverPayout Payout { get; set; }
-        public virtual DriverPayoutHead PayoutHead { get; set; }
+        public string? Remark { get; set; }
+        public virtual DriverPayout Payout { get; set; } = null!;
+        public virtual DriverPayoutHead PayoutHead { get; set; } = null!;
     }
 }

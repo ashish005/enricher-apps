@@ -10,7 +10,7 @@ namespace TMS.DomainEntities
     {
         public int Id { get; set; }  
         [StringLength(100)]
-        public string Name { get; set; }
-        public List<VehiclePayoutPlanHead> PlanHeads { get; set; }
+        public string Name { get; set; } = null!;
+        public List<VehiclePayoutPlanHead> PlanHeads { get; set; } = new List<VehiclePayoutPlanHead>();
    }
 }

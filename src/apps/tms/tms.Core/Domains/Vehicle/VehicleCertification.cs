@@ -14,8 +14,8 @@ namespace TMS.DomainEntities
         public int? CertificateDocumentId { get; set; }
         public DateOnly ValidityFrom { get; set; }
         public DateOnly ValidityTill { get; set; }
-        public virtual Vehicle Vehicle {get; set; }
-        public virtual VehicleCertificateType CertificateType {get; set; }
+        public virtual Vehicle Vehicle { get; set; } = null!;
+        public virtual VehicleCertificateType CertificateType { get; set; } = null!;
         
    }
 }

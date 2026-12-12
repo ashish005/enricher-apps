@@ -59,8 +59,6 @@ namespace TMS.DomainEntities.Rental
         [StringLength(500)]
         public string? Features { get; set; }
 
-        public bool IsActive { get; set; } = true;
-
         // Navigation
         [ForeignKey("VehicleModelId")]
         public virtual VehicleModel BaseModel { get; set; } = null!;

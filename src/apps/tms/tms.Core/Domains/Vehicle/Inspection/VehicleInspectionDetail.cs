@@ -16,9 +16,9 @@ namespace TMS.DomainEntities
         public bool IsInspected { get; set; }
         public InspectionStatusEnum InspectionStatus { get; set; }
         public bool IsRepairRequired { get; set; }
-        public string Remark { get; set; }
-        public virtual VehicleInspection Inspection { get; set; }
-        public virtual VehicleInspectionHead InspectionHead { get; set; }
-        public virtual VehicleInspectionSchedule InspectionSchedule { get; set; }
+        public string? Remark { get; set; }
+        public virtual VehicleInspection Inspection { get; set; } = null!;
+        public virtual VehicleInspectionHead InspectionHead { get; set; } = null!;
+        public virtual VehicleInspectionSchedule InspectionSchedule { get; set; } = null!;
    }
 }

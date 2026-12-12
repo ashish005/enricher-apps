@@ -10,7 +10,7 @@ namespace TMS.DomainEntities
         public int VehicleReportTypeId { get; set; }
         public int? MetricUnitTypeId { get; set; }
         [StringLength(50)]
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public Guid? AccountId { get; set; }
         // Qty, Piece
         public bool HasMeasurement { get; set; }
@@ -22,9 +22,9 @@ namespace TMS.DomainEntities
         public bool IsLedgerRequired { get; set; }
 
         public int? PaymentSystemTypeId { get; set; }// Prefilled
-        public virtual MetricUnitType MetricUnitType { get; set; }
-        public virtual VehicleReportType VehicleReportType { get; set; }
-        public virtual Account Account { get; set; }
-        public virtual PaymentSystemType PaymentSystemType { get; set; }
+        public virtual MetricUnitType MetricUnitType { get; set; } = null!;
+        public virtual VehicleReportType VehicleReportType { get; set; } = null!;
+        public virtual Account Account { get; set; } = null!;
+        public virtual PaymentSystemType PaymentSystemType { get; set; } = null!;
    }
 }

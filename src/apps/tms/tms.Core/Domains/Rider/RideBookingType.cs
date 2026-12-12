@@ -8,6 +8,6 @@ namespace TMS.DomainEntities
     public class RideBookingType: OrgEntityAudit
     {
         public int Id { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
    }
 }

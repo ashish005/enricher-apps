@@ -55,8 +55,6 @@ namespace TMS.DomainEntities.Rental
 
         /// <summary>Minimum lease term in months (for lease plans).</summary>
         public int? MinLeaseMonths { get; set; }
-
-        public bool IsActive { get; set; } = true;
         public int SortOrder { get; set; }
 
         // Navigation

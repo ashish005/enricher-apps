@@ -20,10 +20,10 @@ namespace TMS.DomainEntities
         public DateTime DueDate { get; set; }
         public DateTime? PaidDate { get; set; }
         [StringLength(300)]
-        public string Remark { get; set; }
+        public string? Remark { get; set; }
         public virtual Driver Driver { get; set; } = null!;
-        public virtual ICollection<DriverPayoutDetail> PayoutDetails { get; set; } = [];
-        public virtual ICollection<DriverPayoutPayment> Payments { get; set; } = [];
+        public virtual ICollection<DriverPayoutDetail> PayoutDetails { get; set; } = new List<DriverPayoutDetail>();
+        public virtual ICollection<DriverPayoutPayment> Payments { get; set; } = new List<DriverPayoutPayment>();
 
         public virtual Journal Payslip { get; set; } = null!;
         public decimal NetPaidAmount() => Payments?.Where(r => r.IsActive).Sum(r => r.Payment?.NetAmount ?? 0m) ?? 0m;

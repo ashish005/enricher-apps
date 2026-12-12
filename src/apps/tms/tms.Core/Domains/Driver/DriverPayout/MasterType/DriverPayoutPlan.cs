@@ -11,11 +11,11 @@ namespace TMS.DomainEntities
     {
         public int Id { get; set; }  
         [StringLength(100)]
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public bool IsDefault { get; set; }
         public int? PayoutDay { get; set; } // For Monthly
         public int? WeekDay { get; set; } // For Monthly
         public PayoutFrequencyEnum PayoutFrequency { get; set; }
-        public List<DriverPayoutPlanHead> PlanHeads { get; set; }
+        public List<DriverPayoutPlanHead> PlanHeads { get; set; } = new List<DriverPayoutPlanHead>();
    }
 }

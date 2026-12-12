@@ -17,8 +17,8 @@ namespace TMS.DomainEntities
         public PayoutBasisEnum BasedOn { get; set; }
         public PayoutFrequencyEnum Frequency { get; set; }
 
-        public virtual DriverPayoutPlan Plan { get; set; }
-        public virtual DriverPayoutHead Head { get; set; }
+        public virtual DriverPayoutPlan Plan { get; set; } = null!;
+        public virtual DriverPayoutHead Head { get; set; } = null!;
 
         public object GetGridRow(){
             return new {

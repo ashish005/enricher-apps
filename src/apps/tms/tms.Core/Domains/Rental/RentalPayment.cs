@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core.Domains;
 using TMS.Enums;
+using PaymentModeEnum = TMS.Enums.PaymentMode;
 
 namespace TMS.DomainEntities.Rental
 {
@@ -31,7 +32,7 @@ namespace TMS.DomainEntities.Rental
         public PaymentType Type { get; set; }
 
         /// <summary>Payment mode used.</summary>
-        public PaymentMode Mode { get; set; }
+        public PaymentModeEnum Mode { get; set; }
 
         /// <summary>Payment amount (INR).</summary>
         public decimal Amount { get; set; }

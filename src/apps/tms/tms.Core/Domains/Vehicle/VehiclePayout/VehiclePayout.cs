@@ -22,11 +22,11 @@ namespace TMS.DomainEntities
         public DateTime? PaidDate { get; set; }
 
         [StringLength(300)]
-        public string Remark { get; set; }
-        public virtual Vehicle Vehicle { get; set; }
-        //public virtual Journal Payslip {get; set; }
-        public virtual ICollection<VehiclePayoutDetail> PayoutDetails { get; set; }
-        public virtual ICollection<ContractorPayment> Payments { get; set; }
+        public string? Remark { get; set; }
+        public virtual Vehicle Vehicle { get; set; } = null!;
+        //public virtual Journal Payslip {get; set; } = null!;
+        public virtual ICollection<VehiclePayoutDetail> PayoutDetails { get; set; } = new List<VehiclePayoutDetail>();
+        public virtual ICollection<ContractorPayment> Payments { get; set; } = new List<ContractorPayment>();
         public decimal NetPaidAmount() => Payments?.Where(r => r.IsActive).Sum(r => r.Payment?.NetAmount ?? 0m) ?? 0m;
         public decimal NetDueAmount() => PayoutDetails?.Where(r => r.IsActive).Sum(r => r.DueAmount) ?? 0m;
         public string InvoiceStatus(decimal DueAmount)

@@ -25,7 +25,7 @@ namespace TMS.DomainEntities
         public VehicleStatus? VehicleStatus { get; set; }// job fields
 
         [StringLength(50)]
-        public string VehicleNo { get; set; }
+        public string VehicleNo { get; set; } = null!;
         public DateTime RegistrationValidity { get; set; }
         public int ModelId { get; set; }
         public int FuelTypeId { get; set; }
@@ -36,25 +36,25 @@ namespace TMS.DomainEntities
         public int? ReportTypeId { get; set; }
 
         [StringLength(50)]
-        public string InsuranceNo { get; set; }
+        public string InsuranceNo { get; set; } = null!;
         public DateTime InsuranceValidity { get; set; } //DateOnly
         public int? InsuranceCompanyId { get; set; }
         public int? InsuranceTypeId { get; set; }
         public int? RegistrationDocumentId { get; set; }//Registration document
         public int? InsuranceDocumentId { get; set; }//InsuranceDocumentId document
         public bool IsDriveByOwner { get; set; }
-        public virtual VehicleContractor Contractor {get; set; }
-        public virtual ContractType ContractType {get; set; }
-        public virtual User Manager {get; set; }
+        public virtual VehicleContractor Contractor { get; set; } = null!;
+        public virtual ContractType ContractType { get; set; } = null!;
+        public virtual User Manager { get; set; } = null!;
         
         [ForeignKey("ModelId")]
-        public virtual VehicleModel Model {get; set; }
+        public virtual VehicleModel Model { get; set; } = null!;
         [ForeignKey("FuelTypeId")]
-        public virtual FuelType FuelType {get; set; }
-        public virtual VehiclePayoutPlan Plan { get; set; }
-        public virtual VehicleReportType ReportType { get; set; }
-        public virtual InsuranceCompany InsuranceCompany {get; set; }
-        public virtual InsuranceType InsuranceType { get; set; }
-        public virtual ICollection<VehicleCertification> Certifications {get; set; }
+        public virtual FuelType FuelType { get; set; } = null!;
+        public virtual VehiclePayoutPlan Plan { get; set; } = null!;
+        public virtual VehicleReportType ReportType { get; set; } = null!;
+        public virtual InsuranceCompany InsuranceCompany { get; set; } = null!;
+        public virtual InsuranceType InsuranceType { get; set; } = null!;
+        public virtual ICollection<VehicleCertification> Certifications { get; set; } = new List<VehicleCertification>();
    }
 }

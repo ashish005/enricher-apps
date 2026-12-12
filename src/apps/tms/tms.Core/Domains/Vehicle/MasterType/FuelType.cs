@@ -10,6 +10,6 @@ namespace TMS.DomainEntities
         //Regular Gasoline, Premium Gasoline, Diesel, Electricity, Midgrade Gasoline, Natural Gas, Hydrogen, Petrol
         public int Id { get; set; }  
         [StringLength(50)]
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
    }
 }

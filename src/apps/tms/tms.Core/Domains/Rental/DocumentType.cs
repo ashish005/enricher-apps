@@ -57,9 +57,6 @@ namespace TMS.DomainEntities.Rental
 
         /// <summary>Display order for UI.</summary>
         public int SortOrder { get; set; }
-
-        public bool IsActive { get; set; } = true;
-
         // Navigation
         public virtual ICollection<KycDocument> Documents { get; set; } = new List<KycDocument>();
     }

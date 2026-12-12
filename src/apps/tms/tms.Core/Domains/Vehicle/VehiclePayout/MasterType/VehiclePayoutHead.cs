@@ -9,9 +9,9 @@ namespace TMS.DomainEntities
     {
         public int Id { get; set; }  
         [StringLength(100)]
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         // Expense Head
         public Guid AccountId { get; set; }
-        public virtual Account Account { get; set; }
+        public virtual Account Account { get; set; } = null!;
    }
 }

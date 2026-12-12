@@ -11,8 +11,8 @@ namespace TMS.DomainEntities
         public int Id { get; set; }
         public int PayoutId { get; set; }
         public int PaymentId { get; set; }
-        public virtual DriverPayout Payout { get; set; }
-        public virtual Payment Payment { get; set; }
+        public virtual DriverPayout Payout { get; set; } = null!;
+        public virtual Payment Payment { get; set; } = null!;
 
         public object GetGridRow()
         {

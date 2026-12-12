@@ -15,8 +15,8 @@ namespace TMS.DomainEntities
         public int TransportShiftId { get; set; }
         public DateOnly ValidFrom { get; set; }
         public DateOnly ValidTill { get; set; }
-        public virtual Driver Driver {get; set; }
-        public virtual Vehicle Vehicle {get; set; }
-        public virtual TransportShift TransportShift {get; set; }
+        public virtual Driver Driver { get; set; } = null!;
+        public virtual Vehicle Vehicle { get; set; } = null!;
+        public virtual TransportShift TransportShift { get; set; } = null!;
    }
 }

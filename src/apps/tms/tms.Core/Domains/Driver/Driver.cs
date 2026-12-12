@@ -12,16 +12,16 @@ namespace TMS.DomainEntities
         public int PlanId { get; set; }
         public int LicenseTypeId { get; set; }
         [StringLength(50)]
-        public string DLNumber { get; set; }
+        public string DLNumber { get; set; } = null!;
         public DateTime DLValidity { get; set; }
         public int? DLDocumentId { get; set; }
         public int? ShiftId { get; set; }
         public int Experience { get; set; }
         public DateTime InsuranceValidity { get; set; }
         public DateTime JoiningDate { get; set; }
-        public virtual DriverPayoutPlan Plan { get; set; }
-        public virtual User User { get; set; }
-        public virtual DLType LicenseType { get; set; }
-        public virtual TransportShift Shift { get; set; }
+        public virtual DriverPayoutPlan Plan { get; set; } = null!;
+        public virtual User User { get; set; } = null!;
+        public virtual DLType LicenseType { get; set; } = null!;
+        public virtual TransportShift Shift { get; set; } = null!;
    }
 }

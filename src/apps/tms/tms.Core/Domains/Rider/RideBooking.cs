@@ -15,14 +15,14 @@ namespace TMS.DomainEntities
         public DateTime BookingDate { get; set; }
         public DateTime TravelDateFrom { get; set; }
         public DateTime TravelDateTo { get; set; }
-        public string LocationFrom { get; set; }
-        public string LocationTo { get; set; }
+        public string LocationFrom { get; set; } = null!;
+        public string LocationTo { get; set; } = null!;
         public double TravelDistance { get; set; }
         public bool IncludeRoundTrip { get; set; }
-        public virtual Rider Rider { get; set; }
-        public virtual RideBooking Parent { get; set; }
-        public virtual RideBookingType BookingType { get; set; }
-        public virtual VehicleTracker VehicleTracker { get; set; }
-        public virtual ICollection<RideBooking> RideShare { get; set; }
+        public virtual Rider Rider { get; set; } = null!;
+        public virtual RideBooking Parent { get; set; } = null!;
+        public virtual RideBookingType BookingType { get; set; } = null!;
+        public virtual VehicleTracker VehicleTracker { get; set; } = null!;
+        public virtual ICollection<RideBooking> RideShare { get; set; } = new List<RideBooking>();
    }
 }

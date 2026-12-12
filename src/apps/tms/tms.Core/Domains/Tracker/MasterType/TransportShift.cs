@@ -8,7 +8,7 @@ namespace TMS.DomainEntities
     public class TransportShift: OrgEntityAudit
     {
         public int Id { get; set; } 
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public TimeSpan StartFrom { get; set; }
         public TimeSpan EndTime { get; set; }
    }

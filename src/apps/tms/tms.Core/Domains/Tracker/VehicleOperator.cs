@@ -12,7 +12,7 @@ namespace TMS.DomainEntities
         public int OpearatorId { get; set; }
         public DateOnly ValidFrom { get; set; }
         public DateOnly ValidTill { get; set; }
-        public virtual RideServiceProvider Opearator {get; set; }
-        public virtual Vehicle Vehicle {get; set; }
+        public virtual RideServiceProvider Opearator { get; set; } = null!;
+        public virtual Vehicle Vehicle { get; set; } = null!;
    }
 }

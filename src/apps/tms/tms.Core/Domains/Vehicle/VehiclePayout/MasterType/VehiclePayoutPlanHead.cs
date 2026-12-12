@@ -17,7 +17,7 @@ namespace TMS.DomainEntities
         public decimal Amount { get; set; }
         public PayoutBasisEnum BasedOn { get; set; }
         public PayoutFrequencyEnum Frequency { get; set; }
-        public virtual VehiclePayoutPlan Plan { get; set; }
-        public virtual VehiclePayoutHead Head { get; set; }
+        public virtual VehiclePayoutPlan Plan { get; set; } = null!;
+        public virtual VehiclePayoutHead Head { get; set; } = null!;
    }
 }

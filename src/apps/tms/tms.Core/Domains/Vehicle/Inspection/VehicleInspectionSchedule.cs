@@ -13,10 +13,10 @@ namespace TMS.DomainEntities
         public int VehicleId { get; set; }
         public decimal Amount { get; set; }// Charges
         public DateTime DueDate { get; set; } //DateOnly
-        public string ServiceProvider { get; set; }
+        public string ServiceProvider { get; set; } = null!;
         public int? BillDocId { get; set; }
         public ServiceStatusEnum ServiceStatus { get; set; }
-        public virtual VehicleInspectionHead InspectionHead { get; set; }
-        public virtual Vehicle Vehicle { get; set; }
+        public virtual VehicleInspectionHead InspectionHead { get; set; } = null!;
+        public virtual Vehicle Vehicle { get; set; } = null!;
    }
 }

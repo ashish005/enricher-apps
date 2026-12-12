@@ -11,14 +11,14 @@ namespace TMS.DomainEntities
         //Definitive Maruti ALTO 800, Punch
         public int Id { get; set; }  
         [StringLength(100)]
-		public string Name { get; set; }
+		public string Name { get; set; } = null!;
 		public int ManufactureId { get; set; } 
 		public int VehicleTypeId { get; set; }  
 		public int FuelTypeId { get; set; }
 		public double Mileage { get; set; }
 
-		public virtual VehicleManufacturer Manufacture {get; set; }
-		public virtual FuelType FuelType {get; set; }
-		public virtual VehicleType VehicleType {get; set; }
+		public virtual VehicleManufacturer Manufacture { get; set; } = null!;
+		public virtual FuelType FuelType { get; set; } = null!;
+		public virtual VehicleType VehicleType { get; set; } = null!;
    }
 }

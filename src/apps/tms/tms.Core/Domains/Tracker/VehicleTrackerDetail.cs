@@ -13,13 +13,13 @@ namespace TMS.DomainEntities
         public double MeasurementValue { get; set; } // Only to show. No Calculation
         public decimal Amount { get; set; }
         public int? BillDocId { get; set; }
-        public string ApprovalStatus { get; set; }
+        public string? ApprovalStatus { get; set; }
         public DateOnly ApprovalDate { get; set; }
         //public Guid ApprovedBy { get; set; }
-        public virtual VehicleTracker Tracker {get; set; }
-        public virtual Receipt Receipt {get; set; }
-        public virtual VehicleReportHead ReportHead {get; set; }
-        //public virtual EmployeeId ApprovedBy { get; set; }
+        public virtual VehicleTracker Tracker { get; set; } = null!;
+        public virtual Receipt? Receipt {get; set; } = null!;
+        public virtual VehicleReportHead ReportHead { get; set; } = null!;
+        //public virtual EmployeeId ApprovedBy { get; set; } = null!;
 
         public object GetGridRow(){
             return new {
@@ -28,10 +28,10 @@ namespace TMS.DomainEntities
                 ReceiptId = ReceiptId,
                 ReportHeadId = ReportHeadId,
 
-                VehicleNo = Tracker.Vehicle.VehicleNo,
-                VehicleModel = Tracker.Vehicle.Model?.Name,
-                VehicleTypeName = Tracker.Vehicle.Model.VehicleType.Name,
-                VehicleManufactureName = Tracker.Vehicle.Model.Manufacture.Name,
+                VehicleNo = Tracker?.Vehicle?.VehicleNo,
+                VehicleModel = Tracker?.Vehicle?.Model?.Name,
+                VehicleTypeName = Tracker?.Vehicle?.Model?.VehicleType?.Name,
+                VehicleManufactureName = Tracker?.Vehicle?.Model?.Manufacture?.Name,
 
                 ReportHeadName = ReportHead?.Name,
                 TrxnMode = Receipt?.TrxnMode?.Name,

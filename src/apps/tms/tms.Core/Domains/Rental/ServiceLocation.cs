@@ -27,8 +27,6 @@ namespace TMS.DomainEntities.Rental
         [StringLength(100)]
         public string? Email { get; set; }
 
-        public bool IsActive { get; set; } = true;
-
         /// <summary>GPS coordinates for pickup/drop-off.</summary>
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
