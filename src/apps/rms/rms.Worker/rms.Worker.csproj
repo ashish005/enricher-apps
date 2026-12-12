@@ -8,6 +8,7 @@
     <ProjectReference Include="../rms.BAL/rms.BAL.csproj" />
     <ProjectReference Include="../../../shared/Shared.Core/Shared.Core.csproj" />
     <ProjectReference Include="../../../shared/Shared.Infra/Shared.Infra.csproj" />
+    <ProjectReference Include="..\rms.Infra\rms.Infra.csproj" />
   </ItemGroup>
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>

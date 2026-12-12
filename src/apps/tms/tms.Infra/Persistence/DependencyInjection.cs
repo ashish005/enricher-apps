@@ -6,7 +6,7 @@ namespace Microsoft.Extensions.DependencyInjection
 {
     public static partial class DependencyInjection
     {
-        public static IServiceCollection RegisterRmsInfraDbContext(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection RegisterTmsInfraDbContext(this IServiceCollection services, IConfiguration configuration)
             => services.RegistereInfra_DbContext(configuration);
     }
 }

@@ -61,6 +61,7 @@ namespace Microsoft.Extensions.DependencyInjection
 
             services.AddScoped<IAuthenticationAdapter, AuthenticationAdapter>();
             services.AddScoped<IIdentitySessionService, IdentitySessionService>();
+            services.AddScoped<ITenantContext, TenantContext>();
         }
     }
 }

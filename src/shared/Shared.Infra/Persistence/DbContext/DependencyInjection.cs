@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
 using DBProvider;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Shared.Infra;
 using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Persistence.DbContext.Interceptors;
 
@@ -49,6 +50,7 @@ namespace Microsoft.Extensions.DependencyInjection
                 });
 
                 services.AddScoped<AuditInterceptor>();
+                services.AddScoped<ITenantContext, TenantContext>();
                 services.AddScoped<IAppDbContext, AppDbContext>();
                 return services;
             }
