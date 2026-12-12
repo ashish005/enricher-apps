@@ -1,12 +1,13 @@
-namespace Shared.Infra.Worker;
+using Shared.Infra;
+namespace Shared.Worker;
 
-public interface ISystemContextInitializer
+internal interface ISystemContextInitializer
 {
     Task InitializeAsync(Guid orgId, Guid orgBranchId, CancellationToken ct);
     void Clear();
 }
 
-public sealed class SystemContextInitializer(ITenantContext tenantContext) : ISystemContextInitializer
+internal sealed class SystemContextInitializer(ITenantContext tenantContext) : ISystemContextInitializer
 {
     public async Task InitializeAsync(Guid orgId, Guid orgBranchId, CancellationToken ct)
     {

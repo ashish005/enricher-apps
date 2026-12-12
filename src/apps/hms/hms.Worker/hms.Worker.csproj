@@ -8,6 +8,7 @@
     <ProjectReference Include="../hms.BAL/hms.BAL.csproj" />
     <ProjectReference Include="../../../shared/Shared.Core/Shared.Core.csproj" />
     <ProjectReference Include="../../../shared/Shared.Infra/Shared.Infra.csproj" />
+    <ProjectReference Include="../../../shared/Shared.Worker/Shared.Worker.csproj" />
     <ProjectReference Include="..\hms.Infra\hms.Infra.csproj" />
   </ItemGroup>
   <PropertyGroup>

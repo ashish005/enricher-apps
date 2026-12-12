@@ -214,6 +214,16 @@
       "preLaunchTask": "build-all"
     },
     {
+      "name": "All Workers",
+      "configurations": [
+        "edu.Worker",
+        "rms.Worker",
+        "hms.Worker",
+        "tms.Worker"
+      ],
+      "preLaunchTask": "build-workers"
+    },
+    {
       "name": "edu Api+Worker",
       "configurations": [
         "edu.Api",

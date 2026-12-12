@@ -170,6 +170,15 @@
         "${workspaceFolder}/src/apps/tms/tms.Worker/tms.Worker.csproj"
       ],
       "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "build-workers",
+      "dependsOn": [
+        "build-edu-worker",
+        "build-rms-worker",
+        "build-hms-worker",
+        "build-tms-worker"
+      ]
     }
   ]
 }

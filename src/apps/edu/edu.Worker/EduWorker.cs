@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Shared.Infra.Worker;
+using Shared.Worker;
 public sealed class EduWorker(IServiceScopeFactory scopeFactory, ILogger<EduWorker> logger) : ResilientWorker(scopeFactory, logger)
 {
     protected override TimeSpan PollInterval => TimeSpan.FromMinutes(1);

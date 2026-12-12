@@ -3,13 +3,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Shared.Infra.Worker;
+namespace Shared.Worker;
 
-public abstract class ResilientWorker(IServiceScopeFactory scopeFactory, ILogger logger, WorkerOptions? options = null) : BackgroundService
+public abstract class ResilientWorker(IServiceScopeFactory scopeFactory, ILogger logger) : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
     private readonly ILogger _logger = logger;
-    private readonly WorkerOptions _options = options ?? new WorkerOptions();
+    private readonly WorkerOptions _options = new WorkerOptions();
     private readonly Random _jitter = new();
     private int _consecutiveFailures;
     private DateTimeOffset _lastSuccessfulRun = DateTimeOffset.MinValue;

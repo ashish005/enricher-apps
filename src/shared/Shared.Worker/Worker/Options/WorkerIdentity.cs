@@ -1,6 +1,6 @@
-namespace Shared.Infra.Worker;
+namespace Shared.Worker;
 
-public sealed class WorkerIdentity
+internal sealed class WorkerIdentity
 {
     public string WorkerId { get; } = Guid.NewGuid().ToString();
 
