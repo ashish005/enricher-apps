@@ -11,7 +11,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     : CoreDbContext(options, tenantContext, logger)
 {
     private const string DefaultSchema = "rms";
-    public DbSet<Course> Courses => Set<Course>();
 
     public string Schema => DefaultSchema;
 
@@ -19,7 +18,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     {
         builder.HasDefaultSchema(DefaultSchema);
         base.OnModelCreatingExtension(builder);
-        builder.Entity<Course>(b => b.ToTable("Courses", DefaultSchema));
         ApplyTenantQueryFilters(builder);
     }
 }
