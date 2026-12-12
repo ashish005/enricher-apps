@@ -6,18 +6,5 @@ builder.Services.RegisterAppServices(builder.Configuration, builder.Environment)
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-
-app.UseHttpsRedirection();
-app.MapHealthChecks("/health").AllowAnonymous();
-app.UseCors();
-app.UseAuthentication();
-app.UseTenantResolution();
-app.UseAuthorization();
-app.MapControllers();
-
+app.AddCoreBuilder();
 app.Run();

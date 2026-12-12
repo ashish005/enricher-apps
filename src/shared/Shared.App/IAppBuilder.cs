@@ -39,7 +39,7 @@ public static partial class DependencyInjection
         app.UseCors();
 
         app.UseAuthentication();
-        app.UseMiddleware<TenantResolutionMiddleware>();
+        app.UseTenantResolution();
         app.UseAuthorization();
 
         app.MapHealthChecks("/health", new HealthCheckOptions

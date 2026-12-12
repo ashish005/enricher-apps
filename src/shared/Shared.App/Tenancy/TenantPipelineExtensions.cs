@@ -11,7 +11,7 @@ public static class TenantPipelineExtensions
     /// </summary>
     public static WebApplication UseTenantResolution(this WebApplication app)
     {
-
+        app.UseMiddleware<TenantResolutionMiddleware>();
         return app;
     }
 }
