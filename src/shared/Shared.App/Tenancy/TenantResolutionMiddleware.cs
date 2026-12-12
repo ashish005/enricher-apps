@@ -1,0 +1,141 @@
+using System.Security;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+using Shared.Infra;
+
+namespace Shared.App.Tenancy;
+
+/// <summary>
+/// Resolves tenant context from JWT claims after authentication.
+/// Must run after UseAuthentication() and before UseAuthorization().
+/// Skips anonymous endpoints (health, swagger) and system/root users.
+/// </summary>
+public sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<TenantResolutionMiddleware> logger)
+{
+    private static readonly HashSet<string> SkippedPaths = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "/health",
+        "/healthz",
+        "/swagger",
+        "/favicon.ico"
+    };
+
+    public async Task InvokeAsync(HttpContext context, ITenantContext tenantContext)
+    {
+        var path = context.Request.Path.Value ?? string.Empty;
+
+        // Skip health checks and swagger
+        if (SkippedPaths.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
+        {
+            await next(context);
+            return;
+        }
+
+        // If no authenticated user, let authorization middleware handle rejection
+        if (context.User?.Identity?.IsAuthenticated != true)
+        {
+            await next(context);
+            return;
+        }
+
+        // Already initialized (e.g., system context set by worker or test)
+        if (tenantContext.IsInitialized)
+        {
+            await next(context);
+            return;
+        }
+
+        try
+        {
+            var principal = context.User;
+
+            // Extract user ID from sub claim
+            var subClaim = principal.FindFirst("sub")?.Value
+                ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!Guid.TryParse(subClaim, out var userId))
+            {
+                logger.LogWarning("Tenant resolution failed: invalid or missing sub claim for {Path}", path);
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                await context.Response.WriteAsync("Invalid token: missing user identity.");
+                return;
+            }
+
+            // Extract tenant claims (Identity issues both tenant_id and orgUnitId)
+            var orgIdClaim = principal.FindFirst("tenant_id")?.Value
+                ?? principal.FindFirst("orgUnitId")?.Value;
+            var branchIdClaim = principal.FindFirst("branch_id")?.Value;
+
+            // Root/system users have no tenant — grant system context
+            if (string.IsNullOrWhiteSpace(orgIdClaim))
+            {
+                var userType = principal.FindFirst("userType")?.Value;
+                if (string.Equals(userType, "root", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(userType, "ROOT_USER", StringComparison.OrdinalIgnoreCase))
+                {
+                    tenantContext.SetSystemContext();
+                    logger.LogDebug("System context set for root user {UserId}", userId);
+                    await next(context);
+                    return;
+                }
+
+                logger.LogWarning("Tenant resolution failed: authenticated user {UserId} has no tenant claim", userId);
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                await context.Response.WriteAsync("Access denied: no tenant associated with this account.");
+                return;
+            }
+
+            if (!Guid.TryParse(orgIdClaim, out var orgId))
+            {
+                logger.LogWarning("Tenant resolution failed: invalid orgId claim '{Claim}' for user {UserId}", orgIdClaim, userId);
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                await context.Response.WriteAsync("Invalid tenant identifier.");
+                return;
+            }
+
+            Guid? orgBranchId = null;
+            if (!string.IsNullOrWhiteSpace(branchIdClaim) && Guid.TryParse(branchIdClaim, out var branchId))
+            {
+                orgBranchId = branchId;
+            }
+
+            // Extract role claims — Identity uses "role" claim type
+            var roleNames = principal.FindAll("role")
+                .Select(c => c.Value)
+                .Where(v => !string.IsNullOrWhiteSpace(v))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            // For now, use role names as permissions (no local role lookup table yet).
+            // When a role/permission mapping table is added, resolve roleIds and expand permissions here.
+            var permissions = new HashSet<string>(roleNames, StringComparer.OrdinalIgnoreCase);
+            var roleIds = new HashSet<Guid>(); // Placeholder until role lookup is implemented
+
+            var externalSubject = principal.FindFirst("sub")?.Value
+                ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                ?? userId.ToString();
+
+            // Guid.Empty means org-level access (no specific branch).
+            // TenantContext.ValidateTenant allows Empty for OrgBranchId.
+            var effectiveBranchId = orgBranchId ?? Guid.Empty;
+
+            tenantContext.SetUserContext(userId, externalSubject, orgId, effectiveBranchId, roleIds, permissions);
+
+            logger.LogDebug("Tenant context resolved: UserId={UserId}, OrgId={OrgId}, OrgBranchId={OrgBranchId}, Roles={Roles}",
+                userId, orgId, orgBranchId, string.Join(",", roleNames));
+
+            await next(context);
+        }
+        catch (SecurityException ex)
+        {
+            logger.LogWarning(ex, "Tenant resolution security error for {Path}", path);
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await context.Response.WriteAsync("Access denied.");
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Tenant resolution failed unexpectedly for {Path}", path);
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            await context.Response.WriteAsync("Internal server error.");
+        }
+    }
+}

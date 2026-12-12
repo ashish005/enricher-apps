@@ -2,12 +2,21 @@ using Microsoft.EntityFrameworkCore;
 using DbCtx = Microsoft.EntityFrameworkCore.DbContext;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics;
+using System.Linq.Expressions;
+using System.Reflection;
+using Shared.Core.Domains;
 namespace Shared.Infra.Persistence.DbContext.Helper;
 public partial class CoreDbContext : DbCtx
 {
     protected readonly ILogger _logger;
     protected const string decimalTypeVal = "decimal(18,4)";
     protected readonly ITenantContext _tenantContext;
+
+    /// <summary>
+    /// Exposes the tenant context for the model cache key factory.
+    /// Not intended for direct use in application code.
+    /// </summary>
+    public ITenantContext TenantContextAccessor => _tenantContext;
 
     public CoreDbContext(DbContextOptions options, ITenantContext tenantContext, ILogger logger) : base(options)
     {
@@ -21,6 +30,77 @@ public partial class CoreDbContext : DbCtx
     }
 
     protected virtual void OnModelCreatingExtension(ModelBuilder builder) { }
+
+    /// <summary>
+    /// Applies global query filters to all entities inheriting from
+    /// <see cref="OrgEntityAudit"/> or <see cref="OrgBranchEntityAudit"/>.
+    /// System context bypasses all filters. Call this from OnModelCreating
+    /// after base.OnModelCreatingExtension(builder).
+    ///
+    /// Important: tenant values are captured as local constants (not the scoped
+    /// ITenantContext reference) so the expression tree is safe for EF model caching.
+    /// The IModelCacheKeyFactory must include these values in the cache key.
+    /// </summary>
+    protected void ApplyTenantQueryFilters(ModelBuilder builder)
+    {
+        if (_tenantContext.IsSystemContext || !_tenantContext.IsInitialized)
+            return; // No filtering for system context or uninitialized (design-time/migrations)
+
+        // Capture tenant values as constants — NOT the scoped ITenantContext reference.
+        // This ensures the expression tree is immutable and safe for model caching.
+        var orgId = _tenantContext.OrgId ?? Guid.Empty;
+        var orgBranchId = _tenantContext.OrgBranchId ?? Guid.Empty;
+        var isSystemContext = _tenantContext.IsSystemContext;
+
+        foreach (var entityType in builder.Model.GetEntityTypes())
+        {
+            var clrType = entityType.ClrType;
+            if (clrType is null || clrType.IsAbstract) continue;
+
+            var isOrgBranch = typeof(OrgBranchEntityAudit).IsAssignableFrom(clrType);
+            var isOrgEntity = typeof(OrgEntityAudit).IsAssignableFrom(clrType);
+
+            if (!isOrgEntity && !isOrgBranch) continue;
+
+            var parameter = Expression.Parameter(clrType, "e");
+
+            // !isSystemContext (captured as constant bool)
+            var notSystem = Expression.Not(Expression.Constant(isSystemContext));
+
+            Expression filter;
+
+            if (isOrgBranch)
+            {
+                // e.OrgUnitId == orgId
+                var orgUnitIdProp = Expression.Property(parameter, nameof(OrgEntityAudit.OrgUnitId));
+                var orgMatch = Expression.Equal(orgUnitIdProp, Expression.Constant(orgId));
+
+                if (orgBranchId == Guid.Empty)
+                {
+                    // Org-level user: see all branches within the org
+                    filter = orgMatch;
+                }
+                else
+                {
+                    // Branch-level user: see only their branch
+                    var orgBranchIdProp = Expression.Property(parameter, nameof(OrgBranchEntityAudit.OrgBranchId));
+                    var branchMatch = Expression.Equal(orgBranchIdProp, Expression.Constant(orgBranchId));
+                    filter = Expression.AndAlso(orgMatch, branchMatch);
+                }
+            }
+            else
+            {
+                // e.OrgUnitId == orgId
+                var orgUnitIdProp = Expression.Property(parameter, nameof(OrgEntityAudit.OrgUnitId));
+                filter = Expression.Equal(orgUnitIdProp, Expression.Constant(orgId));
+            }
+
+            var combined = Expression.AndAlso(notSystem, filter);
+            var lambda = Expression.Lambda(combined, parameter);
+
+            builder.Entity(clrType).HasQueryFilter(lambda);
+        }
+    }
 
     public override async Task<int> SaveChangesAsync(CancellationToken ct = default)
     {

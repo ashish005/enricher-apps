@@ -16,6 +16,7 @@ app.UseHttpsRedirection();
 app.MapHealthChecks("/health").AllowAnonymous();
 app.UseCors();
 app.UseAuthentication();
+app.UseTenantResolution();
 app.UseAuthorization();
 app.MapControllers();
 

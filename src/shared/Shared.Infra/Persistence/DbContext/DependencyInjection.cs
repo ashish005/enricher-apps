@@ -49,6 +49,10 @@ namespace Microsoft.Extensions.DependencyInjection
                         .EnableDetailedErrors();
                 });
 
+                // Tenant-aware model cache: each tenant gets its own cached EF model
+                // because query filters bake tenant IDs into expression trees.
+                services.AddSingleton<Microsoft.EntityFrameworkCore.Infrastructure.IModelCacheKeyFactory, Shared.Infra.Persistence.Caching.TenantModelCacheKeyFactory>();
+
                 services.AddScoped<AuditInterceptor>();
                 services.AddScoped<ITenantContext, TenantContext>();
                 services.AddScoped<IAppDbContext, AppDbContext>();

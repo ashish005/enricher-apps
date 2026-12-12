@@ -51,6 +51,7 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
         base.OnModelCreatingExtension(builder);
 
         builder.HasSequence<long>("org_code_seq", DefaultSchema).StartsAt(1).IncrementsBy(1).IsCyclic(false);
+        ApplyTenantQueryFilters(builder);
     }
 
     public async Task ExecuteStrategyAsync(Func<CancellationToken, Task> action, CancellationToken ct)

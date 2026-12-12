@@ -20,5 +20,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         builder.HasDefaultSchema(DefaultSchema);
         base.OnModelCreatingExtension(builder);
         builder.Entity<Course>(b => b.ToTable("Courses", DefaultSchema));
+        ApplyTenantQueryFilters(builder);
     }
 }

@@ -11,9 +11,24 @@
         "-c",
         "Debug",
         "-v",
-        "q"
+        "q",
+        "/nodeReuse:false"
       ],
-      "problemMatcher": "$msCompile",
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      },
       "group": {
         "kind": "build",
         "isDefault": true
@@ -29,9 +44,24 @@
         "-c",
         "Debug",
         "-v",
-        "q"
+        "q",
+        "/nodeReuse:false"
       ],
-      "problemMatcher": "$msCompile",
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      },
       "group": "build"
     },
     {
@@ -44,9 +74,24 @@
         "-c",
         "Release",
         "-v",
-        "q"
+        "q",
+        "/nodeReuse:false"
       ],
-      "problemMatcher": "$msCompile",
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      },
       "group": "build"
     },
     {
@@ -61,9 +106,24 @@
         "-o",
         "${workspaceFolder}/publish",
         "-v",
-        "q"
+        "q",
+        "/nodeReuse:false"
       ],
-      "problemMatcher": "$msCompile"
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
     },
     {
       "label": "clean",
@@ -77,7 +137,21 @@
         "-v",
         "q"
       ],
-      "problemMatcher": "$msCompile"
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
     },
     {
       "label": "restore",
@@ -89,7 +163,21 @@
         "-v",
         "q"
       ],
-      "problemMatcher": "$msCompile"
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
     },
     {
       "label": "build-edu-api",
@@ -97,9 +185,24 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/apps/edu/edu.Api/edu.Api.csproj"
+        "${workspaceFolder}/src/apps/edu/edu.Api/edu.Api.csproj",
+        "/nodeReuse:false"
       ],
-      "problemMatcher": "$msCompile"
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
     },
     {
       "label": "build-edu-worker",
@@ -107,9 +210,24 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/apps/edu/edu.Worker/edu.Worker.csproj"
+        "${workspaceFolder}/src/apps/edu/edu.Worker/edu.Worker.csproj",
+        "/nodeReuse:false"
       ],
-      "problemMatcher": "$msCompile"
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
     },
     {
       "label": "build-rms-api",
@@ -117,9 +235,24 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/apps/rms/rms.Api/rms.Api.csproj"
+        "${workspaceFolder}/src/apps/rms/rms.Api/rms.Api.csproj",
+        "/nodeReuse:false"
       ],
-      "problemMatcher": "$msCompile"
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
     },
     {
       "label": "build-rms-worker",
@@ -127,9 +260,24 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/apps/rms/rms.Worker/rms.Worker.csproj"
+        "${workspaceFolder}/src/apps/rms/rms.Worker/rms.Worker.csproj",
+        "/nodeReuse:false"
       ],
-      "problemMatcher": "$msCompile"
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
     },
     {
       "label": "build-hms-api",
@@ -137,9 +285,24 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/apps/hms/hms.Api/hms.Api.csproj"
+        "${workspaceFolder}/src/apps/hms/hms.Api/hms.Api.csproj",
+        "/nodeReuse:false"
       ],
-      "problemMatcher": "$msCompile"
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
     },
     {
       "label": "build-hms-worker",
@@ -147,9 +310,24 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/apps/hms/hms.Worker/hms.Worker.csproj"
+        "${workspaceFolder}/src/apps/hms/hms.Worker/hms.Worker.csproj",
+        "/nodeReuse:false"
       ],
-      "problemMatcher": "$msCompile"
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
     },
     {
       "label": "build-tms-api",
@@ -157,9 +335,24 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/apps/tms/tms.Api/tms.Api.csproj"
+        "${workspaceFolder}/src/apps/tms/tms.Api/tms.Api.csproj",
+        "/nodeReuse:false"
       ],
-      "problemMatcher": "$msCompile"
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
     },
     {
       "label": "build-tms-worker",
@@ -167,9 +360,24 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/apps/tms/tms.Worker/tms.Worker.csproj"
+        "${workspaceFolder}/src/apps/tms/tms.Worker/tms.Worker.csproj",
+        "/nodeReuse:false"
       ],
-      "problemMatcher": "$msCompile"
+      "problemMatcher": {
+        "owner": "msbuild",
+        "fileLocation": [
+          "absolute"
+        ],
+        "pattern": {
+          "regexp": "^\\s*(.*)\\((\\d+),(\\d+)\\):\\s+(warning|error)\\s+([A-Za-z]+\\d+):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "code": 5,
+          "message": 6
+        }
+      }
     },
     {
       "label": "build-workers",

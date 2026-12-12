@@ -186,9 +186,14 @@ public sealed class TenantContext : ITenantContext
 
     private void ValidateTenant(Guid? orgId, Guid? orgBranchId)
     {
-        if (null == orgId || orgId == Guid.Empty || null == orgBranchId || orgBranchId == Guid.Empty)
+        // OrgId is always required.
+        if (null == orgId || orgId == Guid.Empty)
         {
             throw SecurityErrors.InvalidTenant();
         }
+
+        // OrgBranchId may be Guid.Empty for org-level users (no specific branch).
+        // Null is also acceptable for system context transitions.
+        // Branch-scoped entities will simply not match Guid.Empty in query filters.
     }
 }

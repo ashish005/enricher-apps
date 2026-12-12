@@ -1,0 +1,38 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Shared.Infra.Persistence.DbContext.Helper;
+
+namespace Shared.Infra.Persistence.Caching;
+
+/// <summary>
+/// EF Core caches models globally by default. Tenant-scoped query filters bake
+/// tenant IDs into the expression tree, so each tenant needs its own cached model.
+/// This factory includes OrgId/OrgBranchId in the cache key for tenant contexts,
+/// while system context and design-time share a single model.
+/// </summary>
+public sealed class TenantModelCacheKeyFactory : IModelCacheKeyFactory
+{
+    public object Create(Microsoft.EntityFrameworkCore.DbContext context, bool designTime)
+    {
+        if (context is CoreDbContext coreContext)
+        {
+            var tenantContext = coreContext.TenantContextAccessor;
+            if (tenantContext.IsInitialized && !tenantContext.IsSystemContext)
+            {
+                return new TenantModelCacheKey(
+                    context.GetType(),
+                    tenantContext.OrgId,
+                    tenantContext.OrgBranchId,
+                    designTime);
+            }
+        }
+
+        return new object[] { context.GetType(), designTime };
+    }
+
+    private sealed record TenantModelCacheKey(
+        Type ContextType,
+        Guid? OrgId,
+        Guid? OrgBranchId,
+        bool DesignTime);
+}
