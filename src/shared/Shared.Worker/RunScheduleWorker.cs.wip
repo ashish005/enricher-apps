@@ -1,0 +1,100 @@
+public sealed class RunScheduleWorker(IServiceScopeFactory scopeFactory, ILogger<RunScheduleWorker> logger) : ResilientWorker(scopeFactory, logger)
+{
+    protected override TimeSpan PollInterval => TimeSpan.FromSeconds(100);
+    private const int BatchSize = 50;
+    protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
+    {
+        var _context = services.GetRequiredService<IApplicationDbContext>();
+
+        var nowOffset = DateTimeOffset.UtcNow;
+        //var today = nowOffset.Date;
+        // 1️⃣ Get eligible schedules
+        var schedules = await GetRunnableSchedules(_context, nowOffset, ct);
+
+        foreach (var schedule in schedules)
+        {
+            // 2️⃣ Resolve / update NextDueDate if missing
+            ScheduleGenerateResponse? resp = await GetNextDueDate(_context, schedule, nowOffset, ct);
+            if (null == resp)
+            {
+                continue;
+            }
+            else
+            {
+                // skip if still invalid
+                if (!schedule.NextDueDate.HasValue || !DateUtils.IsValidDateTimeOffset(schedule.NextDueDate))
+                    continue;
+
+                s.NextDueDate = resp.NextUtcDate;
+                await db.Set<OrgTaskSchedule>().IgnoreQueryFilters()
+                    .Where(e => e.Id == schedule.Id)
+                    .ExecuteUpdateAsync(x =>
+                        x.SetProperty(e => e.NextDueDate, resp.NextUtcDate),
+                    ct);
+            }
+
+            // 3️⃣ Check duplicate log
+            if (await LogAlreadyExists(_context, schedule, ct))
+            {
+                _logger.LogInformation($"Log already generated for {schedule.NextDueDate}, skipping...");
+                continue;
+            }
+
+            // 4️⃣ Create log entry
+            var log = new OrgTaskLog
+            {
+                OrgTaskScheduleId = schedule.Id,
+                StartDate = nowOffset,
+                EndDate = schedule.NextDueDate.Value,
+                DueDate = schedule.NextDueDate.Value,
+                IsAutoRun = schedule.IsAutoRun,
+                Remark = schedule.TaskRemark,
+
+                TaskStatusType = TaskStatusEnum.InProccess,
+                IsActive = true,
+                IsDeleted = false
+            };
+
+            db.Set<OrgTaskLog>().Add(log);
+            await db.SaveChangesAsync(ct);
+        }
+    }
+
+    private static async Task<List<ScheduleJobReq>> GetRunnableSchedules(IApplicationDbContext db, DateTimeOffset nowOffset, CancellationToken ct)
+    {
+        var predicate = PredicateBuilder.True<OrgTaskSchedule>()
+            .And(e => e.Status == Status.Active)
+            .And(e => e.OrgTask.Status == Status.Active)
+            .And(e => e.OrgTask.IsDeleted == false)
+            .And(e => e.FrequencyType.MasterType != FREQUENCY_TYPE.ON_EVENT)
+            .And(e => e.StartTimeZoneDate <= nowOffset)
+            // Expiration logic (EF-safe)
+            .And(e =>
+                e.HasNoExpiration == true ||
+                (e.EndTimeZoneDate == null || e.EndTimeZoneDate >= nowOffset)
+            )
+            .And(e => !e.NextDueDate.HasValue || e.NextDueDate <= nowOffset);
+
+        return await db.Set<OrgTaskSchedule>().IgnoreQueryFilters().AsNoTracking()
+            .Where(predicate)      // MUST BE HERE
+            .Select(ScheduleSelectors.ToScheduleJobReq).ToListAsync<ScheduleJobReq>(ct);
+    }
+
+    private static bool IsNextDueDateValid(ScheduleJobReq s, DateTimeOffset nowOffset) => s.NextDueDate.HasValue && s.NextDueDate >= nowOffset;
+
+    private static async Task<ScheduleGenerateResponse?> GetNextDueDate(IApplicationDbContext db, ScheduleJobReq s, DateTimeOffset nowOffset, CancellationToken ct)
+    {
+        // 2️⃣ Resolve / update NextDueDate if missing
+        if (s.IsExpired(nowOffset)) return null;
+        if (!s.HasInvalidNextDueDate(nowOffset)) return null;
+
+        return SchedulerEngine.GetScheduleDates(new SchedulerConfig { OnlyCurrentDateOnwards = true, Threshold = 1 }, s);
+    }
+
+    private static Task<bool> LogAlreadyExists(IApplicationDbContext db, ScheduleJobReq s, CancellationToken ct) => db.Set<OrgTaskLog>().IgnoreQueryFilters()
+        .AnyAsync(e =>
+            e.DueDate == s.NextDueDate &&
+            e.OrgTaskScheduleId == s.Id &&
+            e.OrgUnitId == s.OrgUnitId,
+            ct);
+}

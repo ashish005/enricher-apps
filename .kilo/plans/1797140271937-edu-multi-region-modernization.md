@@ -32,6 +32,13 @@ Resolves the `CountryId` duplicate-member conflict: 8 entities already declare `
 | NEW | `Country` | `OrgEntityAudit` | n/a (it IS the country master) |
 | NEW | `OrgBranch` | `OrgBranchEntityAudit` + own `int CountryId` | regular property (zone reference row) |
 
+## CountryId query-filtering decision
+
+`ApplyTenantQueryFilters` (CoreDbContext) filters by `OrgUnitId`/`OrgBranchId` only — **not** `CountryId`. Tier C country-owned masters therefore cannot rely on a global EF filter, because the country scope depends on user role:
+- Branch-scoped users (`OrgBranchId` set): BAL adds `.Where(e => e.CountryId == context.CountryId)` so they see only their branch's country Tier C rows.
+- Org-level users (`OrgBranchId` empty): see their org's all-country Tier C rows (org-wide decision — matches tms multi-region plan).
+- `Country`/`OrgBranch` masters themselves are NOT country-filtered (they're the reference data; OrgBranch carries its own `CountryId`).
+
 ## Decisions (resolved)
 
 1. **Region = Country.** One shared Postgres DB for all countries. "Region" = country grouping enforced by `CountryId` filters + country-scoped seed visibility. DB-per-region rejected.
@@ -115,7 +122,7 @@ edu.Core/Domains/
 0. Migrate `edu.Core` domain entities from legacy `BAS.CoreEntities`/`IMS.Services`/`BAS.Enums` usings to `Shared.Core.Domains` base classes (`OrgEntityAudit`, `OrgBranchEntityAudit`, `EntityAudit`) + `Shared.Core.Enums`. Keep `namespace IMS.CoreEntities` (decision confirmed — no namespace renames). `edu.Core` must compile before baseline generation.
 1. `edu.Infra/Persistence/DependencyInjection.RegisterEduInfraDbContext`: register `Edu.Infra.Persistence.AppDbContext` (schema `edu`, Npgsql, migrations assembly `edu.Migrations`) instead of delegating to shared context.
 2. `edu.Api` must add a project reference to `edu.Infra` and call `RegisterEduInfraDbContext(configuration)` in `Program.cs` (currently missing — `edu.Api` references `edu.BAL`/`Shared.App`/`Shared.Infra`/`Shared.Core` but not `edu.Infra`, and `Program.cs` never registers the edu DbContext).
-3. `edu.Worker/Program.cs` already references `edu.Infra` and calls `RegisterEduInfraDbContext` — keep, add `Country`/`OrgBranch` DbSets to the same context.
+3. `edu.Worker/Program.cs` already references `edu.Infra` and calls `RegisterEduInfraDbContext` — keep, add `Country`/`OrgBranch` DbSets to the same context. Add `Shared.BAL` project reference (currently missing — needed to inject `INotificationService` into the fee-due reminder worker in Phase 6.3c).
 4. Add `Country`, `OrgBranch`, and all edu entity DbSets to `AppDbContext`; `builder.HasDefaultSchema("edu")`.
 5. De-duplicate accounting (pre-baseline): remove `Account`, `SalesVoucher`, `VoucherType`, `VoucherConfig`, `AccountGroupId`, `AccountId` refs from `Fee*` entities. `FeeChallan.GetFeeVoucherResponse()` reads `Student.User.AccountId`, `SalesVoucher?.VoucherNo`, `SalesVoucher?.PrimaryAccountTransaction()` — replace those reads with operational-only fields (`ExternalVoucherRef`, `ExternalInvoiceId`) or remove the response shape. Keep `FeePlan`/`FeeStructure`/`FeeChallan` as operational records with `ExternalInvoiceId`, `ExternalVoucherRef`, `ExternalPaymentRef`, shared `PaymentMethod`.
 6. De-duplicate user management (pre-baseline): replace `virtual User` navigations / `UserId` FKs on `Student`, `TransportUser` (and any other `UserId` refs) with nullable `ExternalSubject` string ref. No `User`/`UserRole`/`UserType`/`UserGroup` tables in edu baseline.

@@ -12,8 +12,8 @@ using Tms.Infra.Persistence;
 namespace tms.Migrations.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261213074330_1_0_0")]
-    partial class _1_0_0
+    [Migration("20261213122058_1_0_1")]
+    partial class _1_0_1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
