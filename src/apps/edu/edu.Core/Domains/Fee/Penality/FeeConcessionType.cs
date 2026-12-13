@@ -7,12 +7,12 @@ namespace IMS.CoreEntities
     public class FeeConcessionType : OrgEntityAudit
     {
         public int Id { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public CalculationTypeEnum? CalculationType { get; set; }
         public Double CalculationValue { get; set; }
         public string? Remark { get; set; }
         public int ReservationCategoryId { get; set; }
-        public virtual UserReservationCategoryType ReservationCategory { get; set; }
+        public virtual UserReservationCategoryType ReservationCategory { get; set; } = null!;
 
         // public bool IsFixedType { get { return CalculationTypeEnum.Fixed.Equals(CalculationType); } }
         // public bool IsPercentageType { get { return CalculationTypeEnum.Percentage.Equals(CalculationType); } }

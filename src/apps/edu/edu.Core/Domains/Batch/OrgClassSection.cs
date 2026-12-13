@@ -10,11 +10,11 @@ namespace IMS.CoreEntities
     public class OrgClassSection : OrgEntityAudit
     {
         public int Id { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public int OrgClassId { get; set; }
-        public virtual OrgClass OrgClass { get; set; }
+        public virtual OrgClass OrgClass { get; set; } = null!;
         public bool? IsDemo { get; set; }
-        public ICollection<FeeChallan> FeeChallans { get; protected set; }
-        public ICollection<StudentBatch> StudentBatch { get; protected set; }
+        public ICollection<FeeChallan> FeeChallans { get; protected set; } = new List<FeeChallan>();
+        public ICollection<StudentBatch> StudentBatch { get; protected set; } = new List<StudentBatch>();
     }
 }

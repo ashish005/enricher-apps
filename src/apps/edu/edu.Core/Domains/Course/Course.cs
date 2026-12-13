@@ -18,7 +18,7 @@ namespace IMS.CoreEntities
         public StudyDivision Division { get; set; }
         public DurationType DurationType { get; set; }
         public StudyDurationTerm DurationTerm { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public string? Abbreviation { get; set; }
         public string? CourseCode { get; set; }
         public string? ReservationRemark { get; set; }
@@ -42,12 +42,12 @@ namespace IMS.CoreEntities
 
         public List<int> CourseStudyModeIds()
         {
-            return StudyModes.Where(e => e.IsActive && !e.IsDeleted.Equals(true))?.Select(m => m.StudyModeTypeId).ToList();
+            return StudyModes.Where(e => e.IsActive && !e.IsDeleted.Equals(true)).Select(m => m.StudyModeTypeId).ToList();
         }
 
         public List<int> CourseAllStudyModeIds()
         {
-            return StudyModes.Where(e => !e.IsDeleted.Equals(true))?.Select(m => m.StudyModeTypeId).ToList();
+            return StudyModes.Where(e => !e.IsDeleted.Equals(true)).Select(m => m.StudyModeTypeId).ToList();
         }
 
         public string CourseDisplayName

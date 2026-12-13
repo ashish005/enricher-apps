@@ -7,10 +7,10 @@ namespace IMS.CoreEntities
     {
         public int Id { get; set; }
         [StringLength(100)]
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         [StringLength(100)]
-        public string OwnerName { get; set; }
+        public string OwnerName { get; set; } = null!;
         [StringLength(20)]
-        public string OwnerContactNo { get; set; }
+        public string OwnerContactNo { get; set; } = null!;
     }
 }

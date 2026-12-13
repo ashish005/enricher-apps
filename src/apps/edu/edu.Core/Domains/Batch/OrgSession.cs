@@ -12,7 +12,7 @@ namespace IMS.CoreEntities
     {
         public int Id { get; set; }
         [StringLength(100)]
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         //  private DateTime CheckStartDate {
@@ -25,7 +25,7 @@ namespace IMS.CoreEntities
         //         }
         //      }
         //  }
-        public List<OrgBatch> OrgBatch { get; protected set; }
+        public List<OrgBatch> OrgBatch { get; protected set; } = new List<OrgBatch>();
         // public List<int> MonthsBetweenNoWise(int? interval)
         // {
         //     DateOnly startDate = StartDate;

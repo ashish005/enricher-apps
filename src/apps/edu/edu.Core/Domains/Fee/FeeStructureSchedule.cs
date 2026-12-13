@@ -16,7 +16,7 @@ namespace IMS.CoreEntities
         public decimal Amount { get; set; }
         public decimal TaxAmount { get; set; }
         public DateOnly SchDate { get; set; }
-        public virtual FeeStructure FeeStructure { get; set; }
-        public virtual FeePlan FeePlan { get; set; }
+        public virtual FeeStructure FeeStructure { get; set; } = null!;
+        public virtual FeePlan FeePlan { get; set; } = null!;
     }
 }

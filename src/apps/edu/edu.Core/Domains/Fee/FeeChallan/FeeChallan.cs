@@ -13,13 +13,13 @@ namespace IMS.CoreEntities
     public class FeeChallan : OrgEntityAudit
     {
         public int Id { get; set; }
-        public string ChallanNo { get; set; }
+        public string ChallanNo { get; set; } = null!;
         public Guid StudentBatchId { get; set; }
         public int? SalesVoucherId { get; set; }
         public DateTime DueDate { get; set; }//LastDayOfDueDate
         public decimal TotalFee { get; set; } // The total fee for the challan details. => Amount + tax amount - Concession
-        public StudentBatch StudentBatch { get; set; }
-        public Sale SalesVoucher { get; set; }
+        public StudentBatch StudentBatch { get; set; } = null!;
+        public Sale SalesVoucher { get; set; } = null!;
 
         public virtual ICollection<FeeChallanDetail> Details { get; set; } = new List<FeeChallanDetail>();
         public virtual ICollection<FeeChallanReceipt> ChallanReceipts { get; set; } = new List<FeeChallanReceipt>();
@@ -58,7 +58,7 @@ namespace IMS.CoreEntities
         //     ).Sum(r => r.Paid.Value) ?? 0m;
 
         //public decimal Balance() => (Paid() < DueFee()) ?  Math.Abs(Paid() - DueFee()): 0;
-        public decimal Paid() => ChallanReceipts?.Sum(r => r.Paid.Value) ?? 0m;
+        public decimal Paid() => ChallanReceipts?.Sum(r => r.Paid ?? 0m) ?? 0m;
         public decimal DueFee() => ChallanReceipts?.Where(r => r.IsActive).Sum(r => r.DueAmount) ?? 0m;
         // private DateTime LastDayOfCurrentMonth { 
         //     get { 
@@ -91,7 +91,7 @@ namespace IMS.CoreEntities
                 RegistrationNo = StudentBatch.Student.RegistrationNo,
                 Student = StudentBatch.Student.Name,
                 StudentAccountId = StudentBatch.Student.User.AccountId,
-                StudentAccountGroupId = StudentBatch.Student.User.Account.AccountGroupId,
+                StudentAccountGroupId = StudentBatch.Student.User.Account?.AccountGroupId ?? 0,
                 Course = StudentBatch.Course.Name,
                 CourseSection = StudentBatch.CourseSection.Name,
 
@@ -101,7 +101,7 @@ namespace IMS.CoreEntities
                 // VoucherNo = SalesVoucher?.VoucherNo,
                 // VoucherDate = SalesVoucher?.VoucherDate,
                 // VoucherTypeId = SalesVoucher?.VoucherTypeId,
-                PartyAccountTransactionId = SalesVoucher?.PrimaryAccountTransaction().Id
+                PartyAccountTransactionId = SalesVoucher?.PrimaryAccountTransaction()?.Id
             };
         }
         // public FeeVoucherInfo GetFeeVoucherInfo()

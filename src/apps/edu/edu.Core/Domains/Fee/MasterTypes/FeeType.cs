@@ -26,9 +26,9 @@ namespace IMS.CoreEntities
         public int? DefaultTaskId { get; set; } // OnEvent only
         public int? DefaultDay { get; set; }
         public int? DefaultMonth { get; set; }
-        public virtual VoucherType VoucherType { get; set; }
-        public virtual Account Account { get; set; }
-        public virtual OrgTask DefaultTask { get; set; }
-        public virtual FrequencyType DefaultFrequencyType { get; set; }
+        public virtual VoucherType VoucherType { get; set; } = null!;
+        public virtual Account Account { get; set; } = null!;
+        public virtual OrgTask DefaultTask { get; set; } = null!;
+        public virtual FrequencyType DefaultFrequencyType { get; set; } = null!;
     }
 }

@@ -8,7 +8,7 @@ namespace IMS.CoreEntities
         public int Id { get; set; }
         public DateTime DueDate { get; set; }
         public DateTime AfterDueDate { get; set; }
-        public string FirstRemainder { get; set; }
-        public string SecondRemainder { get; set; }
+        public string FirstRemainder { get; set; } = null!;
+        public string SecondRemainder { get; set; } = null!;
     }
 }

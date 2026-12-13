@@ -10,14 +10,14 @@ namespace IMS.CoreEntities
     public class OrgBatch : OrgBranchEntityAudit
     {
         public int Id { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public DateTime StartDate { get; set; }
         public int OrgSessionId { get; set; }
         public int? StudyModeTypeId { get; set; }
-        public virtual StudyModeType StudyModeType { get; set; }
-        public virtual OrgSession OrgSession { get; set; }
-        public ICollection<FeeChallan> FeeChallans { get; protected set; }
-        public ICollection<StudentBatch> StudentBatch { get; protected set; }
+        public virtual StudyModeType StudyModeType { get; set; } = null!;
+        public virtual OrgSession OrgSession { get; set; } = null!;
+        public ICollection<FeeChallan> FeeChallans { get; protected set; } = new List<FeeChallan>();
+        public ICollection<StudentBatch> StudentBatch { get; protected set; } = new List<StudentBatch>();
         public bool? IsDemo { get; set; }
     }
 }

@@ -16,7 +16,7 @@ namespace IMS.CoreEntities
         public float Value { get; set; }
         public PenaltyFrequencyEnum PenaltyFrequency { get; set; }
         public CalculationTypeEnum? CalculationType { get; set; }
-        public virtual FeePenalityType PenalityType { get; set; }
+        public virtual FeePenalityType PenalityType { get; set; } = null!;
         //public virtual UserType UserType {get; set; }
         public bool IsDayRangePenalty { get { return PenaltyFrequencyEnum.DayRange.Equals(PenaltyFrequency); } }
         public bool IsDailyPenalty { get { return PenaltyFrequencyEnum.Daily.Equals(PenaltyFrequency); } }

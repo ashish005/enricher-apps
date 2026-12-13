@@ -7,9 +7,9 @@ namespace IMS.CoreEntities
     {
         public int Id { get; set; }
         [StringLength(100)]
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         [StringLength(100)]
-        public string No { get; set; }
+        public string No { get; set; } = null!;
         public int? TransportId { get; set; }
         public DateTime InsuranceDueOn { get; set; }
         public DateTime RoadTaxDueOn { get; set; }

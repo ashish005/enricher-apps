@@ -24,28 +24,28 @@ namespace IMS.CoreEntities
         public int? MaritalStatusId { get; set; }
         public int? BloodGroupId { get; set; }
         public int? NationalityId { get; set; }
-        public string RegistrationNo { get; set; }
+        public string RegistrationNo { get; set; } = null!;
         public DateTime RegistrationDate { get; set; }
         public int? CasteId { get; set; }
         public int? ReservationCategoryId { get; set; }
-        public string Address { get; set; }
+        public string Address { get; set; } = null!;
         public int? PincodeId { get; set; }
-        public string Phone { get; set; }
-        public string Email { get; set; }
+        public string Phone { get; set; } = null!;
+        public string Email { get; set; } = null!;
         public Guid GuardianAccountId { get; set; }
         public Guid ProfileId { get; set; }
-        public virtual ProfileDocument Profile { get; set; }
-        public virtual User User { get; set; }
-        public virtual UserGenderType Gender { get; set; }
-        public virtual UserMaritalStatusType MaritalStatus { get; set; }
-        public virtual BloodGroup BloodGroup { get; set; }
-        public virtual Account GuardianAccount { get; set; }
+        public virtual ProfileDocument Profile { get; set; } = null!;
+        public virtual User User { get; set; } = null!;
+        public virtual UserGenderType Gender { get; set; } = null!;
+        public virtual UserMaritalStatusType MaritalStatus { get; set; } = null!;
+        public virtual BloodGroup BloodGroup { get; set; } = null!;
+        public virtual Account GuardianAccount { get; set; } = null!;
 
-        public virtual UserReservationCategoryType ReservationCategory { get; set; }
+        public virtual UserReservationCategoryType ReservationCategory { get; set; } = null!;
         public virtual ICollection<StudentBatch> StudentBatch { get; set; } = [];
 
-        public virtual User CreatedByUser { get; set; }
-        public virtual User ModifiedByUser { get; set; }
+        public virtual User CreatedByUser { get; set; } = null!;
+        public virtual User ModifiedByUser { get; set; } = null!;
         public string birthday
         {
             get

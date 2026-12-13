@@ -31,11 +31,11 @@ namespace IMS.CoreEntities
         public int? DefaultMonth { get; set; }
         //public virtual OrgTask OrgTask {get; set;}
         // public virtual OrgTaskSchedule OrgTaskSchedule {get; set;}
-        public virtual FeePlan FeePlan { get; set; }
-        public FeeType FeeType { get; set; }
-        public virtual VoucherType VoucherType { get; set; }
-        public virtual VoucherConfig VoucherConfig { get; set; }
-        public FrequencyType FrequencyType { get; set; }
+        public virtual FeePlan FeePlan { get; set; } = null!;
+        public FeeType FeeType { get; set; } = null!;
+        public virtual VoucherType VoucherType { get; set; } = null!;
+        public virtual VoucherConfig VoucherConfig { get; set; } = null!;
+        public FrequencyType FrequencyType { get; set; } = null!;
         public ICollection<FeeStructureSchedule> Schedules { get; set; } = [];
         // public List<FeeChallanDetail> Details {get; set;}
         // public bool IsFrozen {

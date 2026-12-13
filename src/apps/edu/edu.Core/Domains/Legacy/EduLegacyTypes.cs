@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using IMS.Enums;
 using Shared.Core.Domains;
 
@@ -110,8 +112,11 @@ namespace IMS.CoreEntities
         public string? VoucherNo { get; set; }
         public DateTime VoucherDate { get; set; }
         public int VoucherTypeId { get; set; }
+        public virtual ICollection<AccountTransaction> AccountTransactions { get; set; } = new List<AccountTransaction>();
 
-        public AccountTransaction PrimaryAccountTransaction() => new();
+        /// <summary>Latest account transaction on this sale voucher; null when none exists (never fabricated).</summary>
+        public AccountTransaction? PrimaryAccountTransaction()
+            => AccountTransactions?.OrderByDescending(t => t.Id).FirstOrDefault();
     }
 
     // ---- Fee voucher DTOs (shapes consumed by FeeChallan/FeeChallanDetail builders) ----

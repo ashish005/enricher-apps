@@ -11,7 +11,7 @@ namespace IMS.CoreEntities
         public decimal DueAmount { get; set; } // The total amount due for the specific receipt.
         public int ReceiptId { get; set; }
         public decimal? Paid { get; set; } // The amount paid for that receipt.
-        public virtual Receipt Receipt { get; set; }
-        public virtual FeeChallan FeeChallan { get; set; }
+        public virtual Receipt Receipt { get; set; } = null!;
+        public virtual FeeChallan FeeChallan { get; set; } = null!;
     }
 }

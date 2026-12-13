@@ -11,7 +11,7 @@ namespace IMS.CoreEntities
     public class FeePlan : OrgBranchEntityAudit
     {
         public int Id { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public int OrgSessionId { get; set; }
         public int StudyModeTypeId { get; set; }
         public int LevelTypeId { get; set; }
@@ -23,17 +23,17 @@ namespace IMS.CoreEntities
         //public int? PenaltyTypeId {get; set;}
         public bool? IsDemo { get; set; }
 
-        public virtual Course Course { get; set; }
-        public virtual CourseSection CourseSection { get; set; }
-        public virtual VoucherType VoucherType { get; set; }
-        public virtual VoucherConfig VoucherConfig { get; set; }
-        public virtual StudyModeType StudyModeType { get; set; }
-        public virtual StudyLevelType LevelType { get; set; }
-        public virtual OrgSession OrgSession { get; set; }
+        public virtual Course Course { get; set; } = null!;
+        public virtual CourseSection CourseSection { get; set; } = null!;
+        public virtual VoucherType VoucherType { get; set; } = null!;
+        public virtual VoucherConfig VoucherConfig { get; set; } = null!;
+        public virtual StudyModeType StudyModeType { get; set; } = null!;
+        public virtual StudyLevelType LevelType { get; set; } = null!;
+        public virtual OrgSession OrgSession { get; set; } = null!;
         //public virtual FeePenalityType PenaltyType { get; set; }
         public ICollection<FeeStructure> FeeStructureList { get; set; } = [];
         public ICollection<FeeStructureSchedule> Schedules { get; set; } = [];
-        public FeeSummaryInfo GetSummary() => Schedules?.AsQueryable().GetSummary();
+        public FeeSummaryInfo GetSummary() => Schedules.AsQueryable().GetSummary();
         public IEnumerable<dynamic> GetFeeTypeWiseSummary
         {
             get { return Schedules.AsQueryable().GetFeeTypeWiseSummaryBreakup(); }
@@ -55,7 +55,7 @@ namespace IMS.CoreEntities
         {
             get
             {
-                return FeeStructureList?
+                return FeeStructureList
                 .Select(feeStr => new
                 {
                     FeeTypeId = feeStr.FeeTypeId,

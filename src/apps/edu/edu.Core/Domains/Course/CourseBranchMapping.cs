@@ -24,7 +24,7 @@ namespace IMS.CoreEntities
                 StudyDegreeId = r.StudyDegreeId,
                 TotalSection = r.Sections?.Count(),
                 TotalSubjects = r.Sections?.Sum(item => item.Subjects.Count()),
-                Sections = r.Sections.Select(e => new
+                Sections = (r.Sections ?? Array.Empty<CourseSection>()).Select(e => new
                 {
                     Id = e.Id,
                     Name = e.Name,

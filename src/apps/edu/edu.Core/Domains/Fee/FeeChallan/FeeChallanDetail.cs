@@ -34,7 +34,7 @@ namespace IMS.CoreEntities
                 VoucherDate = Challan?.SalesVoucher?.VoucherDate,
                 VoucherTypeId = Challan?.SalesVoucher?.VoucherTypeId,
                 //HeadAccountTransactionId = Challan?.SalesVoucher?.TransactionId,
-                PartyAccountTransactionId = Challan?.SalesVoucher?.PrimaryAccountTransaction().Id,
+                PartyAccountTransactionId = Challan?.SalesVoucher?.PrimaryAccountTransaction()?.Id,
 
                 HeadAccountId = FeeStructure.FeeType.AccountId,
                 HeadAccountGroupId = FeeStructure.FeeType.Account.AccountGroupId,
