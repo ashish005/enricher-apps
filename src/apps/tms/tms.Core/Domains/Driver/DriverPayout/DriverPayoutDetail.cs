@@ -15,13 +15,8 @@ public class DriverPayoutDetail : OrgEntityAudit
 
     /// <summary>Calc input snapshot (km, days, bookings, revenue...) for audit.</summary>
     public decimal? BasisValue { get; set; }
-
-    [StringLength(20)]
-    public string? BasisUnit { get; set; }
-
-    [StringLength(300)]
-    public string? Remark { get; set; }
-
+    [StringLength(20)] public string? BasisUnit { get; set; }
+    [StringLength(300)] public string? Remark { get; set; }
     public virtual DriverPayout Payout { get; set; } = null!;
     public virtual DriverPayoutHead PayoutHead { get; set; } = null!;
 }

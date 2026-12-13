@@ -19,7 +19,7 @@ public sealed class PaymentSyncWorker(
     protected override TimeSpan PollInterval => TimeSpan.FromMinutes(5);
     protected override async Task ExecuteForBranchAsync(IServiceProvider services, OrgBranch branch, CancellationToken ct)
     {
-        await services.GetRequiredService<IPaymentService>().SyncBranchAsync(branch, ct);
+        await services.GetRequiredService<IPaymentService>().SyncBranchAsync(new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id }, ct);
         await services.GetRequiredService<IPayoutService>().SyncBranchAsync(branch, ct);
     }
 }

@@ -10,10 +10,6 @@ namespace IMS.CoreEntities
 {
     public class Student : OrgEntityAudit
     {
-        public Student()
-        {
-            this.Profile = new ProfileDocument();
-        }
         public Guid Id { get; set; }
         [StringLength(200)]
         public string? ExternalSubject { get; set; }
@@ -35,15 +31,7 @@ namespace IMS.CoreEntities
         public int? PincodeId { get; set; }
         public string Phone { get; set; } = null!;
         public string Email { get; set; } = null!;
-        [StringLength(200)]
-        public string? GuardianExternalAccountRef { get; set; }
-        public Guid ProfileId { get; set; }
-        public virtual ProfileDocument Profile { get; set; } = null!;
-        public virtual UserGenderType Gender { get; set; } = null!;
-        public virtual UserMaritalStatusType MaritalStatus { get; set; } = null!;
-        public virtual BloodGroup BloodGroup { get; set; } = null!;
-
-        public virtual UserReservationCategoryType ReservationCategory { get; set; } = null!;
+        [StringLength(200)] public string? GuardianExternalAccountRef { get; set; }
         public virtual ICollection<StudentBatch> StudentBatch { get; set; } = [];
         public string birthday
         {
@@ -56,7 +44,6 @@ namespace IMS.CoreEntities
                 return string.Empty;
             }
         }
-        public string ProfileUrl { get { return Profile?.FileUrl ?? string.Empty; } }
         public string Name { get { return String.Format("{0} {1}", FName, LName); } }
         public bool? IsDemo { get; set; }
     }

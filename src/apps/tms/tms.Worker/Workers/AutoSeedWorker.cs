@@ -41,6 +41,6 @@ public sealed class AutoSeedWorker(
         if (branch.SeedAppliedAt is not null) return;
 
         var seed = services.GetRequiredService<ITenantSeedService>();
-        await seed.SeedBranchAsync(branch.OrgUnitId, branch.Id, branch.CountryId, ct);
+        await seed.SeedBranchAsync(new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id }, ct);
     }
 }

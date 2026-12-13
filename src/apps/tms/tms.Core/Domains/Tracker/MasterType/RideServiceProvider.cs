@@ -6,11 +6,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TMS.DomainEntities
 {
-    public class RideServiceProvider: OrgEntityAudit
+    public class RideServiceProvider : OrgEntityAudit
     {
         //Definitive OLA
-        public int Id { get; set; }  
-        [StringLength(100)]
-        public string Name { get; set; } = null!;
-   }
+        public int Id { get; set; }
+        [StringLength(100)] public string Name { get; set; } = null!;
+    }
 }

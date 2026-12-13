@@ -1,12 +1,5 @@
 namespace IMS.Enums
 {
-    /// <summary>Legacy BAS audit status (edu entities carry a Status column, matching the old BAS base).</summary>
-    public enum OrgStatusEnum
-    {
-        None = 0,
-        Active = 1,
-        Inactive = 2,
-    }
 
     public enum CalculationTypeEnum
     {
@@ -59,5 +52,14 @@ namespace IMS.Enums
         Year = 2,
         Month = 3,
         Trimester = 4,
+    }
+
+    public enum FeeFrequencyTypeEnum
+    {
+        Weekly = 1,
+        Monthly = 2,
+        Quarterly = 3,
+        HalfYearly = 4,
+        Yearly = 5,
     }
 }

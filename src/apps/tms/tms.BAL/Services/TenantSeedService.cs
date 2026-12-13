@@ -11,23 +11,6 @@ using Tms.Infra.Persistence;
 
 namespace Tms.BAL.Services;
 
-/// <summary>Launch-country reference data (Phase 3.1). Ids are ai-extension-aligned placeholders until branch sync supplies real ids.</summary>
-public sealed record LaunchCountry(int Id, string Code, string Name, string DefaultTimeZoneId, string CurrencyCode, string MetricUnit);
-
-public static class LaunchCountries
-{
-    public static readonly IReadOnlyList<LaunchCountry> All =
-    [
-        new(1, "IN", "India", "Asia/Kolkata", "INR", "km"),
-        new(2, "US", "United States", "America/New_York", "USD", "mi"),
-        new(3, "GB", "United Kingdom", "Europe/London", "GBP", "km"),
-        new(4, "DE", "Germany", "Europe/Berlin", "EUR", "km"),
-        new(5, "FR", "France", "Europe/Paris", "EUR", "km"),
-    ];
-
-    public static LaunchCountry? ById(int id) => All.FirstOrDefault(c => c.Id == id);
-}
-
 public interface ITenantSeedService
 {
     /// <summary>System-wide country reference seed (idempotent by Code).</summary>
@@ -38,7 +21,7 @@ public interface ITenantSeedService
     /// (+ demo data when Seed__DemoEnabled). Stamps OrgBranch.SeedAppliedAt/SeedStatus.
     /// Runs under system-for-tenant context; every query is explicitly org-scoped.
     /// </summary>
-    Task SeedBranchAsync(Guid orgId, Guid branchId, int countryId, CancellationToken ct = default);
+    Task SeedBranchAsync(SeedReq req, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -55,28 +38,7 @@ public sealed class TenantSeedService(
 {
     private Guid _orgId;
 
-    public async Task EnsureCountryReferenceAsync(CancellationToken ct = default)
-    {
-        foreach (var c in LaunchCountries.All)
-        {
-            var row = await db.Countries.FirstOrDefaultAsync(x => x.Code == c.Code, ct);
-            if (row is null)
-            {
-                db.Countries.Add(new Country
-                {
-                    Id = c.Id,
-                    Code = c.Code,
-                    Name = c.Name,
-                    DefaultTimeZoneId = c.DefaultTimeZoneId,
-                    CurrencyCode = c.CurrencyCode,
-                    MetricUnit = c.MetricUnit,
-                });
-            }
-        }
-        await db.SaveChangesAsync(ct);
-    }
-
-    public async Task SeedBranchAsync(Guid orgId, Guid branchId, int countryId, CancellationToken ct = default)
+    public async Task SeedBranchAsync(SeedReq req, CancellationToken ct = default)
     {
         if (!configuration.GetValue("Seed__Enabled", true))
         {
@@ -84,21 +46,18 @@ public sealed class TenantSeedService(
             return;
         }
 
-        _orgId = orgId;
-        var branch = await db.OrgBranches.FirstOrDefaultAsync(b => b.Id == branchId, ct);
+        _orgId = req.OrgId;
+        var branch = await db.OrgBranches.FirstOrDefaultAsync(b => b.Id == req.OrgBranchId, ct);
         if (branch is null)
         {
-            logger.LogWarning("Seed skipped: branch {BranchId} not found", branchId);
+            logger.LogWarning("Seed skipped: branch {BranchId} not found", req.OrgBranchId);
             return;
         }
 
-        var country = LaunchCountries.ById(countryId)
-            ?? (await db.Countries.AsNoTracking().FirstOrDefaultAsync(c => c.Id == countryId, ct) is { } row
-                ? new LaunchCountry(row.Id, row.Code, row.Name, row.DefaultTimeZoneId, row.CurrencyCode, row.MetricUnit)
-                : null);
+        var country = await db.Countries.AsNoTracking().FirstOrDefaultAsync(c => c.Id == branch.CountryId, ct);
         if (country is null)
         {
-            logger.LogWarning("Seed deferred: unknown country {CountryId} for branch {BranchId}", countryId, branchId);
+            logger.LogWarning("Seed deferred: unknown country {CountryId} for branch {BranchId}", branch.CountryId, branch.Id);
             branch.SeedStatus = "UnknownCountry";
             await db.SaveChangesAsync(ct);
             return;
@@ -115,15 +74,46 @@ public sealed class TenantSeedService(
             branch.SeedAppliedAt = DateTimeOffset.UtcNow;
             branch.SeedStatus = "Seeded";
             await db.SaveChangesAsync(ct);
-            logger.LogInformation("Seeded branch {BranchId} (country {Country})", branchId, country.Code);
+            logger.LogInformation("Seeded branch {BranchId} (country {Country})", branch.Id, country.Code);
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Seed failed for branch {BranchId}; will retry next cycle", branchId);
+            logger.LogError(ex, "Seed failed for branch {BranchId}; will retry next cycle", branch.Id);
             branch.SeedStatus = "SeedFailed";
             await db.SaveChangesAsync(ct);
             throw;
         }
+    }
+
+    public async Task EnsureCountryReferenceAsync(CancellationToken ct = default)
+    {
+        // Launch-country reference data. Ids are ai-extension-aligned placeholders
+        // until branch sync supplies real ids.
+        var launchCountries = new[]
+        {
+            (Id: 1, Code: "IN", Name: "India", DefaultTimeZoneId: "Asia/Kolkata", CurrencyCode: "INR", MetricUnit: "km"),
+            (Id: 2, Code: "US", Name: "United States", DefaultTimeZoneId: "America/New_York", CurrencyCode: "USD", MetricUnit: "mi"),
+            (Id: 3, Code: "GB", Name: "United Kingdom", DefaultTimeZoneId: "Europe/London", CurrencyCode: "GBP", MetricUnit: "km"),
+            (Id: 4, Code: "DE", Name: "Germany", DefaultTimeZoneId: "Europe/Berlin", CurrencyCode: "EUR", MetricUnit: "km"),
+            (Id: 5, Code: "FR", Name: "France", DefaultTimeZoneId: "Europe/Paris", CurrencyCode: "EUR", MetricUnit: "km"),
+        };
+        foreach (var c in launchCountries)
+        {
+            var row = await db.Countries.FirstOrDefaultAsync(x => x.Code == c.Code, ct);
+            if (row is null)
+            {
+                db.Countries.Add(new Country
+                {
+                    Id = c.Id,
+                    Code = c.Code,
+                    Name = c.Name,
+                    DefaultTimeZoneId = c.DefaultTimeZoneId,
+                    CurrencyCode = c.CurrencyCode,
+                    MetricUnit = c.MetricUnit,
+                });
+            }
+        }
+        await db.SaveChangesAsync(ct);
     }
 
     // ---------- Tier G: EV-only global catalog ----------
@@ -176,7 +166,7 @@ public sealed class TenantSeedService(
                 }, ct);
             models.Add(model);
 
-            foreach (var country in LaunchCountries.All)
+            foreach (var country in await db.Countries.AsNoTracking().ToListAsync(ct))
                 await EnsureAsync<VehicleModelCountryAvailability>(
                     q => q.Where(x => x.VehicleModelId == model.Id && x.CountryId == country.Id),
                     () => new VehicleModelCountryAvailability { OrgUnitId = _orgId, VehicleModelId = model.Id, CountryId = country.Id, IsAvailable = true }, ct);
@@ -272,7 +262,7 @@ public sealed class TenantSeedService(
 
     // ---------- Tier C: per-country masters ----------
 
-    private async Task SeedCountryMastersAsync(LaunchCountry country, CancellationToken ct)
+    private async Task SeedCountryMastersAsync(Country country, CancellationToken ct)
     {
         var data = CountrySeedData.For(country.Code);
         foreach (var license in data.LicenseTypes)
@@ -315,11 +305,14 @@ public sealed class TenantSeedService(
 
     // ---------- Tier O: demo plans (env-gated) ----------
 
-    private async Task SeedDemoPlansAsync(SeededModels models, LaunchCountry country, CancellationToken ct)
+    private async Task SeedDemoPlansAsync(SeededModels models, Country country, CancellationToken ct)
     {
         var dailyRates = new Dictionary<string, decimal>
         {
-            ["INR"] = 499m, ["USD"] = 11m, ["GBP"] = 9m, ["EUR"] = 10m,
+            ["INR"] = 499m,
+            ["USD"] = 11m,
+            ["GBP"] = 9m,
+            ["EUR"] = 10m,
         };
         var baseDaily = dailyRates.GetValueOrDefault(country.CurrencyCode, 10m);
 
@@ -352,7 +345,7 @@ public sealed class TenantSeedService(
         }
     }
 
-    private async Task EnsureRentalPlanAsync(int modelId, RentalPlanType type, int durationDays, decimal rate, LaunchCountry country, CancellationToken ct)
+    private async Task EnsureRentalPlanAsync(int modelId, RentalPlanType type, int durationDays, decimal rate, Country country, CancellationToken ct)
     {
         await EnsureAsync<RentalPlan>(
             q => q.Where(x => x.VehicleModelId == modelId && x.PlanType == type),

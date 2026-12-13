@@ -29,7 +29,7 @@ namespace IMS.CoreEntities
         // public virtual OrgTaskSchedule OrgTaskSchedule {get; set;}
         public virtual FeePlan FeePlan { get; set; } = null!;
         public FeeType FeeType { get; set; } = null!;
-        public FrequencyType FrequencyType { get; set; } = null!;
+        public FeeFrequencyTypeEnum FrequencyType { get; set; }
         public ICollection<FeeStructureSchedule> Schedules { get; set; } = [];
         // public List<FeeChallanDetail> Details {get; set;}
         // public bool IsFrozen {

@@ -11,8 +11,7 @@ public class VehiclePayoutPlan : OrgEntityAudit
 {
     public int Id { get; set; }
 
-    [StringLength(100)]
-    public string Name { get; set; } = null!;
+    [StringLength(100)] public string Name { get; set; } = null!;
 
     public bool IsDefault { get; set; }
 

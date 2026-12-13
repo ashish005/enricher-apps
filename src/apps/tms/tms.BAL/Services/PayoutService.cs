@@ -495,34 +495,34 @@ public sealed class PayoutService(
             case PayoutFrequencyEnum.Daily:
                 return new Period(today.AddDays(-1), today);
             case PayoutFrequencyEnum.Weekly:
-            {
-                var targetWeekday = weekDay is { } wd && wd is >= 1 and <= 7 ? wd : 1; // ISO Mon=1..Sun=7
-                return IsoWeekday(today) == targetWeekday
-                    ? new Period(today.AddDays(-7), today)
-                    : null;
-            }
+                {
+                    var targetWeekday = weekDay is { } wd && wd is >= 1 and <= 7 ? wd : 1; // ISO Mon=1..Sun=7
+                    return IsoWeekday(today) == targetWeekday
+                        ? new Period(today.AddDays(-7), today)
+                        : null;
+                }
             case PayoutFrequencyEnum.Monthly:
-            {
-                var day = Math.Clamp(payoutDay ?? 1, 1, 28);
-                if (today.Day != day) return null;
-                var end = new DateOnly(today.Year, today.Month, 1);
-                return new Period(end.AddMonths(-1), end);
-            }
+                {
+                    var day = Math.Clamp(payoutDay ?? 1, 1, 28);
+                    if (today.Day != day) return null;
+                    var end = new DateOnly(today.Year, today.Month, 1);
+                    return new Period(end.AddMonths(-1), end);
+                }
             case PayoutFrequencyEnum.Quarterly:
-            {
-                var quarterStartMonths = new[] { 1, 4, 7, 10 };
-                var day = Math.Clamp(payoutDay ?? 1, 1, 28);
-                if (!quarterStartMonths.Contains(today.Month) || today.Day != day) return null;
-                var end = new DateOnly(today.Year, today.Month, 1);
-                return new Period(end.AddMonths(-3), end);
-            }
+                {
+                    var quarterStartMonths = new[] { 1, 4, 7, 10 };
+                    var day = Math.Clamp(payoutDay ?? 1, 1, 28);
+                    if (!quarterStartMonths.Contains(today.Month) || today.Day != day) return null;
+                    var end = new DateOnly(today.Year, today.Month, 1);
+                    return new Period(end.AddMonths(-3), end);
+                }
             case PayoutFrequencyEnum.Yearly:
-            {
-                var day = Math.Clamp(payoutDay ?? 1, 1, 28);
-                if (today.Month != 1 || today.Day != day) return null;
-                var end = new DateOnly(today.Year, 1, 1);
-                return new Period(end.AddMonths(-12), end);
-            }
+                {
+                    var day = Math.Clamp(payoutDay ?? 1, 1, 28);
+                    if (today.Month != 1 || today.Day != day) return null;
+                    var end = new DateOnly(today.Year, 1, 1);
+                    return new Period(end.AddMonths(-12), end);
+                }
             default:
                 return null;
         }

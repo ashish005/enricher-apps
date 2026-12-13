@@ -73,23 +73,6 @@ namespace IMS.CoreEntities
         public string? FileUrl { get; set; }
         public string? FileName { get; set; }
     }
-
-    // ---- Operational fee aggregation DTOs (not accounting records) ----
-
-    public class FeeSummaryInfo
-    {
-        public decimal TotalAmount { get; set; }
-        public decimal TotalTaxAmount { get; set; }
-        public decimal NetPayAmount { get; set; }
-    }
-
-    public class ChallanBreakupSummary
-    {
-        public int DueMonth { get; set; }
-        public int DueYear { get; set; }
-        public decimal TotalFee { get; set; }
-        public decimal Paid { get; set; }
-    }
 }
 
 namespace IMS.Services

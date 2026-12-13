@@ -26,7 +26,7 @@ public interface IPaymentService
     Task<RentalPayment> RecordCashAsync(int paymentId, CancellationToken ct = default);
 
     /// <summary>Worker cycle for one branch: execute pending online/AiPay payments, pollconfirm, post vouchers, settle side-effects.</summary>
-    Task SyncBranchAsync(OrgBranch branch, CancellationToken ct = default);
+    Task SyncBranchAsync(SeedReq req, CancellationToken ct = default);
 
     /// <summary>Recomputes PaidAmount/Outstanding/settlement state from linked successful DamageRecovery payments.</summary>
     Task RecomputeDamageAsync(RentalDamage damage, CancellationToken ct = default);
@@ -87,10 +87,10 @@ public sealed class PaymentService(
         return payment;
     }
 
-    public async Task SyncBranchAsync(OrgBranch branch, CancellationToken ct = default)
+    public async Task SyncBranchAsync(SeedReq req, CancellationToken ct = default)
     {
         var payments = await db.RentalPayments
-            .Where(p => p.OrgUnitId == branch.OrgUnitId && p.OrgBranchId == branch.Id && !p.IsDeleted)
+            .Where(p => p.OrgUnitId == req.OrgId && p.OrgBranchId == req.OrgBranchId && !p.IsDeleted)
             .ToListAsync(ct);
 
         foreach (var payment in payments)

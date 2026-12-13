@@ -16,12 +16,10 @@ namespace TMS.DomainEntities.Rental
         public int Id { get; set; }
 
         /// <summary>Unique code (e.g., NATIONAL_ID, PASSPORT, DRIVING_LICENCE).</summary>
-        [StringLength(50)]
-        public string Code { get; set; } = null!;
+        [StringLength(50)] public string Code { get; set; } = null!;
 
         /// <summary>Display name shown to users (e.g., "National ID Card", "Passport").</summary>
-        [StringLength(100)]
-        public string Name { get; set; } = null!;
+        [StringLength(100)] public string Name { get; set; } = null!;
 
         /// <summary>Generic category — drives which slots a document fills in KYC.</summary>
         public DocumentCategory Category { get; set; }
@@ -54,7 +52,6 @@ namespace TMS.DomainEntities.Rental
         /// Drives dynamic forms and extracted-data validation per document type.
         /// </summary>
         public string? FieldSchema { get; set; }
-
         /// <summary>Display order for UI.</summary>
         public int SortOrder { get; set; }
         // Navigation

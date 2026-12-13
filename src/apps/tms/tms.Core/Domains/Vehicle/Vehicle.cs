@@ -14,8 +14,7 @@ public class Vehicle : OrgEntityAudit
 {
     public int Id { get; set; }
 
-    [ForeignKey("Contractor")]
-    public Guid? ContractorId { get; set; }
+    [ForeignKey("Contractor")] public Guid? ContractorId { get; set; }
 
     // Self Owned, Leased, rented
     public int? ContractTypeId { get; set; }
@@ -32,8 +31,7 @@ public class Vehicle : OrgEntityAudit
     public bool IsUnderService { get; set; }
     public VehicleStatus? VehicleStatus { get; set; }
 
-    [StringLength(50)]
-    public string VehicleNo { get; set; } = null!;
+    [StringLength(50)] public string VehicleNo { get; set; } = null!;
 
     public DateOnly RegistrationValidity { get; set; }
     public int ModelId { get; set; }
@@ -44,8 +42,7 @@ public class Vehicle : OrgEntityAudit
     public int? PlanId { get; set; }
     public int? TripSheetLineTypeId { get; set; }
 
-    [StringLength(50)]
-    public string InsuranceNo { get; set; } = null!;
+    [StringLength(50)] public string InsuranceNo { get; set; } = null!;
 
     public DateOnly InsuranceValidity { get; set; }
     public int? InsuranceCompanyId { get; set; }

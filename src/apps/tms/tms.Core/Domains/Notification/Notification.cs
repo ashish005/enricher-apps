@@ -14,22 +14,14 @@ namespace TMS.DomainEntities;
 public class Notification : OrgBranchEntityAudit
 {
     public int Id { get; set; }
-
     public RecipientKind RecipientKind { get; set; }
-
     /// <summary>Subject or fleet-row id of the recipient, per RecipientKind.</summary>
     [StringLength(200)]
     public string RecipientRef { get; set; } = null!;
-
     public NotificationChannel Channel { get; set; } = NotificationChannel.App;
     public NotificationType Type { get; set; } = NotificationType.General;
-
-    [StringLength(200)]
-    public string Title { get; set; } = null!;
-
-    [StringLength(1000)]
-    public string Message { get; set; } = null!;
-
+    [StringLength(200)] public string Title { get; set; } = null!;
+    [StringLength(1000)] public string Message { get; set; } = null!;
     public bool IsRead { get; set; }
     public DateTimeOffset? ReadAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }

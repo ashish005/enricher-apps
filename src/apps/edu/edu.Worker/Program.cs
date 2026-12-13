@@ -9,6 +9,7 @@ builder.Services.RegisterEduBalServices(builder.Configuration);
 
 builder.Services.AddHostedService<EduWorker>();
 builder.Services.AddHostedService<EduSyncWorker>();
+builder.Services.AddHostedService<EduSeedWorker>();
 
 var app = builder.Build();
 await app.RunAsync();

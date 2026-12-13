@@ -314,9 +314,6 @@ namespace edu.Migrations.Migrations
                     b.Property<Guid>("OrgUnitId")
                         .HasColumnType("uuid");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
                     b.Property<int>("StudyModeTypeId")
                         .HasColumnType("integer");
 
@@ -563,9 +560,6 @@ namespace edu.Migrations.Migrations
 
                     b.Property<DateTimeOffset?>("PaidAt")
                         .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -882,6 +876,9 @@ namespace edu.Migrations.Migrations
                     b.Property<int>("FeeTypeId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("FrequencyType")
+                        .HasColumnType("integer");
+
                     b.Property<int>("FrequencyTypeId")
                         .HasColumnType("integer");
 
@@ -917,8 +914,6 @@ namespace edu.Migrations.Migrations
                     b.HasIndex("FeePlanId");
 
                     b.HasIndex("FeeTypeId");
-
-                    b.HasIndex("FrequencyTypeId");
 
                     b.ToTable("FeeStructures", "edu");
                 });
@@ -966,9 +961,6 @@ namespace edu.Migrations.Migrations
 
                     b.Property<DateOnly>("SchDate")
                         .HasColumnType("date");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
 
                     b.Property<decimal>("TaxAmount")
                         .HasColumnType("numeric");
@@ -1049,9 +1041,6 @@ namespace edu.Migrations.Migrations
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric");
 
-                    b.Property<int>("CountryId")
-                        .HasColumnType("integer");
-
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -1061,13 +1050,7 @@ namespace edu.Migrations.Migrations
                     b.Property<int?>("DefaultDay")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("DefaultFrequencyTypeId")
-                        .HasColumnType("integer");
-
                     b.Property<int?>("DefaultMonth")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("DefaultTaskId")
                         .HasColumnType("integer");
 
                     b.Property<int?>("DepositDurationType")
@@ -1076,6 +1059,9 @@ namespace edu.Migrations.Migrations
                     b.Property<string>("ExternalAccountRef")
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<int>("FrequencyType")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -1106,10 +1092,6 @@ namespace edu.Migrations.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("DefaultFrequencyTypeId");
-
-                    b.HasIndex("DefaultTaskId");
 
                     b.ToTable("FeeTypes", "edu");
                 });
@@ -1222,9 +1204,6 @@ namespace edu.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<Guid?>("ClassTeacherId")
-                        .HasColumnType("uuid");
-
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -1263,8 +1242,6 @@ namespace edu.Migrations.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ClassTeacherId");
 
                     b.HasIndex("StudyModeTypeId");
 
@@ -1593,9 +1570,6 @@ namespace edu.Migrations.Migrations
                     b.Property<int?>("PincodeId")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("ProfileId")
-                        .HasColumnType("uuid");
-
                     b.Property<DateTime>("RegistrationDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -1610,16 +1584,6 @@ namespace edu.Migrations.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("BloodGroupId");
-
-                    b.HasIndex("GenderId");
-
-                    b.HasIndex("MaritalStatusId");
-
-                    b.HasIndex("ProfileId");
-
-                    b.HasIndex("ReservationCategoryId");
 
                     b.ToTable("Students", "edu");
                 });
@@ -2662,17 +2626,9 @@ namespace edu.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.FrequencyType", "FrequencyType")
-                        .WithMany()
-                        .HasForeignKey("FrequencyTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.Navigation("FeePlan");
 
                     b.Navigation("FeeType");
-
-                    b.Navigation("FrequencyType");
                 });
 
             modelBuilder.Entity("IMS.CoreEntities.FeeStructureSchedule", b =>
@@ -2721,21 +2677,6 @@ namespace edu.Migrations.Migrations
                     b.Navigation("StudyModeType");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeType", b =>
-                {
-                    b.HasOne("IMS.CoreEntities.FrequencyType", "DefaultFrequencyType")
-                        .WithMany()
-                        .HasForeignKey("DefaultFrequencyTypeId");
-
-                    b.HasOne("IMS.CoreEntities.OrgTask", "DefaultTask")
-                        .WithMany()
-                        .HasForeignKey("DefaultTaskId");
-
-                    b.Navigation("DefaultFrequencyType");
-
-                    b.Navigation("DefaultTask");
-                });
-
             modelBuilder.Entity("IMS.CoreEntities.OrgBatch", b =>
                 {
                     b.HasOne("IMS.CoreEntities.OrgSession", "OrgSession")
@@ -2755,17 +2696,11 @@ namespace edu.Migrations.Migrations
 
             modelBuilder.Entity("IMS.CoreEntities.OrgClass", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.Employee", "ClassTeacher")
-                        .WithMany()
-                        .HasForeignKey("ClassTeacherId");
-
                     b.HasOne("IMS.CoreEntities.StudyModeType", "StudyModeType")
                         .WithMany()
                         .HasForeignKey("StudyModeTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("ClassTeacher");
 
                     b.Navigation("StudyModeType");
                 });
@@ -2779,41 +2714,6 @@ namespace edu.Migrations.Migrations
                         .IsRequired();
 
                     b.Navigation("OrgClass");
-                });
-
-            modelBuilder.Entity("IMS.CoreEntities.Student", b =>
-                {
-                    b.HasOne("IMS.CoreEntities.BloodGroup", "BloodGroup")
-                        .WithMany()
-                        .HasForeignKey("BloodGroupId");
-
-                    b.HasOne("IMS.CoreEntities.UserGenderType", "Gender")
-                        .WithMany()
-                        .HasForeignKey("GenderId");
-
-                    b.HasOne("IMS.CoreEntities.UserMaritalStatusType", "MaritalStatus")
-                        .WithMany()
-                        .HasForeignKey("MaritalStatusId");
-
-                    b.HasOne("IMS.CoreEntities.ProfileDocument", "Profile")
-                        .WithMany()
-                        .HasForeignKey("ProfileId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("IMS.CoreEntities.UserReservationCategoryType", "ReservationCategory")
-                        .WithMany()
-                        .HasForeignKey("ReservationCategoryId");
-
-                    b.Navigation("BloodGroup");
-
-                    b.Navigation("Gender");
-
-                    b.Navigation("MaritalStatus");
-
-                    b.Navigation("Profile");
-
-                    b.Navigation("ReservationCategory");
                 });
 
             modelBuilder.Entity("IMS.CoreEntities.StudentBatch", b =>

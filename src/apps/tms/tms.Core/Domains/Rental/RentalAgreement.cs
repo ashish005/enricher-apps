@@ -16,9 +16,7 @@ public class RentalAgreement : OrgBranchEntityAudit
     public int Id { get; set; }
 
     /// <summary>Human-readable agreement reference (e.g., RA-2026-1001).</summary>
-    [StringLength(20)]
-    public string AgreementRef { get; set; } = null!;
-
+    [StringLength(20)] public string AgreementRef { get; set; } = null!;
     public AgreementType AgreementType { get; set; }
     public CustomerType CustomerType { get; set; }
 
@@ -30,9 +28,7 @@ public class RentalAgreement : OrgBranchEntityAudit
     public int Duration { get; set; }
 
     /// <summary>Duration unit: "days" for rent, "months" for lease.</summary>
-    [StringLength(10)]
-    public string DurationUnit { get; set; } = "days";
-
+    [StringLength(10)] public string DurationUnit { get; set; } = "days";
     public decimal Rate { get; set; }
     public decimal SecurityDeposit { get; set; }
     public decimal TotalPayable { get; set; }
@@ -44,8 +40,7 @@ public class RentalAgreement : OrgBranchEntityAudit
 
     public PaymentStatus PaymentStatus { get; set; } = PaymentStatus.Pending;
 
-    [StringLength(50)]
-    public string? TransactionId { get; set; }
+    [StringLength(50)] public string? TransactionId { get; set; }
 
     public RentalStatus AgreementStatus { get; set; } = RentalStatus.Pending;
 
@@ -54,11 +49,9 @@ public class RentalAgreement : OrgBranchEntityAudit
 
     public int? AllottedVehicleId { get; set; }
 
-    [StringLength(20)]
-    public string? AllottedRegNumber { get; set; }
+    [StringLength(20)] public string? AllottedRegNumber { get; set; }
 
-    [StringLength(20)]
-    public string? AllottedFleetCode { get; set; }
+    [StringLength(20)] public string? AllottedFleetCode { get; set; }
 
     /// <summary>Driver assigned (cab/travel rentals). Null = self-drive.</summary>
     public Guid? AssignedDriverId { get; set; }
@@ -73,11 +66,9 @@ public class RentalAgreement : OrgBranchEntityAudit
     public DateTimeOffset? ExpiryAt { get; set; }
     public DateTimeOffset? CompletedAt { get; set; }
 
-    [StringLength(500)]
-    public string? AllotmentPhotos { get; set; }
+    [StringLength(500)] public string? AllotmentPhotos { get; set; }
 
-    [StringLength(500)]
-    public string? AllotmentCondition { get; set; }
+    [StringLength(500)] public string? AllotmentCondition { get; set; }
 
     /// <summary>Exchange history (JSON array of vehicle exchanges).</summary>
     public string? ExchangeHistory { get; set; }

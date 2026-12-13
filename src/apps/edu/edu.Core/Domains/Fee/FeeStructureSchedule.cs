@@ -10,7 +10,6 @@ namespace IMS.CoreEntities
     public class FeeStructureSchedule : OrgEntityAudit
     {
         public int Id { get; set; }
-        public OrgStatusEnum Status { get; set; }
         public int FeePlanId { get; set; }
         public int FeeStructureId { get; set; }
         public decimal Amount { get; set; }

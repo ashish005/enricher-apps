@@ -34,11 +34,9 @@ public class VehicleInspectionSchedule : OrgEntityAudit
 
     public PaymentMethod Mode { get; set; }
 
-    [StringLength(100)]
-    public string? ExternalPaymentRef { get; set; }
+    [StringLength(100)] public string? ExternalPaymentRef { get; set; }
 
-    [StringLength(100)]
-    public string? ExternalVoucherRef { get; set; }
+    [StringLength(100)] public string? ExternalVoucherRef { get; set; }
 
     public ServiceStatusEnum ServiceStatus { get; set; }
 

@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace edu.Migrations.Migrations
 {
     /// <inheritdoc />
-    public partial class _1_0_0 : Migration
+    public partial class _1_0_1 : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -44,6 +44,8 @@ namespace edu.Migrations.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     Name = table.Column<string>(type: "text", nullable: true),
+                    EmailId = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    MobileNo = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: true),
                     ExternalSubject = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                     ExternalAccountRef = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
@@ -105,6 +107,36 @@ namespace edu.Migrations.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_FeeReminders", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "FeeTypes",
+                schema: "edu",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Name = table.Column<string>(type: "text", nullable: false),
+                    IsRefundable = table.Column<bool>(type: "boolean", nullable: true),
+                    ExternalAccountRef = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    SortOrder = table.Column<int>(type: "integer", nullable: true),
+                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
+                    DepositDurationType = table.Column<int>(type: "integer", nullable: true),
+                    DefaultDay = table.Column<int>(type: "integer", nullable: true),
+                    DefaultMonth = table.Column<int>(type: "integer", nullable: true),
+                    FrequencyType = table.Column<int>(type: "integer", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FeeTypes", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -223,6 +255,46 @@ namespace edu.Migrations.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ProfileDocuments", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Students",
+                schema: "edu",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ExternalSubject = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    ExternalAccountRef = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    Title = table.Column<string>(type: "text", nullable: true),
+                    FName = table.Column<string>(type: "text", nullable: false),
+                    LName = table.Column<string>(type: "text", nullable: false),
+                    DOB = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    GenderId = table.Column<int>(type: "integer", nullable: true),
+                    MaritalStatusId = table.Column<int>(type: "integer", nullable: true),
+                    BloodGroupId = table.Column<int>(type: "integer", nullable: true),
+                    NationalityId = table.Column<int>(type: "integer", nullable: true),
+                    RegistrationNo = table.Column<string>(type: "text", nullable: false),
+                    RegistrationDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    CasteId = table.Column<int>(type: "integer", nullable: true),
+                    ReservationCategoryId = table.Column<int>(type: "integer", nullable: true),
+                    Address = table.Column<string>(type: "text", nullable: false),
+                    PincodeId = table.Column<int>(type: "integer", nullable: true),
+                    Phone = table.Column<string>(type: "text", nullable: false),
+                    Email = table.Column<string>(type: "text", nullable: false),
+                    GuardianExternalAccountRef = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    IsDemo = table.Column<bool>(type: "boolean", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Students", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -573,50 +645,6 @@ namespace edu.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "FeeTypes",
-                schema: "edu",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Name = table.Column<string>(type: "text", nullable: false),
-                    CountryId = table.Column<int>(type: "integer", nullable: false),
-                    IsRefundable = table.Column<bool>(type: "boolean", nullable: true),
-                    ExternalAccountRef = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                    SortOrder = table.Column<int>(type: "integer", nullable: true),
-                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
-                    DefaultFrequencyTypeId = table.Column<int>(type: "integer", nullable: true),
-                    DepositDurationType = table.Column<int>(type: "integer", nullable: true),
-                    DefaultTaskId = table.Column<int>(type: "integer", nullable: true),
-                    DefaultDay = table.Column<int>(type: "integer", nullable: true),
-                    DefaultMonth = table.Column<int>(type: "integer", nullable: true),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
-                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
-                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
-                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_FeeTypes", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_FeeTypes_FrequencyTypes_DefaultFrequencyTypeId",
-                        column: x => x.DefaultFrequencyTypeId,
-                        principalSchema: "edu",
-                        principalTable: "FrequencyTypes",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_FeeTypes_OrgTasks_DefaultTaskId",
-                        column: x => x.DefaultTaskId,
-                        principalSchema: "edu",
-                        principalTable: "OrgTasks",
-                        principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
                 name: "StudyProgramTypes",
                 schema: "edu",
                 columns: table => new
@@ -643,6 +671,52 @@ namespace edu.Migrations.Migrations
                         column: x => x.StudyLevelId,
                         principalSchema: "edu",
                         principalTable: "StudyLevelTypes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "FeeTaxes",
+                schema: "edu",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    FeeTypeId = table.Column<int>(type: "integer", nullable: false),
+                    ExternalTaxRef = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    StudyModeTypeId = table.Column<int>(type: "integer", nullable: false),
+                    StudyLevelTypeId = table.Column<int>(type: "integer", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FeeTaxes", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_FeeTaxes_FeeTypes_FeeTypeId",
+                        column: x => x.FeeTypeId,
+                        principalSchema: "edu",
+                        principalTable: "FeeTypes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_FeeTaxes_StudyLevelTypes_StudyLevelTypeId",
+                        column: x => x.StudyLevelTypeId,
+                        principalSchema: "edu",
+                        principalTable: "StudyLevelTypes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_FeeTaxes_StudyModeTypes_StudyModeTypeId",
+                        column: x => x.StudyModeTypeId,
+                        principalSchema: "edu",
+                        principalTable: "StudyModeTypes",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -696,7 +770,6 @@ namespace edu.Migrations.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
                     StudyModeTypeId = table.Column<int>(type: "integer", nullable: false),
-                    ClassTeacherId = table.Column<Guid>(type: "uuid", nullable: true),
                     IsDemo = table.Column<bool>(type: "boolean", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -711,12 +784,6 @@ namespace edu.Migrations.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_OrgClasses", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_OrgClasses_Employees_ClassTeacherId",
-                        column: x => x.ClassTeacherId,
-                        principalSchema: "edu",
-                        principalTable: "Employees",
-                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_OrgClasses_StudyModeTypes_StudyModeTypeId",
                         column: x => x.StudyModeTypeId,
@@ -755,123 +822,6 @@ namespace edu.Migrations.Migrations
                         column: x => x.ReservationCategoryId,
                         principalSchema: "edu",
                         principalTable: "UserReservationCategoryTypes",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Students",
-                schema: "edu",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ExternalSubject = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                    Title = table.Column<string>(type: "text", nullable: true),
-                    FName = table.Column<string>(type: "text", nullable: false),
-                    LName = table.Column<string>(type: "text", nullable: false),
-                    DOB = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    GenderId = table.Column<int>(type: "integer", nullable: true),
-                    MaritalStatusId = table.Column<int>(type: "integer", nullable: true),
-                    BloodGroupId = table.Column<int>(type: "integer", nullable: true),
-                    NationalityId = table.Column<int>(type: "integer", nullable: true),
-                    RegistrationNo = table.Column<string>(type: "text", nullable: false),
-                    RegistrationDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    CasteId = table.Column<int>(type: "integer", nullable: true),
-                    ReservationCategoryId = table.Column<int>(type: "integer", nullable: true),
-                    Address = table.Column<string>(type: "text", nullable: false),
-                    PincodeId = table.Column<int>(type: "integer", nullable: true),
-                    Phone = table.Column<string>(type: "text", nullable: false),
-                    Email = table.Column<string>(type: "text", nullable: false),
-                    GuardianExternalAccountRef = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                    ProfileId = table.Column<Guid>(type: "uuid", nullable: false),
-                    IsDemo = table.Column<bool>(type: "boolean", nullable: true),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
-                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
-                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
-                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Students", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Students_BloodGroups_BloodGroupId",
-                        column: x => x.BloodGroupId,
-                        principalSchema: "edu",
-                        principalTable: "BloodGroups",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Students_ProfileDocuments_ProfileId",
-                        column: x => x.ProfileId,
-                        principalSchema: "edu",
-                        principalTable: "ProfileDocuments",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_Students_UserGenderTypes_GenderId",
-                        column: x => x.GenderId,
-                        principalSchema: "edu",
-                        principalTable: "UserGenderTypes",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Students_UserMaritalStatusTypes_MaritalStatusId",
-                        column: x => x.MaritalStatusId,
-                        principalSchema: "edu",
-                        principalTable: "UserMaritalStatusTypes",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Students_UserReservationCategoryTypes_ReservationCategoryId",
-                        column: x => x.ReservationCategoryId,
-                        principalSchema: "edu",
-                        principalTable: "UserReservationCategoryTypes",
-                        principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
-                name: "FeeTaxes",
-                schema: "edu",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    FeeTypeId = table.Column<int>(type: "integer", nullable: false),
-                    ExternalTaxRef = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                    StudyModeTypeId = table.Column<int>(type: "integer", nullable: false),
-                    StudyLevelTypeId = table.Column<int>(type: "integer", nullable: false),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
-                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
-                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
-                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_FeeTaxes", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_FeeTaxes_FeeTypes_FeeTypeId",
-                        column: x => x.FeeTypeId,
-                        principalSchema: "edu",
-                        principalTable: "FeeTypes",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_FeeTaxes_StudyLevelTypes_StudyLevelTypeId",
-                        column: x => x.StudyLevelTypeId,
-                        principalSchema: "edu",
-                        principalTable: "StudyLevelTypes",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_FeeTaxes_StudyModeTypes_StudyModeTypeId",
-                        column: x => x.StudyModeTypeId,
-                        principalSchema: "edu",
-                        principalTable: "StudyModeTypes",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -1048,7 +998,6 @@ namespace edu.Migrations.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Status = table.Column<int>(type: "integer", nullable: false),
                     CourseId = table.Column<int>(type: "integer", nullable: false),
                     StudyModeTypeId = table.Column<int>(type: "integer", nullable: false),
                     IsDemo = table.Column<bool>(type: "boolean", nullable: true),
@@ -1192,6 +1141,7 @@ namespace edu.Migrations.Migrations
                     IsDemo = table.Column<bool>(type: "boolean", nullable: true),
                     DefaultDay = table.Column<int>(type: "integer", nullable: true),
                     DefaultMonth = table.Column<int>(type: "integer", nullable: true),
+                    FrequencyType = table.Column<int>(type: "integer", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -1216,13 +1166,6 @@ namespace edu.Migrations.Migrations
                         column: x => x.FeeTypeId,
                         principalSchema: "edu",
                         principalTable: "FeeTypes",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_FeeStructures_FrequencyTypes_FrequencyTypeId",
-                        column: x => x.FrequencyTypeId,
-                        principalSchema: "edu",
-                        principalTable: "FrequencyTypes",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -1325,7 +1268,6 @@ namespace edu.Migrations.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Status = table.Column<int>(type: "integer", nullable: false),
                     FeePlanId = table.Column<int>(type: "integer", nullable: false),
                     FeeStructureId = table.Column<int>(type: "integer", nullable: false),
                     Amount = table.Column<decimal>(type: "numeric", nullable: false),
@@ -1462,7 +1404,6 @@ namespace edu.Migrations.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Status = table.Column<int>(type: "integer", nullable: false),
                     FeeChallanId = table.Column<int>(type: "integer", nullable: false),
                     DueAmount = table.Column<decimal>(type: "numeric", nullable: false),
                     ExternalVoucherRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
@@ -1634,12 +1575,6 @@ namespace edu.Migrations.Migrations
                 column: "FeeTypeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_FeeStructures_FrequencyTypeId",
-                schema: "edu",
-                table: "FeeStructures",
-                column: "FrequencyTypeId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_FeeStructureSchedules_FeePlanId",
                 schema: "edu",
                 table: "FeeStructureSchedules",
@@ -1670,18 +1605,6 @@ namespace edu.Migrations.Migrations
                 column: "StudyModeTypeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_FeeTypes_DefaultFrequencyTypeId",
-                schema: "edu",
-                table: "FeeTypes",
-                column: "DefaultFrequencyTypeId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_FeeTypes_DefaultTaskId",
-                schema: "edu",
-                table: "FeeTypes",
-                column: "DefaultTaskId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_OrgBatches_OrgSessionId",
                 schema: "edu",
                 table: "OrgBatches",
@@ -1692,12 +1615,6 @@ namespace edu.Migrations.Migrations
                 schema: "edu",
                 table: "OrgBatches",
                 column: "StudyModeTypeId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OrgClasses_ClassTeacherId",
-                schema: "edu",
-                table: "OrgClasses",
-                column: "ClassTeacherId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_OrgClasses_StudyModeTypeId",
@@ -1760,36 +1677,6 @@ namespace edu.Migrations.Migrations
                 column: "StudentId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Students_BloodGroupId",
-                schema: "edu",
-                table: "Students",
-                column: "BloodGroupId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Students_GenderId",
-                schema: "edu",
-                table: "Students",
-                column: "GenderId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Students_MaritalStatusId",
-                schema: "edu",
-                table: "Students",
-                column: "MaritalStatusId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Students_ProfileId",
-                schema: "edu",
-                table: "Students",
-                column: "ProfileId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Students_ReservationCategoryId",
-                schema: "edu",
-                table: "Students",
-                column: "ReservationCategoryId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_StudyProgramTypes_StudyLevelId",
                 schema: "edu",
                 table: "StudyProgramTypes",
@@ -1806,11 +1693,19 @@ namespace edu.Migrations.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
+                name: "BloodGroups",
+                schema: "edu");
+
+            migrationBuilder.DropTable(
                 name: "CourseBranchMappings",
                 schema: "edu");
 
             migrationBuilder.DropTable(
                 name: "CourseStudyModes",
+                schema: "edu");
+
+            migrationBuilder.DropTable(
+                name: "Employees",
                 schema: "edu");
 
             migrationBuilder.DropTable(
@@ -1838,7 +1733,19 @@ namespace edu.Migrations.Migrations
                 schema: "edu");
 
             migrationBuilder.DropTable(
+                name: "FrequencyTypes",
+                schema: "edu");
+
+            migrationBuilder.DropTable(
+                name: "OrgTasks",
+                schema: "edu");
+
+            migrationBuilder.DropTable(
                 name: "Periods",
+                schema: "edu");
+
+            migrationBuilder.DropTable(
+                name: "ProfileDocuments",
                 schema: "edu");
 
             migrationBuilder.DropTable(
@@ -1863,6 +1770,14 @@ namespace edu.Migrations.Migrations
 
             migrationBuilder.DropTable(
                 name: "TransportUsers",
+                schema: "edu");
+
+            migrationBuilder.DropTable(
+                name: "UserGenderTypes",
+                schema: "edu");
+
+            migrationBuilder.DropTable(
+                name: "UserMaritalStatusTypes",
                 schema: "edu");
 
             migrationBuilder.DropTable(
@@ -1910,11 +1825,7 @@ namespace edu.Migrations.Migrations
                 schema: "edu");
 
             migrationBuilder.DropTable(
-                name: "FrequencyTypes",
-                schema: "edu");
-
-            migrationBuilder.DropTable(
-                name: "OrgTasks",
+                name: "UserReservationCategoryTypes",
                 schema: "edu");
 
             migrationBuilder.DropTable(
@@ -1930,31 +1841,7 @@ namespace edu.Migrations.Migrations
                 schema: "edu");
 
             migrationBuilder.DropTable(
-                name: "BloodGroups",
-                schema: "edu");
-
-            migrationBuilder.DropTable(
-                name: "ProfileDocuments",
-                schema: "edu");
-
-            migrationBuilder.DropTable(
-                name: "UserGenderTypes",
-                schema: "edu");
-
-            migrationBuilder.DropTable(
-                name: "UserMaritalStatusTypes",
-                schema: "edu");
-
-            migrationBuilder.DropTable(
-                name: "UserReservationCategoryTypes",
-                schema: "edu");
-
-            migrationBuilder.DropTable(
                 name: "Courses",
-                schema: "edu");
-
-            migrationBuilder.DropTable(
-                name: "Employees",
                 schema: "edu");
 
             migrationBuilder.DropTable(
