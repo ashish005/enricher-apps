@@ -43,9 +43,11 @@ public sealed class AuditInterceptor(ITenantContext tenantContext) : SaveChanges
                     }
                     if (entry.Entity is OrgBranchEntityAudit orgBranchAudit)
                     {
-                        if (null == orgBranchId || orgBranchId == Guid.Empty)
+                        if (orgBranchId is not null && orgBranchId != Guid.Empty)
+                            orgBranchAudit.OrgBranchId = orgBranchId.Value;
+                        else if (orgBranchAudit.OrgBranchId == Guid.Empty)
+                            // Org-level context: service layer must assign the branch explicitly.
                             throw new InvalidOperationException($"OrgBranchId cannot be empty when creating {entry.Entity.GetType().Name}.");
-                        orgBranchAudit.OrgBranchId = orgBranchId.Value;
                     }
                     break;
                 case EntityState.Modified:

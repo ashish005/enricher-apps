@@ -1,3 +1,15 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
+using Shared.App;
+using Shared.BAL;
+using Shared.Infra;
+using Shared.Infra.EnricherAi;
+using Shared.App.Identity;
+
 namespace Microsoft.Extensions.DependencyInjection
 {
     public static partial class DependencyInjection
@@ -53,6 +65,7 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddScoped<IIdentitySessionService, IdentitySessionService>();
             services.AddScoped<ITenantContext, TenantContext>();
             services.AddScoped<ITimeZoneService, TimeZoneService>();
+            services.AddScoped<IEnricherAiClient, EnricherAiClient>();
         }
     }
 }

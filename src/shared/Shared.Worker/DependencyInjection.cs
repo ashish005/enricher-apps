@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Shared.Worker;
 using Shared.Infra;
+using Shared.Infra.EnricherAi;
 
 namespace Microsoft.Extensions.DependencyInjection
 {
@@ -17,6 +18,7 @@ namespace Microsoft.Extensions.DependencyInjection
 
             services.AddSingleton(new WorkerIdentity(workerName));
             services.AddScoped<ISystemContextInitializer, SystemContextInitializer>();
+            services.AddScoped<IEnricherAiClient, EnricherAiClient>();
 
             return services;
         }

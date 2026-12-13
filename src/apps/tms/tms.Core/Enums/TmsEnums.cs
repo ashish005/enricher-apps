@@ -128,7 +128,8 @@ public enum RentalPlanType
     Monthly = 3,
     Quarterly = 4,
     Yearly = 5,
-    Custom = 6
+    Custom = 6,
+    Lease = 7
 }
 
 /// <summary>Status of rental agreement.</summary>
