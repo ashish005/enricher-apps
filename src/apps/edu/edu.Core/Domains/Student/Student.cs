@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 using Shared.Core.Domains;
@@ -14,8 +15,10 @@ namespace IMS.CoreEntities
             this.Profile = new ProfileDocument();
         }
         public Guid Id { get; set; }
-        [ForeignKey("User")]
-        public Guid UserId { get; set; }
+        [StringLength(200)]
+        public string? ExternalSubject { get; set; }
+        [StringLength(200)]
+        public string? ExternalAccountRef { get; set; }
         public string? Title { get; set; }
         public required string FName { get; set; }
         public required string LName { get; set; }
@@ -32,20 +35,16 @@ namespace IMS.CoreEntities
         public int? PincodeId { get; set; }
         public string Phone { get; set; } = null!;
         public string Email { get; set; } = null!;
-        public Guid GuardianAccountId { get; set; }
+        [StringLength(200)]
+        public string? GuardianExternalAccountRef { get; set; }
         public Guid ProfileId { get; set; }
         public virtual ProfileDocument Profile { get; set; } = null!;
-        public virtual User User { get; set; } = null!;
         public virtual UserGenderType Gender { get; set; } = null!;
         public virtual UserMaritalStatusType MaritalStatus { get; set; } = null!;
         public virtual BloodGroup BloodGroup { get; set; } = null!;
-        public virtual Account GuardianAccount { get; set; } = null!;
 
         public virtual UserReservationCategoryType ReservationCategory { get; set; } = null!;
         public virtual ICollection<StudentBatch> StudentBatch { get; set; } = [];
-
-        public virtual User CreatedByUser { get; set; } = null!;
-        public virtual User ModifiedByUser { get; set; } = null!;
         public string birthday
         {
             get

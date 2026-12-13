@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 using Shared.Core.Domains;
 namespace IMS.CoreEntities
 {
@@ -6,12 +7,12 @@ namespace IMS.CoreEntities
     {
         public int Id { get; set; }
         public int FeeTypeId { get; set; }
-        public int TaxMapperId { get; set; }
+        [StringLength(200)]
+        public string? ExternalTaxRef { get; set; }
         public int StudyModeTypeId { get; set; }
         public int StudyLevelTypeId { get; set; }
         public virtual StudyLevelType StudyLevelType { get; set; } = null!;
         public virtual FeeType FeeType { get; set; } = null!;
-        public virtual TaxMapper TaxMapper { get; set; } = null!;
         public virtual StudyModeType StudyModeType { get; set; } = null!;
     }
 }

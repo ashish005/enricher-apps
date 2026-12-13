@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 using Shared.Core.Domains;
 namespace IMS.CoreEntities
 {
@@ -6,6 +7,7 @@ namespace IMS.CoreEntities
     {
         public int Id { get; set; }
         public int VechileId { get; set; }
-        public Guid UserId { get; set; }
+        [StringLength(200)]
+        public string? ExternalSubject { get; set; }
     }
 }

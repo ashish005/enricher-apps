@@ -15,11 +15,11 @@ namespace IMS.CoreEntities
         public int Id { get; set; }
         public string ChallanNo { get; set; } = null!;
         public Guid StudentBatchId { get; set; }
-        public int? SalesVoucherId { get; set; }
+        [StringLength(100)]
+        public string? ExternalVoucherRef { get; set; }
         public DateTime DueDate { get; set; }//LastDayOfDueDate
         public decimal TotalFee { get; set; } // The total fee for the challan details. => Amount + tax amount - Concession
         public StudentBatch StudentBatch { get; set; } = null!;
-        public Sale SalesVoucher { get; set; } = null!;
 
         public virtual ICollection<FeeChallanDetail> Details { get; set; } = new List<FeeChallanDetail>();
         public virtual ICollection<FeeChallanReceipt> ChallanReceipts { get; set; } = new List<FeeChallanReceipt>();
@@ -52,9 +52,9 @@ namespace IMS.CoreEntities
         //     return 0;
         // }
         // private decimal PaidTillMonthYear(int schMonth, int schYear) => ChallanReceipts?
-        //     .Where(e => e.Paid.HasValue && DateTime.MinValue != e.Receipt.VoucherDate && 
-        //         schMonth.Equals(e.Receipt.VoucherDate.Month) && 
-        //         schYear.Equals(e.Receipt.VoucherDate.Year)
+        //     .Where(e => e.Paid.HasValue && e.PaidAt.HasValue &&
+        //         schMonth.Equals(e.PaidAt.Value.Month) &&
+        //         schYear.Equals(e.PaidAt.Value.Year)
         //     ).Sum(r => r.Paid.Value) ?? 0m;
 
         //public decimal Balance() => (Paid() < DueFee()) ?  Math.Abs(Paid() - DueFee()): 0;
@@ -79,48 +79,5 @@ namespace IMS.CoreEntities
                 return (DueDate <= DateTime.UtcNow) ? TotalFee : 0;
             }
         }
-        public FeeVoucherResponse GetFeeVoucherResponse()
-        {
-            return new FeeVoucherResponse
-            {
-                StudentBatchId = StudentBatchId,
-                OrgSessionId = StudentBatch.OrgBatch.OrgSessionId,
-                StudentUserId = StudentBatch.Student.UserId,
-                StudentId = StudentBatch.StudentId,
-
-                RegistrationNo = StudentBatch.Student.RegistrationNo,
-                Student = StudentBatch.Student.Name,
-                StudentAccountId = StudentBatch.Student.User.AccountId,
-                StudentAccountGroupId = StudentBatch.Student.User.Account?.AccountGroupId ?? 0,
-                Course = StudentBatch.Course.Name,
-                CourseSection = StudentBatch.CourseSection.Name,
-
-                // Summary = GetChallanSummary(),
-                // DueDate = DueDate,
-                // SalesVoucherId = SalesVoucherId,
-                // VoucherNo = SalesVoucher?.VoucherNo,
-                // VoucherDate = SalesVoucher?.VoucherDate,
-                // VoucherTypeId = SalesVoucher?.VoucherTypeId,
-                PartyAccountTransactionId = SalesVoucher?.PrimaryAccountTransaction()?.Id
-            };
-        }
-        // public FeeVoucherInfo GetFeeVoucherInfo()
-        // {
-        //     return new FeeVoucherInfo {
-        //         StudentBatchId = StudentBatchId,
-        //         StudentUserId = StudentBatch.Student.UserId,
-        //         StudentId = StudentBatch.StudentId,
-        //         RegistrationNo = StudentBatch.Student.RegistrationNo,
-        //         Student = StudentBatch.Student.Name,
-        //         StudentAccountId = StudentBatch.Student.User.AccountId,
-        //         StudentAccountGroupId = StudentBatch.Student.User.Account.AccountGroupId,
-
-        //         Course = StudentBatch.Course.Name,
-        //         CourseSection = StudentBatch.CourseSection.Name,
-
-        //         //Summary = GetChallanSummary(),
-        //         PartyAccountTransactionId = SalesVoucher?.PrimaryAccountTransaction().Id
-        //     };
-        // }
     }
 }

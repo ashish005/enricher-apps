@@ -22,39 +22,5 @@ namespace IMS.CoreEntities
 
         public virtual FeeChallan Challan { get; set; } = null!;
         public virtual FeeStructure FeeStructure { get; set; } = null!;
-
-        public FeeVoucherDetail GetFeeVoucherDetail()
-        {
-            return new FeeVoucherDetail()
-            {
-                FeeChallanDetailId = Id,
-                FeeChallanId = ChallanId,
-                //SalesVoucherId = SalesVoucherId,
-                VoucherNo = Challan?.SalesVoucher?.VoucherNo,
-                VoucherDate = Challan?.SalesVoucher?.VoucherDate,
-                VoucherTypeId = Challan?.SalesVoucher?.VoucherTypeId,
-                //HeadAccountTransactionId = Challan?.SalesVoucher?.TransactionId,
-                PartyAccountTransactionId = Challan?.SalesVoucher?.PrimaryAccountTransaction()?.Id,
-
-                HeadAccountId = FeeStructure.FeeType.AccountId,
-                HeadAccountGroupId = FeeStructure.FeeType.Account.AccountGroupId,
-                FeeHead = FeeStructure.FeeType.Name,
-                //Frequency = StructureSchedule.FeeStructure.OrgTaskSchedule.FrequencyType.Name,
-                FeeStructureId = FeeStructureId,
-
-                DueStatus = null,
-                OverDue = null,
-                AccountId = null,
-
-                DueDate = SchDate,
-                Summary = new ChallanBreakupSummary()
-                {
-                    DueMonth = SchDate.Month,
-                    DueYear = SchDate.Year,
-                    TotalFee = Amount + TaxAmount - Concession,
-                    Paid = Paid
-                }
-            };
-        }
     }
 }

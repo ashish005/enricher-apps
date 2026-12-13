@@ -18,15 +18,10 @@ namespace IMS.CoreEntities
         public int? CourseId { get; set; }
         public int? CourseSectionId { get; set; }
 
-        public int? VoucherTypeId { get; set; }
-        public int? VoucherConfigId { get; set; }
-        //public int? PenaltyTypeId {get; set;}
         public bool? IsDemo { get; set; }
 
         public virtual Course Course { get; set; } = null!;
         public virtual CourseSection CourseSection { get; set; } = null!;
-        public virtual VoucherType VoucherType { get; set; } = null!;
-        public virtual VoucherConfig VoucherConfig { get; set; } = null!;
         public virtual StudyModeType StudyModeType { get; set; } = null!;
         public virtual StudyLevelType LevelType { get; set; } = null!;
         public virtual OrgSession OrgSession { get; set; } = null!;
@@ -71,8 +66,6 @@ namespace IMS.CoreEntities
                     DefaultDay = feeStr.DefaultDay,
                     DefaultMonth = feeStr.DefaultMonth,
 
-                    VoucherConfigId = feeStr.VoucherConfigId,
-                    VoucherTypeId = feeStr.VoucherTypeId,
                     ScheduledInfo = feeStr.Schedules.Where(r => r.IsActive && r.IsDeleted != true).Select(r => new
                     {
                         SchDate = r.SchDate.ToString("MMM yyyy"),
