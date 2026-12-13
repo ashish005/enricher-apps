@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace TMS.DomainEntities
 {
-    public class VehicleReportType: OrgEntityAudit
+    public class TripSheetLineType: OrgEntityAudit
     {
         public int Id { get; set; }  
         [StringLength(100)]

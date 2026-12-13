@@ -1,34 +1,27 @@
 using Shared.Core.Domains;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using Shared.Core.Enums;
 using TMS.Enums;
 
-namespace TMS.DomainEntities
+namespace TMS.DomainEntities;
+
+/// <summary>Links a driver payout plan to a payout head with basis rules (Phase 6d.3).</summary>
+public class DriverPayoutPlanHead : OrgEntityAudit
 {
-    public class DriverPayoutPlanHead: OrgEntityAudit
-    {
-        //Definitive Fuel, food, maintaince
-        public int Id { get; set; }  
-        public int PlanId { get; set; }
-        public int HeadId { get; set; }
-        public decimal Amount { get; set; }
-        public PayoutBasisEnum BasedOn { get; set; }
-        public PayoutFrequencyEnum Frequency { get; set; }
+    public int Id { get; set; }
+    public int PlanId { get; set; }
+    public int HeadId { get; set; }
+    public decimal Amount { get; set; }
+    public PayoutBasisEnum BasedOn { get; set; }
+    public PayoutFrequencyEnum Frequency { get; set; }
 
-        public virtual DriverPayoutPlan Plan { get; set; } = null!;
-        public virtual DriverPayoutHead Head { get; set; } = null!;
+    /// <summary>PerKm consumption mode when <see cref="BasedOn"/> is PerKm. Null = Total.</summary>
+    public MileageModeEnum? MileageMode { get; set; }
 
-        public object GetGridRow(){
-            return new {
-                Id = Id,
-                PlanId = PlanId,
-                HeadId = HeadId,
-                Amount = Amount,
-                BasedOn = BasedOn,
-                Frequency = Frequency
-            };
-        }
-   }
+    /// <summary>Revenue rows consumed when <see cref="BasedOn"/> is RevenueShare. Null = TrackerReceipts.</summary>
+    public RevenueSourceEnum? RevenueSource { get; set; }
+
+    /// <summary>When set, head applies only if the assigned RentalPlan includes this feature.</summary>
+    public PlanIncludeEnum? RequiredPlanInclude { get; set; }
+
+    public virtual DriverPayoutPlan Plan { get; set; } = null!;
+    public virtual DriverPayoutHead Head { get; set; } = null!;
 }

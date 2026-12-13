@@ -1,20 +1,24 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Shared.Core.Domains;
 using TMS.Enums;
 
-namespace TMS.DomainEntities
+namespace TMS.DomainEntities;
+
+/// <summary>Performed vehicle inspection. Inspector is an external subject (no local user row).</summary>
+public class VehicleInspection : OrgEntityAudit
 {
-    public class VehicleInspection: OrgEntityAudit
-    {
-        public int Id { get; set; }
-        public int VehicleId { get; set; }
-        public DateTime DueDate { get; set; }// DateOnly
-        public Guid? InspectionById { get; set; }
-        public InspectionStatusEnum InspectionStatus { get; set; }
-        public virtual Vehicle Vehicle { get; set; } = null!;
-        public virtual Employee InspectionBy { get; set; } = null!;
-        public ICollection<VehicleInspectionDetail> Details { get; set; } = new List<VehicleInspectionDetail>();
-   }
+    public int Id { get; set; }
+    public int VehicleId { get; set; }
+
+    /// <summary>Inspection due date (calendar date in branch zone).</summary>
+    public DateOnly DueDate { get; set; }
+
+    /// <summary>External subject of the inspector; null until performed.</summary>
+    [StringLength(200)]
+    public string? InspectorExternalSubject { get; set; }
+
+    public InspectionStatusEnum InspectionStatus { get; set; }
+
+    public virtual Vehicle Vehicle { get; set; } = null!;
+    public virtual ICollection<VehicleInspectionDetail> Details { get; set; } = new List<VehicleInspectionDetail>();
 }

@@ -13,7 +13,35 @@ public enum PayoutBasisEnum
 {
     Fixed = 1,
     ByBill = 2,
-    PerKm = 3
+    PerKm = 3,
+    PerDay = 4,
+    PerBooking = 5,
+    RevenueShare = 6,
+    LeaseShare = 7
+}
+
+/// <summary>How a PerKm payout head consumes distance inputs.</summary>
+public enum MileageModeEnum
+{
+    Total = 1,
+    ExcessOnly = 2
+}
+
+/// <summary>Source rows for RevenueShare basis calculation.</summary>
+public enum RevenueSourceEnum
+{
+    TrackerReceipts = 1,
+    RentalPayments = 2,
+    Both = 3
+}
+
+/// <summary>Optional RentalPlan include-flag gate for a payout head.</summary>
+public enum PlanIncludeEnum
+{
+    Driver = 1,
+    Energy = 2,
+    Maintenance = 3,
+    Insurance = 4
 }
 
 public enum InspectionStatusEnum
@@ -112,11 +140,12 @@ public enum RentalStatus
     Expired = 4,
     Completed = 5,
     Cancelled = 6,
-    Terminated = 7
+    Terminated = 7,
+    Overdue = 8
 }
 
 /// <summary>KYC verification status.</summary>
-public enum KycStatus
+public enum IdentityVerificationStatus
 {
     Pending = 1,
     Verified = 2,
@@ -142,17 +171,9 @@ public enum PaymentType
     DamageRecovery = 4,
     Refund = 5,
     LeaseInstallment = 6,
-    LateFee = 7
-}
-
-/// <summary>Payment mode used.</summary>
-public enum PaymentMode
-{
-    Upi = 1,
-    Card = 2,
-    Cash = 3,
-    BankTransfer = 4,
-    Cheque = 5
+    LateFee = 7,
+    ExcessMileage = 8,
+    EarlyTerminationFee = 9
 }
 
 /// <summary>Payment status.</summary>
@@ -162,7 +183,8 @@ public enum PaymentStatus
     Success = 2,
     Failed = 3,
     Refunded = 4,
-    PartiallyRefunded = 5
+    PartiallyRefunded = 5,
+    Cancelled = 6
 }
 
 /// <summary>Damage settlement status.</summary>
@@ -224,4 +246,56 @@ public enum DocumentStatus
     Verified = 2,
     Rejected = 3,
     Expired = 4
+}
+
+// ==================== Lease / Notification Enums ====================
+
+/// <summary>How lease installments are generated for an agreement.</summary>
+public enum InstallmentGenerationMode
+{
+    Rolling = 1,
+    UpfrontSchedule = 2
+}
+
+/// <summary>Who a generalized notification is addressed to.</summary>
+public enum RecipientKind
+{
+    Rider = 1,
+    Driver = 2,
+    EmployeeSubject = 3
+}
+
+/// <summary>Notification delivery channel.</summary>
+public enum NotificationChannel
+{
+    App = 1,
+    Sms = 2,
+    Email = 3,
+    Push = 4
+}
+
+/// <summary>Notification business type.</summary>
+public enum NotificationType
+{
+    InspectionDue = 1,
+    InspectionOverdue = 2,
+    InspectionRepairRequired = 3,
+    PayoutCalculated = 4,
+    PayoutPaid = 5,
+    IdentityVerificationExpiring = 6,
+    DocumentExpiring = 7,
+    PaymentConfirmed = 8,
+    AccountSyncFailed = 9,
+    AgreementOverdue = 10,
+    LateFeeAccrued = 11,
+    DepositRefund = 12,
+    General = 99
+}
+
+/// <summary>Notification delivery state.</summary>
+public enum NotificationDeliveryStatus
+{
+    Pending = 1,
+    Delivered = 2,
+    Failed = 3
 }

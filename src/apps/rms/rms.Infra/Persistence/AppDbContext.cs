@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using Shared.Infra.Persistence;
 using Shared.Infra.Persistence.DbContext.Helper;
 using Shared.Infra;
-using Rms.Core.Domains;
 
 namespace Rms.Infra.Persistence;
 

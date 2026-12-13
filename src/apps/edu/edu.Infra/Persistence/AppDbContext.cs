@@ -3,7 +3,6 @@ using Microsoft.Extensions.Logging;
 using Shared.Infra.Persistence;
 using Shared.Infra.Persistence.DbContext.Helper;
 using Shared.Infra;
-using Edu.Core.Domains;
 
 namespace Edu.Infra.Persistence;
 

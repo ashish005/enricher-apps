@@ -1,6 +1,8 @@
 using System.Security;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Shared.App.Identity;
 using Shared.Infra;
 
 namespace Shared.App.Tenancy;
@@ -64,6 +66,11 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<Ten
             var orgIdClaim = principal.FindFirst("tenant_id")?.Value
                 ?? principal.FindFirst("orgUnitId")?.Value;
             var branchIdClaim = principal.FindFirst("branch_id")?.Value;
+            var countryIdClaim = principal.FindFirst("country_id")?.Value
+                ?? principal.FindFirst("countryId")?.Value;
+            int? countryId = int.TryParse(countryIdClaim, out var parsedCountryId) ? parsedCountryId : null;
+            var timeZoneId = principal.FindFirst("timeZoneId")?.Value
+                ?? principal.FindFirst("tz")?.Value;
 
             // Root/system users have no tenant — grant system context
             if (string.IsNullOrWhiteSpace(orgIdClaim))
@@ -78,9 +85,32 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<Ten
                     return;
                 }
 
-                logger.LogWarning("Tenant resolution failed: authenticated user {UserId} has no tenant claim", userId);
-                context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                await context.Response.WriteAsync("Access denied: no tenant associated with this account.");
+                // Hybrid fallback (Phase 1): resolve tenant context from the identity
+                // service (enricher-ai-extension, cached) when tenant claims are absent.
+                var sessionService = context.RequestServices.GetService<IIdentitySessionService>();
+                var identity = sessionService is null
+                    ? null
+                    : await sessionService.ValidateSessionAsync(subClaim!, context.RequestAborted);
+
+                if (identity?.OrgId is { } fallbackOrgId)
+                {
+                    tenantContext.SetUserContext(
+                        userId,
+                        identity.ExternalSubject,
+                        fallbackOrgId,
+                        identity.OrgBranchId ?? Guid.Empty,
+                        identity.RoleIds,
+                        identity.Permissions,
+                        identity.CountryId,
+                        null);
+                    logger.LogDebug("Tenant context resolved via identity fallback: UserId={UserId}, OrgId={OrgId}", userId, fallbackOrgId);
+                    await next(context);
+                    return;
+                }
+
+                logger.LogWarning("Tenant resolution failed: authenticated user {UserId} has no tenant claim and identity fallback returned no context", userId);
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                await context.Response.WriteAsync("Identity service unavailable or account has no tenant.");
                 return;
             }
 
@@ -118,7 +148,7 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<Ten
             // TenantContext.ValidateTenant allows Empty for OrgBranchId.
             var effectiveBranchId = orgBranchId ?? Guid.Empty;
 
-            tenantContext.SetUserContext(userId, externalSubject, orgId, effectiveBranchId, roleIds, permissions);
+            tenantContext.SetUserContext(userId, externalSubject, orgId, effectiveBranchId, roleIds, permissions, countryId, timeZoneId);
 
             logger.LogDebug("Tenant context resolved: UserId={UserId}, OrgId={OrgId}, OrgBranchId={OrgBranchId}, Roles={Roles}",
                 userId, orgId, orgBranchId, string.Join(",", roleNames));

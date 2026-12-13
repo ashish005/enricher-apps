@@ -1,28 +1,84 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Shared.Infra.Persistence;
-using Shared.Infra.Persistence.DbContext.Helper;
 using Shared.Infra;
+using Shared.Infra.Persistence.DbContext.Helper;
 using TMS.DomainEntities;
+using TMS.DomainEntities.Reference;
 using TMS.DomainEntities.Rental;
 
 namespace Tms.Infra.Persistence;
 
+/// <summary>
+/// tms persistence context (schema "tms"). Tenant query filters are applied by the
+/// shared CoreDbContext (fail-closed); explicit relationships below use Restrict/SetNull
+/// (no cascade deletes across aggregates).
+/// </summary>
 public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenantContext, ILogger<AppDbContext> logger)
     : CoreDbContext(options, tenantContext, logger)
 {
     private const string DefaultSchema = "tms";
 
-    // Core TMS entities
+    public string Schema => DefaultSchema;
+
+    // Reference / tenancy
+    public DbSet<Country> Countries => Set<Country>();
+    public DbSet<OrgBranch> OrgBranches => Set<OrgBranch>();
+    public DbSet<MetricUnitType> MetricUnitTypes => Set<MetricUnitType>();
+
+    // Fleet masters
+    public DbSet<FuelType> FuelTypes => Set<FuelType>();
+    public DbSet<VehicleType> VehicleTypes => Set<VehicleType>();
+    public DbSet<VehicleManufacturer> VehicleManufacturers => Set<VehicleManufacturer>();
+    public DbSet<VehicleModel> VehicleModels => Set<VehicleModel>();
+    public DbSet<VehicleModelCountryAvailability> VehicleModelCountryAvailabilities => Set<VehicleModelCountryAvailability>();
+    public DbSet<VehicleCertificateType> VehicleCertificateTypes => Set<VehicleCertificateType>();
+    public DbSet<InsuranceCompany> InsuranceCompanies => Set<InsuranceCompany>();
+    public DbSet<InsuranceType> InsuranceTypes => Set<InsuranceType>();
+    public DbSet<LicenseType> LicenseTypes => Set<LicenseType>();
+    public DbSet<ContractType> ContractTypes => Set<ContractType>();
+
+    // Fleet operations
+    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
+    public DbSet<VehicleCertification> VehicleCertifications => Set<VehicleCertification>();
+    public DbSet<Driver> Drivers => Set<Driver>();
+    public DbSet<VehicleAssignment> VehicleAssignments => Set<VehicleAssignment>();
+    public DbSet<VehicleContractor> VehicleContractors => Set<VehicleContractor>();
+
+    // Inspections
+    public DbSet<VehicleInspectionHead> VehicleInspectionHeads => Set<VehicleInspectionHead>();
+    public DbSet<InspectionHeadFuelType> InspectionHeadFuelTypes => Set<InspectionHeadFuelType>();
+    public DbSet<VehicleInspectionSchedule> VehicleInspectionSchedules => Set<VehicleInspectionSchedule>();
+    public DbSet<VehicleInspection> VehicleInspections => Set<VehicleInspection>();
+    public DbSet<VehicleInspectionDetail> VehicleInspectionDetails => Set<VehicleInspectionDetail>();
+
+    // Trip sheets (duty ledger — not live GPS tracking)
+    public DbSet<TripSheet> TripSheets => Set<TripSheet>();
+    public DbSet<TripSheetLine> TripSheetLines => Set<TripSheetLine>();
+    public DbSet<TripSheetLineHead> TripSheetLineHeads => Set<TripSheetLineHead>();
+    public DbSet<TripSheetLineType> TripSheetLineTypes => Set<TripSheetLineType>();
+    public DbSet<RideServiceProvider> RideServiceProviders => Set<RideServiceProvider>();
+    public DbSet<TransportShift> TransportShifts => Set<TransportShift>();
+    public DbSet<VehicleOperator> VehicleOperators => Set<VehicleOperator>();
+
+    // Payouts
+    public DbSet<DriverPayout> DriverPayouts => Set<DriverPayout>();
+    public DbSet<DriverPayoutDetail> DriverPayoutDetails => Set<DriverPayoutDetail>();
+    public DbSet<DriverPayoutHead> DriverPayoutHeads => Set<DriverPayoutHead>();
+    public DbSet<DriverPayoutPlan> DriverPayoutPlans => Set<DriverPayoutPlan>();
+    public DbSet<DriverPayoutPlanHead> DriverPayoutPlanHeads => Set<DriverPayoutPlanHead>();
+    public DbSet<VehiclePayout> VehiclePayouts => Set<VehiclePayout>();
+    public DbSet<VehiclePayoutDetail> VehiclePayoutDetails => Set<VehiclePayoutDetail>();
+    public DbSet<VehiclePayoutHead> VehiclePayoutHeads => Set<VehiclePayoutHead>();
+    public DbSet<VehiclePayoutPlan> VehiclePayoutPlans => Set<VehiclePayoutPlan>();
+    public DbSet<VehiclePayoutPlanHead> VehiclePayoutPlanHeads => Set<VehiclePayoutPlanHead>();
+
+    // Rental + rider
     public DbSet<Rider> Riders => Set<Rider>();
     public DbSet<RideBooking> RideBookings => Set<RideBooking>();
-    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
-    public DbSet<VehicleModel> VehicleModels => Set<VehicleModel>();
-
-    // Rental entities
+    public DbSet<RideBookingType> RideBookingTypes => Set<RideBookingType>();
     public DbSet<ServiceLocation> ServiceLocations => Set<ServiceLocation>();
     public DbSet<DocumentType> DocumentTypes => Set<DocumentType>();
-    public DbSet<KycDocument> KycDocuments => Set<KycDocument>();
+    public DbSet<VerificationDocument> VerificationDocuments => Set<VerificationDocument>();
     public DbSet<RentalPlan> RentalPlans => Set<RentalPlan>();
     public DbSet<RentalVehicleModel> RentalVehicleModels => Set<RentalVehicleModel>();
     public DbSet<RentalVehicle> RentalVehicles => Set<RentalVehicle>();
@@ -30,35 +86,31 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<RentalRecharge> RentalRecharges => Set<RentalRecharge>();
     public DbSet<RentalPayment> RentalPayments => Set<RentalPayment>();
     public DbSet<RentalDamage> RentalDamages => Set<RentalDamage>();
-    public DbSet<RenterKyc> RenterKycs => Set<RenterKyc>();
+    public DbSet<RenterIdentityVerification> RenterIdentityVerifications => Set<RenterIdentityVerification>();
     public DbSet<RenterActivity> RenterActivities => Set<RenterActivity>();
     public DbSet<RenterReferral> RenterReferrals => Set<RenterReferral>();
-    public DbSet<RenterNotification> RenterNotifications => Set<RenterNotification>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
-    public string Schema => DefaultSchema;
+    // Org workflow (config masters)
+    public DbSet<OrgWorkflow> OrgWorkflows => Set<OrgWorkflow>();
+    public DbSet<OrgWorkflowPhase> OrgWorkflowPhases => Set<OrgWorkflowPhase>();
+    public DbSet<OrgWorkflowPhaseStep> OrgWorkflowPhaseSteps => Set<OrgWorkflowPhaseStep>();
+    public DbSet<OrgWorkflowPhaseStepTask> OrgWorkflowPhaseStepTasks => Set<OrgWorkflowPhaseStepTask>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.HasDefaultSchema(DefaultSchema);
         base.OnModelCreatingExtension(builder);
 
-        // Rental entities
-        builder.Entity<ServiceLocation>(b => b.ToTable("ServiceLocations", DefaultSchema));
-        builder.Entity<DocumentType>(b => b.ToTable("DocumentTypes", DefaultSchema));
-        builder.Entity<KycDocument>(b => b.ToTable("KycDocuments", DefaultSchema));
-        builder.Entity<RentalPlan>(b => b.ToTable("RentalPlans", DefaultSchema));
-        builder.Entity<RentalVehicleModel>(b => b.ToTable("RentalVehicleModels", DefaultSchema));
-        builder.Entity<RentalVehicle>(b => b.ToTable("RentalVehicles", DefaultSchema));
-        builder.Entity<RentalAgreement>(b => b.ToTable("RentalAgreements", DefaultSchema));
-        builder.Entity<RentalRecharge>(b => b.ToTable("RentalRecharges", DefaultSchema));
-        builder.Entity<RentalPayment>(b => b.ToTable("RentalPayments", DefaultSchema));
-        builder.Entity<RentalDamage>(b => b.ToTable("RentalDamages", DefaultSchema));
-        builder.Entity<RenterKyc>(b => b.ToTable("RenterKycs", DefaultSchema));
-        builder.Entity<RenterActivity>(b => b.ToTable("RenterActivities", DefaultSchema));
-        builder.Entity<RenterReferral>(b => b.ToTable("RenterReferrals", DefaultSchema));
-        builder.Entity<RenterNotification>(b => b.ToTable("RenterNotifications", DefaultSchema));
+        // Indexes
+        builder.Entity<InspectionHeadFuelType>()
+            .HasIndex(x => new { x.VehicleInspectionHeadId, x.FuelTypeId }).IsUnique();
+        builder.Entity<RentalPayment>()
+            .HasIndex(x => x.IdempotencyKey).IsUnique();
+        builder.Entity<VehicleModelCountryAvailability>()
+            .HasIndex(x => new { x.VehicleModelId, x.CountryId }).IsUnique();
 
-        // Relationships
+        // Rental fleet
         builder.Entity<RentalVehicle>()
             .HasOne(v => v.BaseVehicle).WithMany().HasForeignKey(v => v.VehicleId).OnDelete(DeleteBehavior.SetNull);
         builder.Entity<RentalVehicle>()
@@ -98,15 +150,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         builder.Entity<RentalDamage>()
             .HasOne(d => d.Vehicle).WithMany(v => v.DamageRecords).HasForeignKey(d => d.VehicleId).OnDelete(DeleteBehavior.Restrict);
 
-        builder.Entity<RenterKyc>()
-            .HasOne(k => k.Renter).WithOne(r => r.Kyc).HasForeignKey<RenterKyc>(k => k.RenterId).OnDelete(DeleteBehavior.Cascade);
-        builder.Entity<KycDocument>()
-            .HasOne(d => d.RenterKyc).WithMany(k => k.Documents).HasForeignKey(d => d.RenterKycId).OnDelete(DeleteBehavior.Cascade);
-
-        builder.Entity<KycDocument>()
+        builder.Entity<RenterIdentityVerification>()
+            .HasOne(k => k.Renter).WithOne(r => r.IdentityVerification).HasForeignKey<RenterIdentityVerification>(k => k.RenterId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<VerificationDocument>()
+            .HasOne(d => d.IdentityVerification).WithMany(k => k.Documents).HasForeignKey(d => d.IdentityVerificationId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<VerificationDocument>()
             .HasOne(d => d.DocumentType).WithMany(t => t.Documents).HasForeignKey(d => d.DocumentTypeId).OnDelete(DeleteBehavior.Restrict);
-        builder.Entity<KycDocument>()
-            .HasOne(d => d.Renter).WithMany(r => r.KycDocuments).HasForeignKey(d => d.RenterId).OnDelete(DeleteBehavior.Cascade);
+        builder.Entity<VerificationDocument>()
+            .HasOne(d => d.Renter).WithMany(r => r.VerificationDocuments).HasForeignKey(d => d.RenterId).OnDelete(DeleteBehavior.Cascade);
 
         builder.Entity<RentalPlan>()
             .HasOne(p => p.VehicleModel).WithMany().HasForeignKey(p => p.VehicleModelId).OnDelete(DeleteBehavior.Restrict);
@@ -119,8 +170,25 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         builder.Entity<RenterReferral>()
             .HasOne(r => r.Referee).WithMany(rider => rider.ReferralsReceived).HasForeignKey(r => r.RefereeRenterId).OnDelete(DeleteBehavior.Restrict);
 
-        builder.Entity<RenterNotification>()
-            .HasOne(n => n.Renter).WithMany(r => r.Notifications).HasForeignKey(n => n.RenterId).OnDelete(DeleteBehavior.Cascade);
+        // Trip sheets + bookings
+        builder.Entity<TripSheetLine>()
+            .HasOne(l => l.TripSheet).WithMany(t => t.Lines).HasForeignKey(l => l.TripSheetId).OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<TripSheetLine>()
+            .HasOne(l => l.TripSheetLineHead).WithMany().HasForeignKey(l => l.TripSheetLineHeadId).OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<RideBooking>()
+            .HasOne(b => b.TripSheet).WithMany().HasForeignKey(b => b.TripSheetId).OnDelete(DeleteBehavior.SetNull);
+
+        // Inspection applicability
+        builder.Entity<InspectionHeadFuelType>()
+            .HasOne(x => x.VehicleInspectionHead).WithMany().HasForeignKey(x => x.VehicleInspectionHeadId).OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<InspectionHeadFuelType>()
+            .HasOne(x => x.FuelType).WithMany().HasForeignKey(x => x.FuelTypeId).OnDelete(DeleteBehavior.Restrict);
+
+        // Availability overlay + service location branch anchor
+        builder.Entity<VehicleModelCountryAvailability>()
+            .HasOne(x => x.VehicleModel).WithMany().HasForeignKey(x => x.VehicleModelId).OnDelete(DeleteBehavior.Restrict);
+        builder.Entity<ServiceLocation>()
+            .HasOne<OrgBranch>().WithMany().HasForeignKey(x => x.OrgBranchId).OnDelete(DeleteBehavior.Restrict);
 
         ApplyTenantQueryFilters(builder);
     }

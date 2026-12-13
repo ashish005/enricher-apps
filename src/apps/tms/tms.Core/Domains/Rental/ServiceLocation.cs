@@ -31,6 +31,10 @@ namespace TMS.DomainEntities.Rental
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
 
+        /// <summary>Branch (zone anchor) owning this location. Required on all rows;
+        /// riders derive org/branch/country/timezone from the branch reference row.</summary>
+        public Guid OrgBranchId { get; set; }
+
         /// <summary>Operating hours (JSON or text).</summary>
         [StringLength(200)]
         public string? OperatingHours { get; set; }

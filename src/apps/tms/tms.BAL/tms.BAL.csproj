@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <ProjectReference Include="../tms.Core/tms.Core.csproj" />
+    <ProjectReference Include="../tms.Infra/tms.Infra.csproj" />
     <ProjectReference Include="../../../shared/Shared.BAL/Shared.BAL.csproj" />
     <ProjectReference Include="../../../shared/Shared.Core/Shared.Core.csproj" />
     <ProjectReference Include="../../../shared/Shared.Infra/Shared.Infra.csproj" />
@@ -8,6 +9,6 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>disable</Nullable>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
 </Project>

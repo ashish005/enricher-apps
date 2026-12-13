@@ -25,7 +25,7 @@ namespace TMS.DomainEntities.Rental
         /// <summary>Vehicle category for rental.</summary>
         public VehicleCategory Category { get; set; }
 
-        /// <summary>Default security deposit (INR). Can be overridden per plan.</summary>
+        /// <summary>Default security deposit. Can be overridden per plan.</summary>
         public decimal DefaultSecurityDeposit { get; set; }
 
         /// <summary>Number of seats (for cars/cabs).</summary>

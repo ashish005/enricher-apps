@@ -1,17 +1,18 @@
-using Shared.Core.Domains;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using Shared.Core.Domains;
 
-namespace TMS.DomainEntities
+namespace TMS.DomainEntities;
+
+/// <summary>Vehicle certificate type master, e.g. registration/fitness/permit (Tier C).</summary>
+public class VehicleCertificateType : OrgCountryEntityAudit
 {
-    public class VehicleCertificateType: OrgEntityAudit
-    {
-        //Pollution, Fitness
-        public int Id { get; set; }  
-        [StringLength(50)]
-        public string Name { get; set; } = null!;
-        public string AuthorityName { get; set; } = null!;
-        public bool IsDocumentRequired { get; set; }
-   }
+    public int Id { get; set; }
+
+    [StringLength(50)]
+    public string Name { get; set; } = null!;
+
+    [StringLength(200)]
+    public string AuthorityName { get; set; } = null!;
+
+    public bool IsDocumentRequired { get; set; }
 }

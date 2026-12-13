@@ -12,6 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Shared.Core/Shared.Core.csproj" />
+    <ProjectReference Include="../Shared.BAL/Shared.BAL.csproj" />
     <ProjectReference Include="../Shared.Infra/Shared.Infra.csproj" />
   </ItemGroup>
 </Project>

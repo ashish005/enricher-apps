@@ -12,6 +12,8 @@ public interface ITenantContext
     string? ExternalSubject { get; }
     Guid? OrgId { get; }
     Guid? OrgBranchId { get; }
+    int? CountryId { get; }
+    string? TimeZoneId { get; }
 
     IReadOnlySet<Guid> RoleIds { get; }
     IReadOnlySet<string> Permissions { get; }
@@ -20,8 +22,10 @@ public interface ITenantContext
     void EnsureInitialized();
 
     void SetSystemContext();
-    void SetUserContext(Guid userId, string externalSubject, Guid orgId, Guid orgBranchId, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions);
+    void SetUserContext(Guid userId, string externalSubject, Guid orgId, Guid orgBranchId, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions, int? countryId = null, string? timeZoneId = null);
     void SetSystemForTenantContext(Guid orgId, Guid orgBranchId, Guid systemUserId);
+    /// <summary>Sets country/zone resolved after init (worker branch-row resolution, identity fallback).</summary>
+    void SetLocationContext(int? countryId, string? timeZoneId);
 
     void Clear();
 }
@@ -43,6 +47,8 @@ public sealed class TenantContext : ITenantContext
 
     public Guid? OrgId { get; private set; }
     public Guid? OrgBranchId { get; private set; }
+    public int? CountryId { get; private set; }
+    public string? TimeZoneId { get; private set; }
 
     public IReadOnlySet<Guid> RoleIds => _roleIds;
     public IReadOnlySet<string> Permissions => _permissions;
@@ -54,7 +60,7 @@ public sealed class TenantContext : ITenantContext
         return _permissions.Contains(permission);
     }
 
-    public void SetUserContext(Guid userId, string externalSubject, Guid orgId, Guid orgBranchId, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions)
+    public void SetUserContext(Guid userId, string externalSubject, Guid orgId, Guid orgBranchId, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions, int? countryId = null, string? timeZoneId = null)
     {
         if (_initialized)
         {
@@ -80,6 +86,8 @@ public sealed class TenantContext : ITenantContext
         ExternalSubject = externalSubject;
         OrgId = orgId;
         OrgBranchId = orgBranchId;
+        CountryId = countryId;
+        TimeZoneId = timeZoneId;
 
         _roleIds.Clear();
         _roleIds.UnionWith(roleIds);
@@ -88,6 +96,12 @@ public sealed class TenantContext : ITenantContext
         _permissions.UnionWith(permissions);
 
         _initialized = true;
+    }
+
+    public void SetLocationContext(int? countryId, string? timeZoneId)
+    {
+        CountryId = countryId;
+        TimeZoneId = timeZoneId;
     }
 
     public void SetSystemForTenantContext(Guid orgId, Guid orgBranchId, Guid systemUserId)
@@ -116,6 +130,8 @@ public sealed class TenantContext : ITenantContext
         ExternalSubject = null;
         OrgId = orgId;
         OrgBranchId = orgBranchId;
+        CountryId = null;
+        TimeZoneId = null;
 
         _roleIds.Clear();
         _permissions.Clear();
@@ -137,6 +153,8 @@ public sealed class TenantContext : ITenantContext
         ExternalSubject = null;
         OrgId = null;
         OrgBranchId = null;
+        CountryId = null;
+        TimeZoneId = null;
 
         _roleIds.Clear();
         _permissions.Clear();
@@ -155,6 +173,8 @@ public sealed class TenantContext : ITenantContext
         ExternalSubject = null;
         OrgId = Guid.Empty;
         OrgBranchId = Guid.Empty;
+        CountryId = null;
+        TimeZoneId = null;
 
         _roleIds.Clear();
         _permissions.Clear();

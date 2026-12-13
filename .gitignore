@@ -65,3 +65,4 @@ Release
 
 # Deployment logs (ftp.sh)
 /logs/
+src/apps/edu/edu.Core/Domains/

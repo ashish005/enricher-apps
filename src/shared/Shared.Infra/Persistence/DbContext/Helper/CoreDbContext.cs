@@ -43,8 +43,25 @@ public partial class CoreDbContext : DbCtx
     /// </summary>
     protected void ApplyTenantQueryFilters(ModelBuilder builder)
     {
-        if (_tenantContext.IsSystemContext || !_tenantContext.IsInitialized)
-            return; // No filtering for system context or uninitialized (design-time/migrations)
+        if (_tenantContext.IsSystemContext)
+            return; // System context (workers/design-time) bypasses all filters.
+
+        if (!_tenantContext.IsInitialized)
+        {
+            // Fail closed: no tenant context → tenant entities match nothing.
+            // Design-time/migrations never execute queries, so DDL is unaffected.
+            foreach (var entityType in builder.Model.GetEntityTypes())
+            {
+                var clrType = entityType.ClrType;
+                if (clrType is null || clrType.IsAbstract) continue;
+                if (!typeof(OrgEntityAudit).IsAssignableFrom(clrType)) continue; // OrgBranch derives from Org
+
+                var parameter = Expression.Parameter(clrType, "e");
+                var lambda = Expression.Lambda(Expression.Constant(false), parameter);
+                builder.Entity(clrType).HasQueryFilter(lambda);
+            }
+            return;
+        }
 
         // Capture tenant values as constants — NOT the scoped ITenantContext reference.
         // This ensures the expression tree is immutable and safe for model caching.

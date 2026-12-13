@@ -1,18 +1,19 @@
-using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Shared.Core.Domains;
 
-namespace TMS.DomainEntities
+namespace TMS.DomainEntities;
+
+/// <summary>
+/// Driver payout earning/deduction head. <see cref="ExternalAccountRef"/> is the
+/// enricher-ai-extension chart-of-accounts id (accounting lives there, not in tms).
+/// </summary>
+public class DriverPayoutHead : OrgEntityAudit
 {
-    public class DriverPayoutHead: OrgEntityAudit
-    {
-        //Food, Salary, Incentive, Dressup
-        public int Id { get; set; }  
-        [StringLength(100)]
-        public string Name { get; set; } = null!;
-        // Expense Head
-        public Guid AccountId { get; set; }
-        public virtual Account Account { get; set; } = null!;
-   }
+    public int Id { get; set; }
+
+    [StringLength(100)]
+    public string Name { get; set; } = null!;
+
+    [StringLength(100)]
+    public string? ExternalAccountRef { get; set; }
 }

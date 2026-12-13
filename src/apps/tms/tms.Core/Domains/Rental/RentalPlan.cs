@@ -23,23 +23,23 @@ namespace TMS.DomainEntities.Rental
         /// <summary>Duration in days (for daily/weekly plans) or months (for lease).</summary>
         public int Duration { get; set; }
 
-        /// <summary>Rental rate per period (INR).</summary>
+        /// <summary>Rental rate per period.</summary>
         public decimal Rate { get; set; }
 
-        /// <summary>Security deposit required (INR).</summary>
+        /// <summary>Security deposit required.</summary>
         public decimal SecurityDeposit { get; set; }
 
         /// <summary>Included mileage per period (km). Null = unlimited.</summary>
         public int? IncludedMileageKm { get; set; }
 
-        /// <summary>Excess mileage charge per km (INR).</summary>
+        /// <summary>Excess mileage charge per km.</summary>
         public decimal? ExcessMileageRate { get; set; }
 
         /// <summary>Whether driver is included (for cab/taxi).</summary>
         public bool IncludesDriver { get; set; }
 
         /// <summary>Whether fuel is included.</summary>
-        public bool IncludesFuel { get; set; }
+        public bool EnergyIncluded { get; set; }
 
         /// <summary>Whether maintenance is included.</summary>
         public bool IncludesMaintenance { get; set; }
@@ -55,6 +55,22 @@ namespace TMS.DomainEntities.Rental
 
         /// <summary>Minimum lease term in months (for lease plans).</summary>
         public int? MinLeaseMonths { get; set; }
+
+        /// <summary>ISO-4217 currency of plan amounts (snapshot from creator branch country seed).</summary>
+        [StringLength(3)]
+        public string CurrencyCode { get; set; } = null!;
+
+        /// <summary>Overdue late-fee rate per calendar day, in CurrencyCode. Default 0 = no accrual.</summary>
+        public decimal LateFeeRatePerDay { get; set; }
+
+        /// <summary>Grace calendar days after expiry before accrual starts. Default 0.</summary>
+        public int LateFeeGraceDays { get; set; }
+
+        /// <summary>Maximum total late fee per agreement; null = uncapped.</summary>
+        public decimal? LateFeeCapAmount { get; set; }
+
+        /// <summary>Lease installment generation mode for agreements on this plan.</summary>
+        public InstallmentGenerationMode InstallmentGenerationMode { get; set; } = InstallmentGenerationMode.Rolling;
         public int SortOrder { get; set; }
 
         // Navigation

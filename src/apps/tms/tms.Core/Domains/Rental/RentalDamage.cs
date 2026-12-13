@@ -36,16 +36,16 @@ namespace TMS.DomainEntities.Rental
         /// <summary>Photo URLs of the damage (JSON array).</summary>
         public string? Photos { get; set; }
 
-        /// <summary>Total damage amount assessed (INR).</summary>
+        /// <summary>Total damage amount assessed.</summary>
         public decimal DamageAmount { get; set; }
 
-        /// <summary>Amount renter is required to pay (INR).</summary>
+        /// <summary>Amount renter is required to pay.</summary>
         public decimal RecoveryAmount { get; set; }
 
-        /// <summary>Amount already paid by renter (INR).</summary>
+        /// <summary>Amount already paid by renter.</summary>
         public decimal PaidAmount { get; set; }
 
-        /// <summary>Outstanding balance (INR).</summary>
+        /// <summary>Outstanding balance.</summary>
         public decimal OutstandingAmount { get; set; }
 
         /// <summary>Settlement status.</summary>
@@ -59,7 +59,10 @@ namespace TMS.DomainEntities.Rental
         [StringLength(1000)]
         public string? AdminNotes { get; set; }
 
-        public DateTime? SettledAt { get; set; }
+        /// <summary>Originating inspection when damage was found via inspection flow.</summary>
+        public int? InspectionId { get; set; }
+
+        public DateTimeOffset? SettledAt { get; set; }
 
         // Navigation
         [ForeignKey("AgreementId")]

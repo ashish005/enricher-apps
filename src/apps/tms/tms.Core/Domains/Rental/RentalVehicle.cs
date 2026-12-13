@@ -65,19 +65,19 @@ namespace TMS.DomainEntities.Rental
         public int? ActiveAgreementId { get; set; }
 
         /// <summary>Last maintenance date.</summary>
-        public DateTime? LastMaintenanceDate { get; set; }
+        public DateOnly? LastMaintenanceDate { get; set; }
 
         /// <summary>Next scheduled maintenance date.</summary>
-        public DateTime? NextMaintenanceDate { get; set; }
+        public DateOnly? NextMaintenanceDate { get; set; }
 
         /// <summary>Insurance expiry date.</summary>
-        public DateTime? InsuranceExpiryDate { get; set; }
+        public DateOnly? InsuranceExpiryDate { get; set; }
 
         /// <summary>Registration expiry date.</summary>
-        public DateTime? RegistrationExpiryDate { get; set; }
+        public DateOnly? RegistrationExpiryDate { get; set; }
 
         /// <summary>Permit expiry date (for commercial vehicles).</summary>
-        public DateTime? PermitExpiryDate { get; set; }
+        public DateOnly? PermitExpiryDate { get; set; }
 
         // Navigation
         [ForeignKey("VehicleId")]

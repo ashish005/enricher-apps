@@ -25,6 +25,9 @@ public sealed class TenantModelCacheKeyFactory : IModelCacheKeyFactory
                     tenantContext.OrgBranchId,
                     designTime);
             }
+
+            // System-bypass and uninitialized (deny-all) models must never share a cache entry.
+            return new object[] { context.GetType(), designTime, tenantContext.IsSystemContext ? "system" : "uninitialized" };
         }
 
         return new object[] { context.GetType(), designTime };
