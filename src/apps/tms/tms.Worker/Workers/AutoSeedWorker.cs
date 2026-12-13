@@ -17,9 +17,7 @@ public sealed class AutoSeedWorker(
     ILogger<AutoSeedWorker> logger,
     IConfiguration configuration) : TenantBranchWorkerBase(scopeFactory, logger)
 {
-    protected override TimeSpan PollInterval =>
-        TimeSpan.FromMinutes(configuration.GetValue("Worker__AutoSeedMinutes", 5));
-
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(5);
     protected override async Task OnCycleStartAsync(IServiceProvider services, CancellationToken ct)
     {
         if (!configuration.GetValue("Seed__Enabled", true)) return;

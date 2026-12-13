@@ -1,0 +1,25 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using TMS.DomainEntities;
+using Tms.BAL.Services;
+namespace Tms.Worker.Workers;
+
+/// <summary>
+/// Payment confirmation + voucher sync (Phases 6c/6e): executes pending
+/// Online/EnricherAiPay rental payments in enricher-ai-extension, polls confirmation,
+/// applies settlement side-effects (recharge extension, damage recompute), posts a
+/// voucher for every Success payment exactly once, and confirms dispatched payouts.
+/// Cash payments skip execution and only receive voucher sync.
+/// </summary>
+public sealed class PaymentSyncWorker(
+    IServiceScopeFactory scopeFactory, ILogger<PaymentSyncWorker> logger, IConfiguration configuration)
+    : TenantBranchWorkerBase(scopeFactory, logger)
+{
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(5);
+    protected override async Task ExecuteForBranchAsync(IServiceProvider services, OrgBranch branch, CancellationToken ct)
+    {
+        await services.GetRequiredService<IPaymentService>().SyncBranchAsync(branch, ct);
+        await services.GetRequiredService<IPayoutService>().SyncBranchAsync(branch, ct);
+    }
+}

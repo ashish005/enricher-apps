@@ -13,8 +13,7 @@ public sealed class BranchSyncWorker(
     ILogger<BranchSyncWorker> logger,
     IConfiguration configuration) : ResilientWorker(scopeFactory, logger)
 {
-    protected override TimeSpan PollInterval =>
-        TimeSpan.FromMinutes(configuration.GetValue("Worker__BranchSyncMinutes", 60));
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(60);
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
