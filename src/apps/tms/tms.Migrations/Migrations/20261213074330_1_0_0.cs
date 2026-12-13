@@ -500,6 +500,9 @@ namespace tms.Migrations.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     ExternalSubject = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    EmailId = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    MobileNo = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -836,6 +839,9 @@ namespace tms.Migrations.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     ExternalSubject = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    FullName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    EmailId = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    MobileNo = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: true),
                     PlanId = table.Column<int>(type: "integer", nullable: false),
                     LicenseTypeId = table.Column<int>(type: "integer", nullable: false),
                     LicenseNumber = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),

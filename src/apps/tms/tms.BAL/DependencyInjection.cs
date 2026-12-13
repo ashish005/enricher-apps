@@ -11,6 +11,16 @@ public static partial class DependencyInjection
     {
         services.AddScoped<ITenantSeedService, TenantSeedService>();
         services.AddScoped<IBranchSyncService, BranchSyncService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<INotificationDeliveryService, NotificationDeliveryService>();
+        services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<IRentalService, RentalService>();
+        services.AddScoped<IVerificationService, VerificationService>();
+        services.AddScoped<IInspectionService, InspectionService>();
+        services.AddScoped<ITripSheetService, TripSheetService>();
+        services.AddScoped<IPayoutService, PayoutService>();
+        services.AddScoped<IRentalAutomationService, RentalAutomationService>();
+        services.AddScoped<IAccountSyncService, AccountSyncService>();
         services.AddTmsEntityServices();
         return services;
     }

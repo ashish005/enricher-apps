@@ -1,10 +1,3 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Shared.Worker;
-using Shared.Infra;
-using Shared.Infra.EnricherAi;
-
 namespace Microsoft.Extensions.DependencyInjection
 {
     public static partial class DependencyInjection
@@ -20,6 +13,7 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddScoped<ISystemContextInitializer, SystemContextInitializer>();
             services.AddScoped<IEnricherAiClient, EnricherAiClient>();
 
+            services.AddHostedService<ScheduleLogWorker>();
             return services;
         }
     }

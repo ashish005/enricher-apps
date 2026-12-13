@@ -22,8 +22,9 @@ public static class EntityServiceRegistration
         services.AddScoped<IEntityService<MetricUnitType>, EntityService<MetricUnitType>>();
         services.AddScoped<IEntityService<Vehicle>, EntityService<Vehicle>>();
         services.AddScoped<IEntityService<VehicleCertification>, EntityService<VehicleCertification>>();
-        services.AddScoped<IEntityService<Driver>, EntityService<Driver>>();
-        services.AddScoped<IEntityService<VehicleAssignment>, EntityService<VehicleAssignment>>();
+        services.AddScoped<IEntityService<Driver>, DriverEntityService>();
+        services.AddScoped<IEntityService<VehicleAssignment>, VehicleAssignmentEntityService>();
+        services.AddScoped<IEntityService<OrgBranch>, EntityService<OrgBranch>>();
         services.AddScoped<IEntityService<VehicleContractor>, EntityService<VehicleContractor>>();
         services.AddScoped<IEntityService<VehicleInspectionHead>, EntityService<VehicleInspectionHead>>();
         services.AddScoped<IEntityService<InspectionHeadFuelType>, EntityService<InspectionHeadFuelType>>();

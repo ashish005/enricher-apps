@@ -10,6 +10,12 @@ builder.Services.RegisterTmsBalServices(builder.Configuration);
 
 builder.Services.AddHostedService<BranchSyncWorker>();
 builder.Services.AddHostedService<AutoSeedWorker>();
+builder.Services.AddHostedService<AccountSyncWorker>();
+builder.Services.AddHostedService<InspectionSweepWorker>();
+builder.Services.AddHostedService<PayoutWorker>();
+builder.Services.AddHostedService<PaymentSyncWorker>();
+builder.Services.AddHostedService<RentalAutomationWorker>();
+builder.Services.AddHostedService<NotificationDeliveryWorker>();
 
 var app = builder.Build();
 await app.RunAsync();

@@ -27,13 +27,29 @@ public abstract class CrudController<T>(IEntityService<T> service) : ControllerB
 
     [HttpPost]
     public virtual async Task<ActionResult<T>> Create([FromBody] T entity, CancellationToken ct)
-        => CreatedAtAction(nameof(GetById), new { id = EntityId(entity) }, await Service.CreateAsync(entity, ct));
+    {
+        try
+        {
+            return CreatedAtAction(nameof(GetById), new { id = EntityId(entity) }, await Service.CreateAsync(entity, ct));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(ex.Message);
+        }
+    }
 
     [HttpPut("{id}")]
     public virtual async Task<ActionResult<T>> Update(string id, [FromBody] T payload, CancellationToken ct)
     {
-        var updated = await Service.UpdateAsync(ParseId(id), payload, ct);
-        return updated is null ? NotFound() : Ok(updated);
+        try
+        {
+            var updated = await Service.UpdateAsync(ParseId(id), payload, ct);
+            return updated is null ? NotFound() : Ok(updated);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(ex.Message);
+        }
     }
 
     [HttpDelete("{id}")]
