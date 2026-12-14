@@ -46,16 +46,27 @@ public sealed class EnricherAiClient(
     public async Task<IReadOnlyList<BranchRef>> GetBranchesAsync(CancellationToken ct = default)
     {
         var json = await GetJsonAsync("/api/v1/Branch", ct);
-        return json is null ? [] : ParseList(json, el =>
-        {
-            var id = JsonFlex.GetGuid(el, "id", "Id");
-            return id is null ? null : new BranchRef(
-                id.Value,
-                JsonFlex.GetGuid(el, "orgId", "tenantId", "orgUnitId", "OrgId", "TenantId", "OrgUnitId"),
-                JsonFlex.GetString(el, "name", "Name"),
-                JsonFlex.GetInt(el, "countryId", "CountryId"),
-                JsonFlex.GetString(el, "timeZoneId", "TimeZoneId", "tz", "Tz"));
-        });
+        return json is null ? [] : ParseList(json, ParseBranch);
+    }
+
+    public async Task<BranchRef?> GetBranchAsync(Guid branchId, CancellationToken ct = default)
+    {
+        var json = await GetJsonAsync($"/api/v1/Branch/{branchId}", ct);
+        var branch = json is null ? null : Parse(json, ParseBranch);
+        if (branch is not null) return branch;
+        var branches = await GetBranchesAsync(ct);
+        return branches.FirstOrDefault(b => b.Id == branchId);
+    }
+
+    private static BranchRef? ParseBranch(JsonElement el)
+    {
+        var id = JsonFlex.GetGuid(el, "id", "Id");
+        return id is null ? null : new BranchRef(
+            id.Value,
+            JsonFlex.GetGuid(el, "orgId", "tenantId", "orgUnitId", "OrgId", "TenantId", "OrgUnitId"),
+            JsonFlex.GetString(el, "name", "Name"),
+            JsonFlex.GetInt(el, "countryId", "CountryId"),
+            JsonFlex.GetString(el, "timeZoneId", "TimeZoneId", "tz", "Tz"));
     }
 
     public async Task<PaymentStatusDto?> CreatePaymentRequestAsync(PaymentRequestDto request, CancellationToken ct = default)

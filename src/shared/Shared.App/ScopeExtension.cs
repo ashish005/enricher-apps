@@ -6,10 +6,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Shared.App;
 using Shared.BAL;
-using Shared.BAL.Services;
 using Shared.Infra;
 using Shared.Infra.EnricherAi;
 using Shared.App.Identity;
+using Shared.App.Tenancy;
 
 namespace Microsoft.Extensions.DependencyInjection
 {

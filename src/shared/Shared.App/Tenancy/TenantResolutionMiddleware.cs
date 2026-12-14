@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.App.Identity;
-using Shared.BAL.Services;
 using Shared.Infra;
 
 namespace Shared.App.Tenancy;
@@ -37,25 +36,29 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<Ten
     {
         var userId = externalUserId;
         var branchId = externalBranchId;
+        var resolvedCountryId = countryId;
+        var resolvedTimeZoneId = timeZoneId;
         var db = context.RequestServices.GetService<DbContext>();
         var mapping = context.RequestServices.GetService<ITenantEntityMappingService>();
         if (db is not null && mapping is not null)
         {
             try
             {
-                tenantContext.SetSystemForTenantContext(orgId, externalBranchId, externalUserId);
+                tenantContext.SetSystemForTenantContext(orgId, externalBranchId, RoboUser.UserId);
                 var input = new TenantMappingInput(
                     orgId,
                     externalBranchId == Guid.Empty ? null : externalBranchId,
                     externalUserId,
                     Claim(context, "branch_name") ?? Claim(context, "branchName"),
-                    Claim(context, "name") ?? Claim(context, ClaimTypes.Name),
+                    DisplayName(context),
                     Claim(context, "email") ?? Claim(context, ClaimTypes.Email),
-                    Claim(context, "phone_number") ?? Claim(context, "phone"),
+                    Claim(context, "phoneNumber") ?? Claim(context, "phone_number") ?? Claim(context, "phone") ?? Claim(context, ClaimTypes.MobilePhone),
                     countryId, timeZoneId);
                 var result = await mapping.MapAsync(db, input, context.RequestAborted);
                 userId = result.InternalUserId;
                 branchId = result.InternalBranchId ?? externalBranchId;
+                resolvedCountryId = result.CountryId ?? countryId;
+                resolvedTimeZoneId = result.TimeZoneId ?? timeZoneId;
             }
             catch (Exception ex)
             {
@@ -67,7 +70,17 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<Ten
                 tenantContext.Clear();
             }
         }
-        tenantContext.SetUserContext(userId, externalSubject, orgId, branchId, roleIds, permissions, countryId, timeZoneId);
+        tenantContext.SetUserContext(userId, externalSubject, orgId, branchId, roleIds, permissions, resolvedCountryId, resolvedTimeZoneId);
+    }
+
+    /// <summary>Display name from identity claims: FName/LName composite first, then name/userName fallbacks.</summary>
+    private static string? DisplayName(HttpContext context)
+    {
+        var fName = Claim(context, "FName");
+        var lName = Claim(context, "LName");
+        if (!string.IsNullOrWhiteSpace(fName))
+            return string.IsNullOrWhiteSpace(lName) ? fName.Trim() : $"{fName.Trim()} {lName.Trim()}";
+        return Claim(context, "name") ?? Claim(context, ClaimTypes.Name) ?? Claim(context, "userName");
     }
 
     private static string? Claim(HttpContext context, string type) => context.User.FindFirst(type)?.Value;

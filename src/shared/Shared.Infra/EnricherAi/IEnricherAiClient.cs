@@ -71,6 +71,9 @@ public interface IEnricherAiClient
     Task<IdentityContextDto?> GetIdentityContextAsync(string externalSubject, CancellationToken ct = default);
     Task<IReadOnlyList<TenantRef>> GetTenantsAsync(CancellationToken ct = default);
     Task<IReadOnlyList<BranchRef>> GetBranchesAsync(CancellationToken ct = default);
+
+    /// <summary>Single branch by external id (tenant-mapping fetch on first encounter); list-fallback when the single endpoint is unavailable.</summary>
+    Task<BranchRef?> GetBranchAsync(Guid branchId, CancellationToken ct = default);
     Task<PaymentStatusDto?> CreatePaymentRequestAsync(PaymentRequestDto request, CancellationToken ct = default);
     Task<PaymentStatusDto?> GetPaymentStatusAsync(string idempotencyKey, CancellationToken ct = default);
     Task<string?> CreateVoucherAsync(VoucherRequestDto request, CancellationToken ct = default);
