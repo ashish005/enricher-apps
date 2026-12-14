@@ -6,7 +6,6 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 using Shared.Core.Domains;
-using IMS.Services;
 namespace IMS.CoreEntities
 {
     public class FeeChallanDetail : OrgEntityAudit

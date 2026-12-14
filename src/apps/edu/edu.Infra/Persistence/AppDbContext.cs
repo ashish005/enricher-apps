@@ -34,14 +34,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<OrgBatch> OrgBatches => Set<OrgBatch>();
     public DbSet<OrgClass> OrgClasses => Set<OrgClass>();
     public DbSet<OrgClassSection> OrgClassSections => Set<OrgClassSection>();
-    public DbSet<OrgTask> OrgTasks => Set<OrgTask>();
 
     public DbSet<Student> Students => Set<Student>();
     public DbSet<StudentBatch> StudentBatches => Set<StudentBatch>();
-    public DbSet<ProfileDocument> ProfileDocuments => Set<ProfileDocument>();
-    public DbSet<UserGenderType> UserGenderTypes => Set<UserGenderType>();
-    public DbSet<UserMaritalStatusType> UserMaritalStatusTypes => Set<UserMaritalStatusType>();
-    public DbSet<BloodGroup> BloodGroups => Set<BloodGroup>();
     public DbSet<UserReservationCategoryType> UserReservationCategoryTypes => Set<UserReservationCategoryType>();
 
     // Fees (operational fee structure/challans; accounting in enricher-ai-extension)
@@ -57,7 +52,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<FeeChallanDetail> FeeChallanDetails => Set<FeeChallanDetail>();
     public DbSet<FeeChallanReceipt> FeeChallanReceipts => Set<FeeChallanReceipt>();
     public DbSet<FeeReminder> FeeReminders => Set<FeeReminder>();
-    public DbSet<FrequencyType> FrequencyTypes => Set<FrequencyType>();
 
     // Transport
     public DbSet<Transport> Transports => Set<Transport>();

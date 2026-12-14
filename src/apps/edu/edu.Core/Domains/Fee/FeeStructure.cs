@@ -17,7 +17,6 @@ namespace IMS.CoreEntities
         public decimal Amount { get; set; }
         public decimal TaxAmount { get; set; }
         public int? SortOrder { get; set; }
-        public int FrequencyTypeId { get; set; }
         public DepositDurationTypeEnum? DepositDurationType { get; set; }
         //public int OrgTaskId {get; set;}
         // [ForeignKey("OrgTaskSchedule")]

@@ -4,7 +4,6 @@ using System.Collections;
 using System.Collections.Generic;
 
 using Shared.Core.Domains;
-using IMS.Services;
 using IMS.Enums;
 namespace IMS.CoreEntities
 {

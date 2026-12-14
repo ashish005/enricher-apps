@@ -23,30 +23,10 @@ public sealed record StudyBoardDefinition(string Name, string ShortName, bool Is
 /// </summary>
 public static class EduMasterCatalog
 {
-    public static IReadOnlyList<NamedMasterDefinition> Genders =>
-    [
-        new("Male"), new("Female"), new("Other"),
-    ];
-
-    public static IReadOnlyList<NamedMasterDefinition> MaritalStatuses =>
-    [
-        new("Single"), new("Married"), new("Divorced"), new("Widowed"),
-    ];
-
-    public static IReadOnlyList<NamedMasterDefinition> BloodGroups =>
-    [
-        new("A+"), new("A-"), new("B+"), new("B-"), new("AB+"), new("AB-"), new("O+"), new("O-"),
-    ];
-
     public static IReadOnlyList<NamedMasterDefinition> ReservationCategories =>
     [
         new("General"), new("Other Backward Classes"), new("Scheduled Caste"),
         new("Scheduled Tribe"), new("Economically Weaker Section"),
-    ];
-
-    public static IReadOnlyList<NamedMasterDefinition> FrequencyTypes =>
-    [
-        new("Weekly"), new("Monthly"), new("Quarterly"), new("Half Yearly"), new("Yearly"),
     ];
 
     public static IReadOnlyList<StudyModeDefinition> StudyModes =>
@@ -94,11 +74,7 @@ public static class EduMasterCatalog
 
     public static void ValidateCatalog()
     {
-        EnsureUnique(Genders.Select(x => x.Name), "Genders");
-        EnsureUnique(MaritalStatuses.Select(x => x.Name), "MaritalStatuses");
-        EnsureUnique(BloodGroups.Select(x => x.Name), "BloodGroups");
         EnsureUnique(ReservationCategories.Select(x => x.Name), "ReservationCategories");
-        EnsureUnique(FrequencyTypes.Select(x => x.Name), "FrequencyTypes");
         EnsureUnique(StudyModes.Select(x => x.Name), "StudyModes");
         EnsureUnique(StudyLevels.Select(x => x.Name), "StudyLevels");
         EnsureUnique(StudyStreams.Select(x => x.Name), "StudyStreams");

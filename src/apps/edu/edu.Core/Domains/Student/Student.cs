@@ -5,7 +5,6 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 using Shared.Core.Domains;
-using IMS.Services;
 namespace IMS.CoreEntities
 {
     public class Student : OrgEntityAudit
@@ -19,9 +18,6 @@ namespace IMS.CoreEntities
         public required string FName { get; set; }
         public required string LName { get; set; }
         public DateTime DOB { get; set; }
-        public int? GenderId { get; set; }
-        public int? MaritalStatusId { get; set; }
-        public int? BloodGroupId { get; set; }
         public int? NationalityId { get; set; }
         public string RegistrationNo { get; set; } = null!;
         public DateTime RegistrationDate { get; set; }

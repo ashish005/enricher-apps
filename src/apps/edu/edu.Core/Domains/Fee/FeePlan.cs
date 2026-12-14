@@ -3,7 +3,6 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Shared.Core.Domains;
-using IMS.Services;
 using IMS.Enums;
 
 namespace IMS.CoreEntities
@@ -61,7 +60,6 @@ namespace IMS.CoreEntities
 
                     //SortOrder = feeStr.SortOrder,
                     //OrgTaskId = feeStr.OrgTaskId,
-                    FrequencyTypeId = feeStr.FrequencyTypeId,
                     DepositDurationType = feeStr.DepositDurationType,
                     DefaultDay = feeStr.DefaultDay,
                     DefaultMonth = feeStr.DefaultMonth,

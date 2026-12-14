@@ -26,16 +26,8 @@ public sealed class EduMasterSeeder(AppDbContext db, ILogger<EduMasterSeeder> lo
     {
         EduMasterCatalog.ValidateCatalog();
 
-        await SyncNamedAsync<UserGenderType>(orgUnitId, EduMasterCatalog.Genders,
-            name => new UserGenderType { Name = name }, e => e.Name, ct);
-        await SyncNamedAsync<UserMaritalStatusType>(orgUnitId, EduMasterCatalog.MaritalStatuses,
-            name => new UserMaritalStatusType { Name = name }, e => e.Name, ct);
-        await SyncNamedAsync<BloodGroup>(orgUnitId, EduMasterCatalog.BloodGroups,
-            name => new BloodGroup { Name = name }, e => e.Name, ct);
         await SyncNamedAsync<UserReservationCategoryType>(orgUnitId, EduMasterCatalog.ReservationCategories,
             name => new UserReservationCategoryType { Name = name }, e => e.Name, ct);
-        await SyncNamedAsync<FrequencyType>(orgUnitId, EduMasterCatalog.FrequencyTypes,
-            name => new FrequencyType { Name = name }, e => e.Name, ct);
 
         await SyncModesAsync(orgUnitId, ct);
         var levelsByName = await SyncLevelsAsync(orgUnitId, ct);
