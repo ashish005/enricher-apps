@@ -5,6 +5,7 @@ using Shared.Infra;
 using Shared.Worker;
 using TMS.DomainEntities;
 using Tms.Infra.Persistence;
+using Shared.Core.Entities;
 
 namespace Tms.Worker.Workers;
 

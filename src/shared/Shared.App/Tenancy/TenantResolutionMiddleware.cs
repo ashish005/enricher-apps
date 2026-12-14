@@ -1,8 +1,10 @@
 using System.Security;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.App.Identity;
+using Shared.BAL.Services;
 using Shared.Infra;
 
 namespace Shared.App.Tenancy;
@@ -21,6 +23,54 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<Ten
         "/swagger",
         "/favicon.ico"
     };
+
+    /// <summary>
+    /// Maps JWT/header identity (org, branch, sub) to this microservice's internal
+    /// OrgBranch/OrgUser rows (find-or-create) and sets tenant context with the mapped
+    /// internal ids. Falls back to claim ids when the app DbContext is unavailable or
+    /// mapping fails — tenant isolation (org/branch filters) still applies from claims.
+    /// </summary>
+    private async Task ApplyMappedContextAsync(
+        HttpContext context, ITenantContext tenantContext,
+        Guid externalUserId, string externalSubject, Guid orgId, Guid externalBranchId,
+        IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions, int? countryId, string? timeZoneId)
+    {
+        var userId = externalUserId;
+        var branchId = externalBranchId;
+        var db = context.RequestServices.GetService<DbContext>();
+        var mapping = context.RequestServices.GetService<ITenantEntityMappingService>();
+        if (db is not null && mapping is not null)
+        {
+            try
+            {
+                tenantContext.SetSystemForTenantContext(orgId, externalBranchId, externalUserId);
+                var input = new TenantMappingInput(
+                    orgId,
+                    externalBranchId == Guid.Empty ? null : externalBranchId,
+                    externalUserId,
+                    Claim(context, "branch_name") ?? Claim(context, "branchName"),
+                    Claim(context, "name") ?? Claim(context, ClaimTypes.Name),
+                    Claim(context, "email") ?? Claim(context, ClaimTypes.Email),
+                    Claim(context, "phone_number") ?? Claim(context, "phone"),
+                    countryId, timeZoneId);
+                var result = await mapping.MapAsync(db, input, context.RequestAborted);
+                userId = result.InternalUserId;
+                branchId = result.InternalBranchId ?? externalBranchId;
+            }
+            catch (Exception ex)
+            {
+                logger.LogWarning(ex, "Tenant entity mapping failed for org {OrgId}; falling back to claim ids", orgId);
+            }
+            finally
+            {
+                db.ChangeTracker.Clear();
+                tenantContext.Clear();
+            }
+        }
+        tenantContext.SetUserContext(userId, externalSubject, orgId, branchId, roleIds, permissions, countryId, timeZoneId);
+    }
+
+    private static string? Claim(HttpContext context, string type) => context.User.FindFirst(type)?.Value;
 
     public async Task InvokeAsync(HttpContext context, ITenantContext tenantContext)
     {
@@ -94,15 +144,12 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<Ten
 
                 if (identity?.OrgId is { } fallbackOrgId)
                 {
-                    tenantContext.SetUserContext(
-                        userId,
-                        identity.ExternalSubject,
-                        fallbackOrgId,
+                    await ApplyMappedContextAsync(
+                        context, tenantContext,
+                        userId, identity.ExternalSubject, fallbackOrgId,
                         identity.OrgBranchId ?? Guid.Empty,
-                        identity.RoleIds,
-                        identity.Permissions,
-                        identity.CountryId,
-                        null);
+                        identity.RoleIds, identity.Permissions,
+                        identity.CountryId, null);
                     logger.LogDebug("Tenant context resolved via identity fallback: UserId={UserId}, OrgId={OrgId}", userId, fallbackOrgId);
                     await next(context);
                     return;
@@ -148,7 +195,10 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<Ten
             // TenantContext.ValidateTenant allows Empty for OrgBranchId.
             var effectiveBranchId = orgBranchId ?? Guid.Empty;
 
-            tenantContext.SetUserContext(userId, externalSubject, orgId, effectiveBranchId, roleIds, permissions, countryId, timeZoneId);
+            await ApplyMappedContextAsync(
+                context, tenantContext,
+                userId, externalSubject, orgId, effectiveBranchId,
+                roleIds, permissions, countryId, timeZoneId);
 
             logger.LogDebug("Tenant context resolved: UserId={UserId}, OrgId={OrgId}, OrgBranchId={OrgBranchId}, Roles={Roles}",
                 userId, orgId, orgBranchId, string.Join(",", roleNames));

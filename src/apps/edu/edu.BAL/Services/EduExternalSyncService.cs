@@ -28,7 +28,6 @@ public sealed class EduExternalSyncService(
     public async Task SyncOrgAsync(Guid orgUnitId, CancellationToken ct = default)
     {
         await SyncStudentsAsync(orgUnitId, ct);
-        await SyncEmployeesAsync(orgUnitId, ct);
         await SyncChallanDocumentsAsync(orgUnitId, ct);
         await SyncReceiptVouchersAsync(orgUnitId, ct);
     }
@@ -58,30 +57,6 @@ public sealed class EduExternalSyncService(
         }
     }
 
-    private async Task SyncEmployeesAsync(Guid orgUnitId, CancellationToken ct)
-    {
-        var employees = await db.Employees
-            .Where(e => e.OrgUnitId == orgUnitId && e.ExternalSubject == null && e.EmailId != null && e.IsActive && !e.IsDeleted)
-            .ToListAsync(ct);
-        foreach (var employee in employees)
-        {
-            try
-            {
-                var result = await aiClient.ProvisionAccountAsync(new AccountProvisionRequestDto(
-                    $"edu-employee-{employee.Id:N}", employee.EmailId!, employee.MobileNo, employee.Name, "Employee"), ct);
-                var subject = result?.ExternalSubject ?? result?.ExternalUserId;
-                if (subject is null) continue;
-                employee.ExternalSubject = subject;
-                employee.ExternalAccountRef ??= result!.ExternalUserId;
-                await db.SaveChangesAsync(ct);
-            }
-            catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-            catch (Exception ex)
-            {
-                logger.LogWarning(ex, "Employee account sync failed for {EmployeeId}; will retry", employee.Id);
-            }
-        }
-    }
 
     private async Task SyncChallanDocumentsAsync(Guid orgUnitId, CancellationToken ct)
     {

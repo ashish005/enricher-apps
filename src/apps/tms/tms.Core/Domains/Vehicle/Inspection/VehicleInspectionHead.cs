@@ -22,9 +22,5 @@ public class VehicleInspectionHead : OrgEntityAudit
 
     /// <summary>Linked certification type for CertificateRequired heads (seeded Tier C).</summary>
     public int? CertificateTypeId { get; set; }
-
-    /// <summary>Country filter for certificate heads; null = all countries.</summary>
-    public int? CountryId { get; set; }
-
     public virtual VehicleCertificateType? CertificateType { get; set; }
 }

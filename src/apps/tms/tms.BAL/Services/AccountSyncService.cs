@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Shared.Infra.EnricherAi;
 using TMS.DomainEntities;
 using Tms.Infra.Persistence;
+using Shared.Core.Entities;
 
 namespace Tms.BAL.Services;
 

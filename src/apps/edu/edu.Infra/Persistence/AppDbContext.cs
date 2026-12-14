@@ -1,6 +1,7 @@
 using IMS.CoreEntities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Shared.Core.Entities;
 using Shared.Infra.Persistence;
 using Shared.Infra.Persistence.DbContext.Helper;
 using Shared.Infra;
@@ -35,8 +36,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<OrgClassSection> OrgClassSections => Set<OrgClassSection>();
     public DbSet<OrgTask> OrgTasks => Set<OrgTask>();
 
-    // People (identity/accounts live in enricher-ai-extension; profiles link via external refs)
-    public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<Student> Students => Set<Student>();
     public DbSet<StudentBatch> StudentBatches => Set<StudentBatch>();
     public DbSet<ProfileDocument> ProfileDocuments => Set<ProfileDocument>();
@@ -74,7 +73,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         builder.ApplyConfigurationsFromAssembly(typeof(Course).Assembly);
-
         ApplyTenantQueryFilters(builder);
     }
 }

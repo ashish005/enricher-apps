@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Tms.BAL.Services;
 using TMS.DomainEntities.Rental;
+using Shared.Core.Entities;
 
 namespace Tms.Api.Controllers;
 

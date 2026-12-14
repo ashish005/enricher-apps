@@ -103,9 +103,16 @@ public sealed class PaymentService(
                     if (payment.ExternalPaymentRef is null)
                     {
                         var currency = await ResolveCurrencyAsync(payment, ct);
-                        var created = await aiClient.CreatePaymentRequestAsync(new PaymentRequestDto(
-                            payment.IdempotencyKey, payment.Amount, currency, (int)payment.Mode,
-                            payment.RenterId.ToString(), payment.Notes ?? payment.Type.ToString()), ct);
+                        var paymentRequest = new PaymentRequestDto(
+                            payment.IdempotencyKey,
+                            payment.Amount,
+                            currency,
+                            (int)payment.Mode,
+                            payment.RenterId.ToString(),
+                            payment.Notes ?? payment.Type.ToString()
+                        );
+                        var created = await aiClient.CreatePaymentRequestAsync(paymentRequest, ct);
+
                         if (!string.IsNullOrWhiteSpace(created?.ExternalPaymentRef))
                             payment.ExternalPaymentRef = created.ExternalPaymentRef;
                         await db.SaveChangesAsync(ct);
@@ -125,9 +132,16 @@ public sealed class PaymentService(
                 if (payment.Status == PaymentStatus.Success && payment.ExternalVoucherRef is null)
                 {
                     var currency = await ResolveCurrencyAsync(payment, ct);
-                    var voucherRef = await aiClient.CreateVoucherAsync(new VoucherRequestDto(
-                        $"voucher-{payment.IdempotencyKey}", payment.Amount, currency, (int)payment.Mode,
-                        payment.ExternalPaymentRef, $"{payment.Type} payment {payment.TransactionId}"), ct);
+                    var voucherRequest = new VoucherRequestDto(
+                        $"voucher-{payment.IdempotencyKey}",
+                        payment.Amount,
+                        currency,
+                        (int)payment.Mode,
+                        payment.ExternalPaymentRef,
+                        $"{payment.Type} payment {payment.TransactionId}"
+                    );
+
+                    var voucherRef = await aiClient.CreateVoucherAsync(voucherRequest, ct);
                     if (!string.IsNullOrWhiteSpace(voucherRef))
                     {
                         payment.ExternalVoucherRef = voucherRef;

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Storage;
+using Shared.Core.Entities;
 using Shared.Infra.Persistence.DbContext.Helper;
 namespace Shared.Infra.Persistence.DbContext;
 
@@ -45,6 +46,10 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
     public AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenantContext, ILogger<AppDbContext> logger) : base(options, tenantContext, logger) { }
 
     public string Schema => DefaultSchema;
+    public DbSet<OrgUnit> OrgUnits => Set<OrgUnit>();
+    public DbSet<OrgBranch> OrgBranches => Set<OrgBranch>();
+    public DbSet<OrgUser> OrgUsers => Set<OrgUser>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.HasDefaultSchema(DefaultSchema);

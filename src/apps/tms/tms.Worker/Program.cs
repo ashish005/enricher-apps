@@ -8,7 +8,6 @@ builder.Services.RegisterSharedWorkerServices(builder.Configuration, builder.Env
 builder.Services.RegisterTmsInfraDbContext(builder.Configuration);
 builder.Services.RegisterTmsBalServices(builder.Configuration);
 
-builder.Services.AddHostedService<BranchSyncWorker>();
 builder.Services.AddHostedService<AutoSeedWorker>();
 builder.Services.AddHostedService<AccountSyncWorker>();
 builder.Services.AddHostedService<InspectionSweepWorker>();

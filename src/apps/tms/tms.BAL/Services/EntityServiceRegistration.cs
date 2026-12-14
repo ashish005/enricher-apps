@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
+using Shared.Core.Entities;
 
 namespace Tms.BAL.Services;
 
@@ -13,7 +14,6 @@ public static class EntityServiceRegistration
         services.AddScoped<IEntityService<VehicleType>, EntityService<VehicleType>>();
         services.AddScoped<IEntityService<VehicleManufacturer>, EntityService<VehicleManufacturer>>();
         services.AddScoped<IEntityService<VehicleModel>, EntityService<VehicleModel>>();
-        services.AddScoped<IEntityService<VehicleModelCountryAvailability>, CountryEntityService<VehicleModelCountryAvailability>>();
         services.AddScoped<IEntityService<VehicleCertificateType>, CountryEntityService<VehicleCertificateType>>();
         services.AddScoped<IEntityService<InsuranceCompany>, CountryEntityService<InsuranceCompany>>();
         services.AddScoped<IEntityService<InsuranceType>, EntityService<InsuranceType>>();
@@ -65,10 +65,6 @@ public static class EntityServiceRegistration
         services.AddScoped<IEntityService<RenterActivity>, EntityService<RenterActivity>>();
         services.AddScoped<IEntityService<RenterReferral>, EntityService<RenterReferral>>();
         services.AddScoped<IEntityService<Notification>, EntityService<Notification>>();
-        services.AddScoped<IEntityService<OrgWorkflow>, EntityService<OrgWorkflow>>();
-        services.AddScoped<IEntityService<OrgWorkflowPhase>, EntityService<OrgWorkflowPhase>>();
-        services.AddScoped<IEntityService<OrgWorkflowPhaseStep>, EntityService<OrgWorkflowPhaseStep>>();
-        services.AddScoped<IEntityService<OrgWorkflowPhaseStepTask>, EntityService<OrgWorkflowPhaseStepTask>>();
         return services;
     }
 }

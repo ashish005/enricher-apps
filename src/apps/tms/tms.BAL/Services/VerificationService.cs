@@ -3,6 +3,7 @@ using Shared.Infra;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
 using Tms.Infra.Persistence;
+using Shared.Core.Entities;
 
 namespace Tms.BAL.Services;
 
@@ -62,9 +63,7 @@ public sealed class VerificationService(AppDbContext db, ITenantContext tenant, 
         var rider = await db.Riders.AsNoTracking().FirstOrDefaultAsync(r => r.Id == document.RenterId, ct);
         if (rider is not null)
         {
-            var branchId = await ResolveRiderBranchAsync(rider, ct);
-            if (branchId is not null)
-                await notifications.CreateAsync(rider.OrgUnitId, branchId.Value, RecipientKind.Rider,
+            await notifications.CreateAsync(rider.OrgUnitId, tenant.OrgBranchId ?? Guid.Empty, RecipientKind.Rider,
                     rider.Id.ToString(), NotificationType.General,
                     "Document rejected", $"A verification document was rejected: {reason}", ct);
         }
@@ -82,11 +81,9 @@ public sealed class VerificationService(AppDbContext db, ITenantContext tenant, 
     private async Task RecomputeAsync(VerificationDocument document, CancellationToken ct)
     {
         var verification = await GetOrCreateAsync(document.RenterId, ct);
-        var countryCode = verification.CountryCode ?? await ResolveRiderCountryCodeAsync(document.RenterId, ct);
 
         var requiredTypeIds = await db.DocumentTypes.AsNoTracking()
-            .Where(t => t.IsActive && !t.IsDeleted && t.IsRequired
-                && (t.CountryCode == null || countryCode == null || t.CountryCode == countryCode))
+            .Where(t => t.IsActive && !t.IsDeleted && t.IsRequired)
             .Select(t => t.Id)
             .ToListAsync(ct);
         var verifiedDocs = await db.VerificationDocuments.AsNoTracking()
@@ -128,7 +125,6 @@ public sealed class VerificationService(AppDbContext db, ITenantContext tenant, 
             OrgUnitId = rider.OrgUnitId,
             RenterId = riderId,
             Status = IdentityVerificationStatus.Pending,
-            CountryCode = await ResolveRiderCountryCodeAsync(riderId, ct),
         };
         db.RenterIdentityVerifications.Add(verification);
         await db.SaveChangesAsync(ct);
@@ -138,16 +134,6 @@ public sealed class VerificationService(AppDbContext db, ITenantContext tenant, 
     private async Task<VerificationDocument> LoadDocumentAsync(int documentId, CancellationToken ct)
         => await db.VerificationDocuments.FirstOrDefaultAsync(d => d.Id == documentId, ct)
            ?? throw new InvalidOperationException($"Verification document {documentId} not found.");
-
-    private async Task<string?> ResolveRiderCountryCodeAsync(Guid riderId, CancellationToken ct)
-    {
-        if (tenant.CountryId is { } countryId)
-        {
-            var code = await db.Countries.AsNoTracking().Where(c => c.Id == countryId).Select(c => c.Code).FirstOrDefaultAsync(ct);
-            if (code is not null) return code;
-        }
-        return null;
-    }
 
     private async Task<Guid?> ResolveRiderBranchAsync(TMS.DomainEntities.Rider rider, CancellationToken ct)
     {

@@ -250,6 +250,15 @@
         "tms.Api",
         "tms.Worker"
       ]
+    },
+    {
+      "name": "edu+tms",
+      "configurations": [
+        "edu.Api",
+        "edu.Worker",
+        "tms.Api",
+        "tms.Worker"
+      ]
     }
   ]
 }

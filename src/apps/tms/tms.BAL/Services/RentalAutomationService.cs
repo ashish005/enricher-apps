@@ -6,6 +6,7 @@ using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
 using Tms.Infra.Persistence;
+using Shared.Core.Entities;
 
 namespace Tms.BAL.Services;
 

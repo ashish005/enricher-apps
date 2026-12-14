@@ -67,16 +67,11 @@ public class RiderAccountsController(AppDbContext db, ITenantContext tenant) : C
         db.Riders.Add(rider);
         await db.SaveChangesAsync(ct);
 
-        var countryCode = await db.OrgBranches.AsNoTracking()
-            .Where(b => b.Id == location.OrgBranchId)
-            .Join(db.Countries.AsNoTracking(), b => b.CountryId, c => c.Id, (b, c) => c.Code)
-            .FirstOrDefaultAsync(ct);
         db.RenterIdentityVerifications.Add(new RenterIdentityVerification
         {
             OrgUnitId = orgId.Value,
             RenterId = rider.Id,
-            Status = IdentityVerificationStatus.Pending,
-            CountryCode = countryCode,
+            Status = IdentityVerificationStatus.Pending
         });
         db.RenterActivities.Add(new RenterActivity
         {

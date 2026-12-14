@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Shared.App;
 using Shared.BAL;
+using Shared.BAL.Services;
 using Shared.Infra;
 using Shared.Infra.EnricherAi;
 using Shared.App.Identity;
@@ -64,6 +65,7 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddScoped<IAuthenticationAdapter, AuthenticationAdapter>();
             services.AddScoped<IIdentitySessionService, IdentitySessionService>();
             services.AddScoped<ITenantContext, TenantContext>();
+            services.AddScoped<ITenantEntityMappingService, TenantEntityMappingService>();
             services.AddScoped<ITimeZoneService, TimeZoneService>();
             services.AddScoped<IEnricherAiClient, EnricherAiClient>();
         }

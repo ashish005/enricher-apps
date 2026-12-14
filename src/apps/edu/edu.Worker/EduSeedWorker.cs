@@ -43,7 +43,6 @@ public sealed class EduSeedWorker(
         tenant.Clear();
         tenant.SetSystemContext();
         orgIds.UnionWith(await db.Students.AsNoTracking().Where(s => !s.IsDeleted).Select(s => s.OrgUnitId).Distinct().ToListAsync(ct));
-        orgIds.UnionWith(await db.Employees.AsNoTracking().Where(e => !e.IsDeleted).Select(e => e.OrgUnitId).Distinct().ToListAsync(ct));
         orgIds.UnionWith(await db.FeePlans.AsNoTracking().Where(f => !f.IsDeleted).Select(f => f.OrgUnitId).Distinct().ToListAsync(ct));
         tenant.Clear();
 

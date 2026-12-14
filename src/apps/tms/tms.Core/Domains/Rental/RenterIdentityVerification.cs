@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core.Domains;
 using TMS.Enums;
+using Shared.Core.Entities;
 
 namespace TMS.DomainEntities.Rental;
 
@@ -27,10 +28,6 @@ public class RenterIdentityVerification : OrgEntityAudit
 
     /// <summary>Verification validity end (calendar date).</summary>
     public DateOnly? ExpiresAt { get; set; }
-
-    /// <summary>Country code (ISO 3166-1 alpha-2).</summary>
-    [StringLength(2)]
-    public string? CountryCode { get; set; }
 
     /// <summary>Additional metadata (JSON).</summary>
     public string? Metadata { get; set; }

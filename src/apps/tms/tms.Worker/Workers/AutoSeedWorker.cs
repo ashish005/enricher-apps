@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using Shared.Infra;
 using TMS.DomainEntities;
 using Tms.BAL.Services;
+using Shared.Core.Entities;
 
 namespace Tms.Worker.Workers;
 
@@ -18,24 +19,6 @@ public sealed class AutoSeedWorker(
     IConfiguration configuration) : TenantBranchWorkerBase(scopeFactory, logger)
 {
     protected override TimeSpan PollInterval => TimeSpan.FromMinutes(5);
-    protected override async Task OnCycleStartAsync(IServiceProvider services, CancellationToken ct)
-    {
-        if (!configuration.GetValue("Seed__Enabled", true)) return;
-
-        var tenant = services.GetRequiredService<ITenantContext>();
-        var seed = services.GetRequiredService<ITenantSeedService>();
-        tenant.Clear();
-        tenant.SetSystemContext();
-        try
-        {
-            await seed.EnsureCountryReferenceAsync(ct);
-        }
-        finally
-        {
-            tenant.Clear();
-        }
-    }
-
     protected override async Task ExecuteForBranchAsync(IServiceProvider services, OrgBranch branch, CancellationToken ct)
     {
         if (branch.SeedAppliedAt is not null) return;

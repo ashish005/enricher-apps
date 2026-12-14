@@ -3,19 +3,17 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Shared.Core.Enums;
 using TMS.DomainEntities;
-using TMS.DomainEntities.Reference;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
 using Tms.BAL.Seed;
 using Tms.Infra.Persistence;
+using Shared.Core.Entities;
+using Shared.Core.Enums;
 
 namespace Tms.BAL.Services;
 
 public interface ITenantSeedService
 {
-    /// <summary>System-wide country reference seed (idempotent by Code).</summary>
-    Task EnsureCountryReferenceAsync(CancellationToken ct = default);
-
     /// <summary>
     /// Idempotent per-branch seed: EV global masters + the branch country's Tier C set
     /// (+ demo data when Seed__DemoEnabled). Stamps OrgBranch.SeedAppliedAt/SeedStatus.
@@ -54,7 +52,7 @@ public sealed class TenantSeedService(
             return;
         }
 
-        var country = await db.Countries.AsNoTracking().FirstOrDefaultAsync(c => c.Id == branch.CountryId, ct);
+        var country = LaunchCountries.FirstOrDefault(c => c.Id == branch.CountryId);
         if (country is null)
         {
             logger.LogWarning("Seed deferred: unknown country {CountryId} for branch {BranchId}", branch.CountryId, branch.Id);
@@ -71,6 +69,7 @@ public sealed class TenantSeedService(
                 await SeedDemoPlansAsync(models, country, ct);
             await db.SaveChangesAsync(ct);
 
+            branch.SeedApplied = true;
             branch.SeedAppliedAt = DateTimeOffset.UtcNow;
             branch.SeedStatus = "Seeded";
             await db.SaveChangesAsync(ct);
@@ -85,38 +84,19 @@ public sealed class TenantSeedService(
         }
     }
 
-    public async Task EnsureCountryReferenceAsync(CancellationToken ct = default)
-    {
-        // Launch-country reference data. Ids are ai-extension-aligned placeholders
-        // until branch sync supplies real ids.
-        var launchCountries = new[]
-        {
-            (Id: 1, Code: "IN", Name: "India", DefaultTimeZoneId: "Asia/Kolkata", CurrencyCode: "INR", MetricUnit: "km"),
-            (Id: 2, Code: "US", Name: "United States", DefaultTimeZoneId: "America/New_York", CurrencyCode: "USD", MetricUnit: "mi"),
-            (Id: 3, Code: "GB", Name: "United Kingdom", DefaultTimeZoneId: "Europe/London", CurrencyCode: "GBP", MetricUnit: "km"),
-            (Id: 4, Code: "DE", Name: "Germany", DefaultTimeZoneId: "Europe/Berlin", CurrencyCode: "EUR", MetricUnit: "km"),
-            (Id: 5, Code: "FR", Name: "France", DefaultTimeZoneId: "Europe/Paris", CurrencyCode: "EUR", MetricUnit: "km"),
-        };
-        foreach (var c in launchCountries)
-        {
-            var row = await db.Countries.FirstOrDefaultAsync(x => x.Code == c.Code, ct);
-            if (row is null)
-            {
-                db.Countries.Add(new Country
-                {
-                    Id = c.Id,
-                    Code = c.Code,
-                    Name = c.Name,
-                    DefaultTimeZoneId = c.DefaultTimeZoneId,
-                    CurrencyCode = c.CurrencyCode,
-                    MetricUnit = c.MetricUnit,
-                });
-            }
-        }
-        await db.SaveChangesAsync(ct);
-    }
-
     // ---------- Tier G: EV-only global catalog ----------
+
+    /// <summary>Launch-country reference data (code catalog, not an entity — country ids are ai-ext owned).</summary>
+    private sealed record LaunchCountry(int Id, string Code, string Name, string DefaultTimeZoneId, string CurrencyCode, string MetricUnit);
+
+    private static readonly LaunchCountry[] LaunchCountries =
+    [
+        new(1, "IN", "India", "Asia/Kolkata", "INR", "km"),
+        new(2, "US", "United States", "America/New_York", "USD", "mi"),
+        new(3, "GB", "United Kingdom", "Europe/London", "GBP", "km"),
+        new(4, "DE", "Germany", "Europe/Berlin", "EUR", "km"),
+        new(5, "FR", "France", "Europe/Paris", "EUR", "km"),
+    ];
 
     private sealed record SeededModels(int ElectricityFuelId, IReadOnlyList<VehicleModel> Models);
 
@@ -165,11 +145,6 @@ public sealed class TenantSeedService(
                     FuelTypeId = electricity.Id,
                 }, ct);
             models.Add(model);
-
-            foreach (var country in await db.Countries.AsNoTracking().ToListAsync(ct))
-                await EnsureAsync<VehicleModelCountryAvailability>(
-                    q => q.Where(x => x.VehicleModelId == model.Id && x.CountryId == country.Id),
-                    () => new VehicleModelCountryAvailability { OrgUnitId = _orgId, VehicleModelId = model.Id, CountryId = country.Id, IsAvailable = true }, ct);
         }
 
         await SeedTripSheetHeadsAsync(ct);
@@ -262,7 +237,7 @@ public sealed class TenantSeedService(
 
     // ---------- Tier C: per-country masters ----------
 
-    private async Task SeedCountryMastersAsync(Country country, CancellationToken ct)
+    private async Task SeedCountryMastersAsync(LaunchCountry country, CancellationToken ct)
     {
         var data = CountrySeedData.For(country.Code);
         foreach (var license in data.LicenseTypes)
@@ -270,14 +245,13 @@ public sealed class TenantSeedService(
                 () => new LicenseType { OrgUnitId = _orgId, CountryId = country.Id, Name = license }, ct);
 
         foreach (var (code, name, category, required) in data.Documents)
-            await EnsureAsync<DocumentType>(q => q.Where(x => x.Code == code && x.CountryCode == country.Code),
+            await EnsureAsync<DocumentType>(q => q.Where(x => x.Code == code),
                 () => new DocumentType
                 {
                     OrgUnitId = _orgId,
                     Code = code,
                     Name = name,
                     Category = category,
-                    CountryCode = country.Code,
                     IsRequired = required,
                     VerificationMethod = VerificationMethod.ApiLookup,
                 }, ct);
@@ -294,7 +268,6 @@ public sealed class TenantSeedService(
                     CertificateRequired = true,
                     RecurringMonths = months,
                     CertificateTypeId = certType.Id,
-                    CountryId = country.Id,
                 }, ct);
         }
 
@@ -305,7 +278,7 @@ public sealed class TenantSeedService(
 
     // ---------- Tier O: demo plans (env-gated) ----------
 
-    private async Task SeedDemoPlansAsync(SeededModels models, Country country, CancellationToken ct)
+    private async Task SeedDemoPlansAsync(SeededModels models, LaunchCountry country, CancellationToken ct)
     {
         var dailyRates = new Dictionary<string, decimal>
         {
@@ -345,7 +318,7 @@ public sealed class TenantSeedService(
         }
     }
 
-    private async Task EnsureRentalPlanAsync(int modelId, RentalPlanType type, int durationDays, decimal rate, Country country, CancellationToken ct)
+    private async Task EnsureRentalPlanAsync(int modelId, RentalPlanType type, int durationDays, decimal rate, LaunchCountry country, CancellationToken ct)
     {
         await EnsureAsync<RentalPlan>(
             q => q.Where(x => x.VehicleModelId == modelId && x.PlanType == type),

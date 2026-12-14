@@ -7,6 +7,7 @@ using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
 using Tms.Infra.Persistence;
+using Shared.Core.Entities;
 
 namespace Tms.BAL.Services;
 
@@ -360,10 +361,15 @@ public sealed class PayoutService(
         var netDue = payout.NetDueAmount();
         if (netDue <= 0) return;
         var key = $"driver-payout-{payout.Id}";
-        var currency = await ResolveCurrencyAsync(branch, ct);
-        var created = await aiClient.CreatePaymentRequestAsync(new PaymentRequestDto(
-            key, netDue, currency, (int)PaymentMethod.EnricherAiPay, payout.DriverId.ToString(),
-            $"Driver payout {payout.Month}/{payout.Year}"), ct);
+        var req = new PaymentRequestDto(
+            key,
+            netDue,
+            null,
+            (int)PaymentMethod.EnricherAiPay,
+            payout.DriverId.ToString(),
+            $"Driver payout {payout.Month}/{payout.Year}"
+        );
+        var created = await aiClient.CreatePaymentRequestAsync(req, ct);
         if (!string.IsNullOrWhiteSpace(created?.ExternalPaymentRef))
         {
             payout.ExternalPaymentRef = created.ExternalPaymentRef;
@@ -379,10 +385,15 @@ public sealed class PayoutService(
         var netDue = payout.NetDueAmount();
         if (netDue <= 0) return;
         var key = $"vehicle-payout-{payout.Id}";
-        var currency = await ResolveCurrencyAsync(branch, ct);
-        var created = await aiClient.CreatePaymentRequestAsync(new PaymentRequestDto(
-            key, netDue, currency, (int)PaymentMethod.EnricherAiPay, payout.VehicleId.ToString(),
-            $"Vehicle payout {payout.Month}/{payout.Year}"), ct);
+        var req = new PaymentRequestDto(
+            key,
+            netDue,
+            null,
+            (int)PaymentMethod.EnricherAiPay,
+            payout.VehicleId.ToString(),
+            $"Vehicle payout {payout.Month}/{payout.Year}"
+        );
+        var created = await aiClient.CreatePaymentRequestAsync(req, ct);
         if (!string.IsNullOrWhiteSpace(created?.ExternalPaymentRef))
         {
             payout.ExternalPaymentRef = created.ExternalPaymentRef;
@@ -392,7 +403,7 @@ public sealed class PayoutService(
 
     public async Task SyncBranchAsync(OrgBranch branch, CancellationToken ct = default)
     {
-        var currency = await ResolveCurrencyAsync(branch, ct);
+        string? currency = null;
         var driverPayouts = await db.DriverPayouts
             .Include(p => p.PayoutDetails)
             .Where(p => p.OrgUnitId == branch.OrgUnitId && p.PaidDate == null && !p.IsDeleted)
@@ -402,11 +413,24 @@ public sealed class PayoutService(
             try
             {
                 var key = $"driver-payout-{payout.Id}";
-                payout.ExternalPaymentRef = await EnsureDispatchedAsync(key, payout.NetDueAmount(), currency, payout.DriverId.ToString(),
-                    $"Driver payout {payout.Month}/{payout.Year}", payout.ExternalPaymentRef, async () => await db.SaveChangesAsync(ct), ct);
+                payout.ExternalPaymentRef = await EnsureDispatchedAsync(
+                    key,
+                    payout.NetDueAmount(),
+                    currency,
+                    payout.DriverId.ToString(),
+                    $"Driver payout {payout.Month}/{payout.Year}",
+                    payout.ExternalPaymentRef,
+                    async () => await db.SaveChangesAsync(ct),
+                ct);
+
                 if (payout.ExternalPaymentRef is null) continue;
-                await ConfirmPayoutAsync(key, payout.NetDueAmount(), currency, payout.Mode,
-                    s => payout.ExternalVoucherRef = s, async () =>
+                await ConfirmPayoutAsync(
+                    key,
+                    payout.NetDueAmount(),
+                    currency,
+                    payout.Mode,
+                    s => payout.ExternalVoucherRef = s,
+                    async () =>
                     {
                         payout.PaidDate = DateTimeOffset.UtcNow;
                         await db.SaveChangesAsync(ct);
@@ -432,11 +456,22 @@ public sealed class PayoutService(
             try
             {
                 var key = $"vehicle-payout-{payout.Id}";
-                payout.ExternalPaymentRef = await EnsureDispatchedAsync(key, payout.NetDueAmount(), currency, payout.VehicleId.ToString(),
-                    $"Vehicle payout {payout.Month}/{payout.Year}", payout.ExternalPaymentRef, async () => await db.SaveChangesAsync(ct), ct);
+                payout.ExternalPaymentRef = await EnsureDispatchedAsync(
+                    key,
+                    payout.NetDueAmount(),
+                    currency,
+                    payout.VehicleId.ToString(),
+                    $"Vehicle payout {payout.Month}/{payout.Year}",
+                    payout.ExternalPaymentRef,
+                    async () => await db.SaveChangesAsync(ct),
+                ct);
                 if (payout.ExternalPaymentRef is null) continue;
-                await ConfirmPayoutAsync(key, payout.NetDueAmount(), currency, payout.Mode,
-                    s => payout.ExternalVoucherRef = s, async () =>
+                await ConfirmPayoutAsync(key,
+                    payout.NetDueAmount(),
+                    currency,
+                    payout.Mode,
+                    s => payout.ExternalVoucherRef = s,
+                    async () =>
                     {
                         payout.PaidDate = DateTimeOffset.UtcNow;
                         await db.SaveChangesAsync(ct);
@@ -455,7 +490,13 @@ public sealed class PayoutService(
     {
         if (externalPaymentRef is not null || netDue <= 0) return externalPaymentRef;
         var created = await aiClient.CreatePaymentRequestAsync(new PaymentRequestDto(
-            key, netDue, currency, (int)PaymentMethod.EnricherAiPay, partyRef, description), ct);
+            key,
+            netDue,
+            currency,
+            (int)PaymentMethod.EnricherAiPay,
+            partyRef,
+            description
+        ), ct);
         if (!string.IsNullOrWhiteSpace(created?.ExternalPaymentRef))
         {
             externalPaymentRef = created.ExternalPaymentRef;
@@ -483,9 +524,6 @@ public sealed class PayoutService(
             await markPaid(); // persist voucher ref (PaidDate already stamped; save carries both)
         }
     }
-
-    private async Task<string?> ResolveCurrencyAsync(OrgBranch branch, CancellationToken ct)
-        => await db.Countries.AsNoTracking().Where(c => c.Id == branch.CountryId).Select(c => c.CurrencyCode).FirstOrDefaultAsync(ct);
 
     /// <summary>The just-completed period when today is the plan's payout day; otherwise null.</summary>
     private static Period? CompletedPeriod(PayoutFrequencyEnum frequency, int? payoutDay, int? weekDay, DateOnly today)

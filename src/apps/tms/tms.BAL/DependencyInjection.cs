@@ -10,7 +10,6 @@ public static partial class DependencyInjection
     public static IServiceCollection RegisterTmsBalServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<ITenantSeedService, TenantSeedService>();
-        services.AddScoped<IBranchSyncService, BranchSyncService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<INotificationDeliveryService, NotificationDeliveryService>();
         services.AddScoped<IPaymentService, PaymentService>();

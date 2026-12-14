@@ -28,7 +28,6 @@ public sealed class EduSyncWorker(
         tenant.SetSystemContext();
         var orgIds = new HashSet<Guid>();
         orgIds.UnionWith(await db.Students.AsNoTracking().Where(s => !s.IsDeleted).Select(s => s.OrgUnitId).Distinct().ToListAsync(ct));
-        orgIds.UnionWith(await db.Employees.AsNoTracking().Where(e => !e.IsDeleted).Select(e => e.OrgUnitId).Distinct().ToListAsync(ct));
         orgIds.UnionWith(await db.FeeChallans.AsNoTracking().Where(c => !c.IsDeleted).Select(c => c.OrgUnitId).Distinct().ToListAsync(ct));
         tenant.Clear();
 

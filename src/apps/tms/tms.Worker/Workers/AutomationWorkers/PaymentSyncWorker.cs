@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using TMS.DomainEntities;
 using Tms.BAL.Services;
+using Shared.Core.Entities;
 namespace Tms.Worker.Workers;
 
 /// <summary>

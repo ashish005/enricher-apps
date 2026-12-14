@@ -3,8 +3,8 @@ using Microsoft.Extensions.Logging;
 using Shared.Infra;
 using Shared.Infra.Persistence.DbContext.Helper;
 using TMS.DomainEntities;
-using TMS.DomainEntities.Reference;
 using TMS.DomainEntities.Rental;
+using Shared.Core.Entities;
 
 namespace Tms.Infra.Persistence;
 
@@ -20,17 +20,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 
     public string Schema => DefaultSchema;
 
-    // Reference / tenancy
-    public DbSet<Country> Countries => Set<Country>();
-    public DbSet<OrgBranch> OrgBranches => Set<OrgBranch>();
+    // Reference / tenancy (internal mappings of ai-ext org/branch/user — shared entities)
     public DbSet<MetricUnitType> MetricUnitTypes => Set<MetricUnitType>();
-
+    public DbSet<OrgBranch> OrgBranches => Set<OrgBranch>();
+    public DbSet<OrgUser> OrgUsers => Set<OrgUser>();
     // Fleet masters
     public DbSet<FuelType> FuelTypes => Set<FuelType>();
     public DbSet<VehicleType> VehicleTypes => Set<VehicleType>();
     public DbSet<VehicleManufacturer> VehicleManufacturers => Set<VehicleManufacturer>();
     public DbSet<VehicleModel> VehicleModels => Set<VehicleModel>();
-    public DbSet<VehicleModelCountryAvailability> VehicleModelCountryAvailabilities => Set<VehicleModelCountryAvailability>();
     public DbSet<VehicleCertificateType> VehicleCertificateTypes => Set<VehicleCertificateType>();
     public DbSet<InsuranceCompany> InsuranceCompanies => Set<InsuranceCompany>();
     public DbSet<InsuranceType> InsuranceTypes => Set<InsuranceType>();
@@ -91,12 +89,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<RenterReferral> RenterReferrals => Set<RenterReferral>();
     public DbSet<Notification> Notifications => Set<Notification>();
 
-    // Org workflow (config masters)
-    public DbSet<OrgWorkflow> OrgWorkflows => Set<OrgWorkflow>();
-    public DbSet<OrgWorkflowPhase> OrgWorkflowPhases => Set<OrgWorkflowPhase>();
-    public DbSet<OrgWorkflowPhaseStep> OrgWorkflowPhaseSteps => Set<OrgWorkflowPhaseStep>();
-    public DbSet<OrgWorkflowPhaseStepTask> OrgWorkflowPhaseStepTasks => Set<OrgWorkflowPhaseStepTask>();
-
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.HasDefaultSchema(DefaultSchema);
@@ -107,8 +99,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             .HasIndex(x => new { x.VehicleInspectionHeadId, x.FuelTypeId }).IsUnique();
         builder.Entity<RentalPayment>()
             .HasIndex(x => x.IdempotencyKey).IsUnique();
-        builder.Entity<VehicleModelCountryAvailability>()
-            .HasIndex(x => new { x.VehicleModelId, x.CountryId }).IsUnique();
 
         // Rental fleet
         builder.Entity<RentalVehicle>()
@@ -155,7 +145,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         builder.Entity<VerificationDocument>()
             .HasOne(d => d.IdentityVerification).WithMany(k => k.Documents).HasForeignKey(d => d.IdentityVerificationId).OnDelete(DeleteBehavior.Cascade);
         builder.Entity<VerificationDocument>()
-            .HasOne(d => d.DocumentType).WithMany(t => t.Documents).HasForeignKey(d => d.DocumentTypeId).OnDelete(DeleteBehavior.Restrict);
+            .HasOne(d => d.DocumentType).WithMany().HasForeignKey(d => d.DocumentTypeId).OnDelete(DeleteBehavior.Restrict);
         builder.Entity<VerificationDocument>()
             .HasOne(d => d.Renter).WithMany(r => r.VerificationDocuments).HasForeignKey(d => d.RenterId).OnDelete(DeleteBehavior.Cascade);
 
@@ -185,10 +175,15 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             .HasOne(x => x.FuelType).WithMany().HasForeignKey(x => x.FuelTypeId).OnDelete(DeleteBehavior.Restrict);
 
         // Availability overlay + service location branch anchor
-        builder.Entity<VehicleModelCountryAvailability>()
-            .HasOne(x => x.VehicleModel).WithMany().HasForeignKey(x => x.VehicleModelId).OnDelete(DeleteBehavior.Restrict);
         builder.Entity<ServiceLocation>()
             .HasOne<OrgBranch>().WithMany().HasForeignKey(x => x.OrgBranchId).OnDelete(DeleteBehavior.Restrict);
+
+        // Internal tenant mapping uniqueness (find-or-create by external refs)
+        builder.Entity<OrgBranch>()
+            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchIdRef }).IsUnique()
+            .HasFilter("\"IsDeleted\" = false");
+        builder.Entity<OrgUser>()
+            .HasIndex(x => x.ExternalUserRef).IsUnique();
 
         ApplyTenantQueryFilters(builder);
     }
