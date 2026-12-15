@@ -13,15 +13,17 @@ fi
 
 SERVICE="$1"
 MIGRATION_NAME="$2"
+ENV_NAME="$3"
+
 shift 2
 
-ENV_NAME="development"
 while [ $# -gt 0 ]; do
   case "$1" in
     --env) ENV_NAME="$2"; shift 2 ;;
     *) echo "Unknown option $1" >&2; exit 1 ;;
   esac
 done
+echo "Inittiate Migration for ${ENV_NAME}"
 
 case "$MIGRATION_NAME" in
   *[!a-zA-Z0-9_-]*) echo "Invalid migration name: $MIGRATION_NAME" >&2; exit 1 ;;
@@ -101,5 +103,5 @@ if grep -qi "DROP TABLE" "$SCRIPT_FILE"; then
 fi
 echo "Migration ${CURRENT} created."
 echo "Script: $SCRIPT_FILE ($(wc -c < "$SCRIPT_FILE" | tr -d ' ') bytes)"
-exec "$(dirname "$0")/core/db-migration.sh" edu 1_0_1 --env production "$@"
+#exec "$(dirname "$0")/core/db-migration.sh" edu 1_0_1 --env production "$@"
 echo "   Next:   sh db-apply.sh --dry-run --env ${ENV_NAME}   then  sh db-apply.sh --env ${ENV_NAME}"

@@ -47,8 +47,6 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
 
     public string Schema => DefaultSchema;
     public DbSet<OrgUnit> OrgUnits => Set<OrgUnit>();
-    public DbSet<OrgBranch> OrgBranches => Set<OrgBranch>();
-    public DbSet<OrgUser> OrgUsers => Set<OrgUser>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

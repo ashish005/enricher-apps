@@ -5,12 +5,21 @@ using System.Diagnostics;
 using System.Linq.Expressions;
 using System.Reflection;
 using Shared.Core.Domains;
+using Shared.Core.Entities;
 namespace Shared.Infra.Persistence.DbContext.Helper;
+
 public partial class CoreDbContext : DbCtx
 {
     protected readonly ILogger _logger;
     protected const string decimalTypeVal = "decimal(18,4)";
     protected readonly ITenantContext _tenantContext;
+
+    // Internal tenant-mapping projection (ai-ext org/branch/user). Every app context
+    // inherits these — each service keeps its own local copy; no cross-service DB access.
+    public DbSet<OrgUnit> OrgUnits => Set<OrgUnit>();
+    public DbSet<OrgBranch> OrgBranches => Set<OrgBranch>();
+    public DbSet<OrgUser> OrgUsers => Set<OrgUser>();
+    public DbSet<OrgMember> OrgMembers => Set<OrgMember>();
 
     /// <summary>
     /// Exposes the tenant context for the model cache key factory.
@@ -29,7 +38,24 @@ public partial class CoreDbContext : DbCtx
         base.ConfigureConventions(builder);
     }
 
-    protected virtual void OnModelCreatingExtension(ModelBuilder builder) { }
+    /// <summary>
+    /// Shared model configuration applied by every app context. Configures the
+    /// tenant-mapping entities (unique find-or-create keys); app contexts call this
+    /// via base.OnModelCreatingExtension(builder) before their own configuration.
+    /// </summary>
+    protected virtual void OnModelCreatingExtension(ModelBuilder builder)
+    {
+        builder.Entity<OrgUnit>()
+            .HasIndex(x => x.OrgIdRef).IsUnique();
+        builder.Entity<OrgBranch>()
+            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchIdRef }).IsUnique()
+            .HasFilter("\"IsDeleted\" = false");
+        builder.Entity<OrgUser>()
+            .HasIndex(x => x.ExternalUserRef).IsUnique();
+        builder.Entity<OrgMember>()
+            .HasIndex(x => new { x.OrgUserId, x.OrgUnitId }).IsUnique()
+            .HasFilter("\"IsDeleted\" = false");
+    }
 
     /// <summary>
     /// Applies global query filters to all entities inheriting from

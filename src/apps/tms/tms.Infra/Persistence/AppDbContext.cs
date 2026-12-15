@@ -20,10 +20,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 
     public string Schema => DefaultSchema;
 
-    // Reference / tenancy (internal mappings of ai-ext org/branch/user — shared entities)
+    // Reference / tenancy (OrgBranch/OrgUser/OrgMember mapping entities are on CoreDbContext)
     public DbSet<MetricUnitType> MetricUnitTypes => Set<MetricUnitType>();
-    public DbSet<OrgBranch> OrgBranches => Set<OrgBranch>();
-    public DbSet<OrgUser> OrgUsers => Set<OrgUser>();
     // Fleet masters
     public DbSet<FuelType> FuelTypes => Set<FuelType>();
     public DbSet<VehicleType> VehicleTypes => Set<VehicleType>();
@@ -177,13 +175,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         // Availability overlay + service location branch anchor
         builder.Entity<ServiceLocation>()
             .HasOne<OrgBranch>().WithMany().HasForeignKey(x => x.OrgBranchId).OnDelete(DeleteBehavior.Restrict);
-
-        // Internal tenant mapping uniqueness (find-or-create by external refs)
-        builder.Entity<OrgBranch>()
-            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchIdRef }).IsUnique()
-            .HasFilter("\"IsDeleted\" = false");
-        builder.Entity<OrgUser>()
-            .HasIndex(x => x.ExternalUserRef).IsUnique();
 
         ApplyTenantQueryFilters(builder);
     }

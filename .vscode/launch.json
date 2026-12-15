@@ -22,7 +22,7 @@
       },
       "env": {
         "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
-        "ASPNETCORE_URLS": "http://+:8080",
+        "ASPNETCORE_URLS": "http://+:8180",
         "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}"
       }
     },
@@ -71,7 +71,7 @@
       },
       "env": {
         "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
-        "ASPNETCORE_URLS": "http://+:8081",
+        "ASPNETCORE_URLS": "http://+:8181",
         "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}"
       }
     },
@@ -120,7 +120,7 @@
       },
       "env": {
         "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
-        "ASPNETCORE_URLS": "http://+:8082",
+        "ASPNETCORE_URLS": "http://+:8182",
         "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}"
       }
     },
@@ -169,7 +169,7 @@
       },
       "env": {
         "ASPNETCORE_ENVIRONMENT": "${config:enricher.hostingEnvironment}",
-        "ASPNETCORE_URLS": "http://+:8083",
+        "ASPNETCORE_URLS": "http://+:8183",
         "DOTNET_ENVIRONMENT": "${config:enricher.hostingEnvironment}"
       }
     },

@@ -1,7 +1,6 @@
-using System.Security;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.App.Identity;
 using Shared.Infra;
@@ -9,11 +8,17 @@ using Shared.Infra;
 namespace Shared.App.Tenancy;
 
 /// <summary>
-/// Resolves tenant context from JWT claims after authentication.
+/// Resolves tenant context from JWT claims (and optionally trusted gateway headers)
+/// after authentication. Pipeline:
+///   skip (health/swagger/anonymous/already-initialized) → parse identity →
+///   root user → system context | tenant claims → map to internal OrgUser/OrgMember/
+///   OrgBranch rows (cached find-or-create; OrgMember is the orgId verification) |
+///   missing tenant claims → identity-service fallback → deny.
+/// Mapping infra failures fall back to claim ids (tenant filters still apply);
+/// explicit membership denial propagates as 403.
 /// Must run after UseAuthentication() and before UseAuthorization().
-/// Skips anonymous endpoints (health, swagger) and system/root users.
 /// </summary>
-public sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<TenantResolutionMiddleware> logger)
+public sealed class TenantResolutionMiddleware
 {
     private static readonly HashSet<string> SkippedPaths = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -23,46 +28,164 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<Ten
         "/favicon.ico"
     };
 
-    /// <summary>
-    /// Maps JWT/header identity (org, branch, sub) to this microservice's internal
-    /// OrgBranch/OrgUser rows (find-or-create) and sets tenant context with the mapped
-    /// internal ids. Falls back to claim ids when the app DbContext is unavailable or
-    /// mapping fails — tenant isolation (org/branch filters) still applies from claims.
-    /// </summary>
-    private async Task ApplyMappedContextAsync(
-        HttpContext context, ITenantContext tenantContext,
-        Guid externalUserId, string externalSubject, Guid orgId, Guid externalBranchId,
-        IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions, int? countryId, string? timeZoneId)
+    private readonly RequestDelegate _next;
+    private readonly ILogger<TenantResolutionMiddleware> _logger;
+    private readonly bool _trustIdentityHeaders;
+
+    public TenantResolutionMiddleware(
+        RequestDelegate next,
+        ILogger<TenantResolutionMiddleware> logger,
+        IConfiguration configuration)
     {
-        var userId = externalUserId;
-        var branchId = externalBranchId;
-        var resolvedCountryId = countryId;
-        var resolvedTimeZoneId = timeZoneId;
+        _next = next;
+        _logger = logger;
+        _trustIdentityHeaders = configuration.GetValue("Tenancy:TrustIdentityHeaders", false);
+    }
+
+    public async Task InvokeAsync(HttpContext context, ITenantContext tenantContext)
+    {
+        var path = context.Request.Path.Value ?? string.Empty;
+
+        // Skip health checks, swagger, anonymous requests, and pre-initialized contexts (workers/tests).
+        if (SkippedPaths.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase))
+            || context.User?.Identity?.IsAuthenticated != true
+            || tenantContext.IsInitialized)
+        {
+            await _next(context);
+            return;
+        }
+
+        try
+        {
+            var parse = TenantIdentityParser.Parse(context, _trustIdentityHeaders);
+            if (parse.Identity is null)
+            {
+                _logger.LogWarning("Tenant resolution failed: {Reason} for {Path}", parse.Error, path);
+                context.Response.StatusCode = parse.ErrorStatusCode ?? StatusCodes.Status401Unauthorized;
+                await context.Response.WriteAsync(parse.Error ?? "Invalid token.");
+                return;
+            }
+
+            var identity = parse.Identity;
+
+            // Root/system users carry no tenant — grant system context.
+            if (identity.IsRootUser && !identity.HasTenant)
+            {
+                tenantContext.SetSystemContext();
+                _logger.LogDebug("System context set for root user {UserId}", identity.UserId);
+                await _next(context);
+                return;
+            }
+
+            // Claims-first; when tenant claims are absent, resolve via the identity
+            // service (enricher-ai-extension, cached) — fail closed when neither yields a tenant.
+            var resolved = identity.HasTenant
+                ? identity
+                : await ResolveViaIdentityServiceAsync(context, identity);
+
+            if (resolved is null)
+            {
+                _logger.LogWarning("Tenant resolution failed: user {UserId} has no tenant claim and identity fallback returned no context", identity.UserId);
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                await context.Response.WriteAsync("Identity service unavailable or account has no tenant.");
+                return;
+            }
+
+            await ApplyMappedContextAsync(context, tenantContext, resolved);
+
+            _logger.LogDebug("Tenant context resolved: UserId={UserId}, OrgId={OrgId}, OrgBranchId={OrgBranchId}",
+                resolved.UserId, resolved.OrgId, resolved.OrgBranchId);
+
+            await _next(context);
+        }
+        catch (AppSecurityException ex)
+        {
+            _logger.LogWarning(ex, "Tenant resolution denied for {Path}: {ErrorCode}", path, ex.ErrorCode);
+            context.Response.StatusCode = ex.StatusCode;
+            await context.Response.WriteAsync(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Tenant resolution failed unexpectedly for {Path}", path);
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+            await context.Response.WriteAsync("Internal server error.");
+        }
+    }
+
+    /// <summary>
+    /// Hybrid fallback: resolve tenant context from enricher-ai-extension by subject
+    /// when the token carries no tenant claims. Role/permission claims come from the
+    /// identity service (authoritative) rather than the sparse token.
+    /// </summary>
+    private async Task<TenantIdentity?> ResolveViaIdentityServiceAsync(HttpContext context, TenantIdentity identity)
+    {
+        var sessionService = context.RequestServices.GetService<IIdentitySessionService>();
+        if (sessionService is null)
+            return null;
+
+        var result = await sessionService.ValidateSessionAsync(identity.ExternalSubject, context.RequestAborted);
+        if (result?.OrgId is not { } orgId)
+            return null;
+
+        return identity with
+        {
+            OrgId = orgId,
+            OrgBranchId = result.OrgBranchId ?? identity.OrgBranchId,
+            CountryId = result.CountryId ?? identity.CountryId,
+            RoleIds = result.RoleIds,
+            Permissions = result.Permissions,
+        };
+    }
+
+    /// <summary>
+    /// Maps external identity to this service's internal OrgUser/OrgMember/OrgBranch
+    /// rows (cached find-or-create) and sets the user tenant context. Falls back to
+    /// claim ids when the app DbContext or mapping service is unavailable, or when
+    /// mapping fails for infrastructure reasons — tenant isolation still applies from
+    /// claim ids. An explicit membership denial (AppSecurityException) is rethrown.
+    /// </summary>
+    private async Task ApplyMappedContextAsync(HttpContext context, ITenantContext tenantContext, TenantIdentity identity)
+    {
+        var orgId = identity.OrgId!.Value;
+        var externalBranchId = identity.OrgBranchId is { } claimBranchId && claimBranchId != Guid.Empty ? claimBranchId : (Guid?)null;
+        var effectiveBranchId = externalBranchId ?? Guid.Empty;
+
+        var userId = identity.UserId;
+        var branchId = effectiveBranchId;
+        var countryId = identity.CountryId;
+        var timeZoneId = identity.TimeZoneId;
+
         var db = context.RequestServices.GetService<DbContext>();
         var mapping = context.RequestServices.GetService<ITenantEntityMappingService>();
         if (db is not null && mapping is not null)
         {
             try
             {
-                tenantContext.SetSystemForTenantContext(orgId, externalBranchId, RoboUser.UserId);
-                var input = new TenantMappingInput(
+                tenantContext.SetSystemForTenantContext(orgId, effectiveBranchId, RoboUser.UserId);
+                var result = await mapping.MapAsync(db, new TenantMappingInput(
                     orgId,
-                    externalBranchId == Guid.Empty ? null : externalBranchId,
-                    externalUserId,
-                    Claim(context, "branch_name") ?? Claim(context, "branchName"),
-                    DisplayName(context),
-                    Claim(context, "email") ?? Claim(context, ClaimTypes.Email),
-                    Claim(context, "phoneNumber") ?? Claim(context, "phone_number") ?? Claim(context, "phone") ?? Claim(context, ClaimTypes.MobilePhone),
-                    countryId, timeZoneId);
-                var result = await mapping.MapAsync(db, input, context.RequestAborted);
+                    externalBranchId,
+                    identity.UserId,
+                    identity.BranchName,
+                    identity.DisplayName,
+                    identity.Email,
+                    identity.Phone,
+                    identity.CountryId,
+                    identity.TimeZoneId),
+                    context.RequestAborted);
+
                 userId = result.InternalUserId;
-                branchId = result.InternalBranchId ?? externalBranchId;
-                resolvedCountryId = result.CountryId ?? countryId;
-                resolvedTimeZoneId = result.TimeZoneId ?? timeZoneId;
+                branchId = result.InternalBranchId ?? effectiveBranchId;
+                countryId = result.CountryId ?? identity.CountryId;
+                timeZoneId = result.TimeZoneId ?? identity.TimeZoneId;
+            }
+            catch (AppSecurityException)
+            {
+                throw; // membership denial must not degrade to claim-id access
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Tenant entity mapping failed for org {OrgId}; falling back to claim ids", orgId);
+                _logger.LogWarning(ex, "Tenant entity mapping failed for org {OrgId}; falling back to claim ids", orgId);
             }
             finally
             {
@@ -70,165 +193,8 @@ public sealed class TenantResolutionMiddleware(RequestDelegate next, ILogger<Ten
                 tenantContext.Clear();
             }
         }
-        tenantContext.SetUserContext(userId, externalSubject, orgId, branchId, roleIds, permissions, resolvedCountryId, resolvedTimeZoneId);
-    }
 
-    /// <summary>Display name from identity claims: FName/LName composite first, then name/userName fallbacks.</summary>
-    private static string? DisplayName(HttpContext context)
-    {
-        var fName = Claim(context, "FName");
-        var lName = Claim(context, "LName");
-        if (!string.IsNullOrWhiteSpace(fName))
-            return string.IsNullOrWhiteSpace(lName) ? fName.Trim() : $"{fName.Trim()} {lName.Trim()}";
-        return Claim(context, "name") ?? Claim(context, ClaimTypes.Name) ?? Claim(context, "userName");
-    }
-
-    private static string? Claim(HttpContext context, string type) => context.User.FindFirst(type)?.Value;
-
-    public async Task InvokeAsync(HttpContext context, ITenantContext tenantContext)
-    {
-        var path = context.Request.Path.Value ?? string.Empty;
-
-        // Skip health checks and swagger
-        if (SkippedPaths.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
-        {
-            await next(context);
-            return;
-        }
-
-        // If no authenticated user, let authorization middleware handle rejection
-        if (context.User?.Identity?.IsAuthenticated != true)
-        {
-            await next(context);
-            return;
-        }
-
-        // Already initialized (e.g., system context set by worker or test)
-        if (tenantContext.IsInitialized)
-        {
-            await next(context);
-            return;
-        }
-
-        try
-        {
-            var principal = context.User;
-
-            // Extract user ID from sub claim
-            var subClaim = principal.FindFirst("sub")?.Value
-                ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!Guid.TryParse(subClaim, out var userId))
-            {
-                logger.LogWarning("Tenant resolution failed: invalid or missing sub claim for {Path}", path);
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                await context.Response.WriteAsync("Invalid token: missing user identity.");
-                return;
-            }
-
-            // Extract tenant claims (Identity issues both tenant_id and orgUnitId)
-            var orgIdClaim = principal.FindFirst("tenant_id")?.Value
-                ?? principal.FindFirst("orgUnitId")?.Value;
-            var branchIdClaim = principal.FindFirst("branch_id")?.Value;
-            var countryIdClaim = principal.FindFirst("country_id")?.Value
-                ?? principal.FindFirst("countryId")?.Value;
-            int? countryId = int.TryParse(countryIdClaim, out var parsedCountryId) ? parsedCountryId : null;
-            var timeZoneId = principal.FindFirst("timeZoneId")?.Value
-                ?? principal.FindFirst("tz")?.Value;
-
-            // Root/system users have no tenant — grant system context
-            if (string.IsNullOrWhiteSpace(orgIdClaim))
-            {
-                var userType = principal.FindFirst("userType")?.Value;
-                if (string.Equals(userType, "root", StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(userType, "ROOT_USER", StringComparison.OrdinalIgnoreCase))
-                {
-                    tenantContext.SetSystemContext();
-                    logger.LogDebug("System context set for root user {UserId}", userId);
-                    await next(context);
-                    return;
-                }
-
-                // Hybrid fallback (Phase 1): resolve tenant context from the identity
-                // service (enricher-ai-extension, cached) when tenant claims are absent.
-                var sessionService = context.RequestServices.GetService<IIdentitySessionService>();
-                var identity = sessionService is null
-                    ? null
-                    : await sessionService.ValidateSessionAsync(subClaim!, context.RequestAborted);
-
-                if (identity?.OrgId is { } fallbackOrgId)
-                {
-                    await ApplyMappedContextAsync(
-                        context, tenantContext,
-                        userId, identity.ExternalSubject, fallbackOrgId,
-                        identity.OrgBranchId ?? Guid.Empty,
-                        identity.RoleIds, identity.Permissions,
-                        identity.CountryId, null);
-                    logger.LogDebug("Tenant context resolved via identity fallback: UserId={UserId}, OrgId={OrgId}", userId, fallbackOrgId);
-                    await next(context);
-                    return;
-                }
-
-                logger.LogWarning("Tenant resolution failed: authenticated user {UserId} has no tenant claim and identity fallback returned no context", userId);
-                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
-                await context.Response.WriteAsync("Identity service unavailable or account has no tenant.");
-                return;
-            }
-
-            if (!Guid.TryParse(orgIdClaim, out var orgId))
-            {
-                logger.LogWarning("Tenant resolution failed: invalid orgId claim '{Claim}' for user {UserId}", orgIdClaim, userId);
-                context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                await context.Response.WriteAsync("Invalid tenant identifier.");
-                return;
-            }
-
-            Guid? orgBranchId = null;
-            if (!string.IsNullOrWhiteSpace(branchIdClaim) && Guid.TryParse(branchIdClaim, out var branchId))
-            {
-                orgBranchId = branchId;
-            }
-
-            // Extract role claims — Identity uses "role" claim type
-            var roleNames = principal.FindAll("role")
-                .Select(c => c.Value)
-                .Where(v => !string.IsNullOrWhiteSpace(v))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-            // For now, use role names as permissions (no local role lookup table yet).
-            // When a role/permission mapping table is added, resolve roleIds and expand permissions here.
-            var permissions = new HashSet<string>(roleNames, StringComparer.OrdinalIgnoreCase);
-            var roleIds = new HashSet<Guid>(); // Placeholder until role lookup is implemented
-
-            var externalSubject = principal.FindFirst("sub")?.Value
-                ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                ?? userId.ToString();
-
-            // Guid.Empty means org-level access (no specific branch).
-            // TenantContext.ValidateTenant allows Empty for OrgBranchId.
-            var effectiveBranchId = orgBranchId ?? Guid.Empty;
-
-            await ApplyMappedContextAsync(
-                context, tenantContext,
-                userId, externalSubject, orgId, effectiveBranchId,
-                roleIds, permissions, countryId, timeZoneId);
-
-            logger.LogDebug("Tenant context resolved: UserId={UserId}, OrgId={OrgId}, OrgBranchId={OrgBranchId}, Roles={Roles}",
-                userId, orgId, orgBranchId, string.Join(",", roleNames));
-
-            await next(context);
-        }
-        catch (SecurityException ex)
-        {
-            logger.LogWarning(ex, "Tenant resolution security error for {Path}", path);
-            context.Response.StatusCode = StatusCodes.Status403Forbidden;
-            await context.Response.WriteAsync("Access denied.");
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Tenant resolution failed unexpectedly for {Path}", path);
-            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-            await context.Response.WriteAsync("Internal server error.");
-        }
+        tenantContext.SetUserContext(userId, identity.ExternalSubject, orgId, branchId,
+            identity.RoleIds, identity.Permissions, countryId, timeZoneId);
     }
 }
