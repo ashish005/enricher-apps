@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Tms.BAL.Services;
+using Tms.BAL.Services.Frontend;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -20,6 +21,8 @@ public static partial class DependencyInjection
         services.AddScoped<IPayoutService, PayoutService>();
         services.AddScoped<IRentalAutomationService, RentalAutomationService>();
         services.AddScoped<IAccountSyncService, AccountSyncService>();
+        services.AddScoped<ITmsFrontendReadService, TmsFrontendReadService>();
+        services.AddScoped<ITmsFrontendCommandService, TmsFrontendCommandService>();
         services.AddTmsEntityServices();
         return services;
     }
