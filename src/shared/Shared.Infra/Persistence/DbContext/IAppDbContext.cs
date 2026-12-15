@@ -46,7 +46,6 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
     public AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenantContext, ILogger<AppDbContext> logger) : base(options, tenantContext, logger) { }
 
     public string Schema => DefaultSchema;
-    public DbSet<OrgUnit> OrgUnits => Set<OrgUnit>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

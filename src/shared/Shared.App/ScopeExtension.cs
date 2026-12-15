@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Shared.App;
 using Shared.BAL;
@@ -28,6 +29,15 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddMemoryCache();
             services.AddProblemDetails();
             services.AddHttpContextAccessor();
+
+            services.AddLogging(logging =>
+            {
+                // Per-request auth noise: anonymous challenges and bearer "challenged"
+                // messages are Information-level and drown out real signal. Warnings
+                // (token validation failures, etc.) still surface.
+                logging.AddFilter("Microsoft.AspNetCore.Authorization", LogLevel.Warning);
+                logging.AddFilter("Microsoft.AspNetCore.Authentication", LogLevel.Warning);
+            });
 
             services
                 .AddOptions<IdentityAuthenticationOptions>()

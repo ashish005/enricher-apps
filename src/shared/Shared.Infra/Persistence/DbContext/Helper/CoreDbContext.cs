@@ -16,6 +16,8 @@ public partial class CoreDbContext : DbCtx
 
     // Internal tenant-mapping projection (ai-ext org/branch/user). Every app context
     // inherits these — each service keeps its own local copy; no cross-service DB access.
+    // OrgUnit.Id / OrgBranch.Id / OrgUser.Id are the internal surrogates exposed through
+    // ITenantContext; OrgIdRef / OrgBranchIdRef / ExternalUserRef hold the external refs.
     public DbSet<OrgUnit> OrgUnits => Set<OrgUnit>();
     public DbSet<OrgBranch> OrgBranches => Set<OrgBranch>();
     public DbSet<OrgUser> OrgUsers => Set<OrgUser>();

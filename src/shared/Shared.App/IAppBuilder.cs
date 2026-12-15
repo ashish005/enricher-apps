@@ -23,6 +23,7 @@ public static partial class DependencyInjection
         else
         {
             app.UseHsts();
+            app.UseHttpsRedirection();
         }
 
         app.Use(async (context, next) =>
@@ -34,8 +35,6 @@ public static partial class DependencyInjection
             }
             await next(context);
         });
-
-        app.UseHttpsRedirection();
         app.UseCors();
 
         app.UseAuthentication();
