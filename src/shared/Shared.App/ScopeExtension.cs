@@ -25,7 +25,13 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddSwaggerGen();
             services.AddHealthChecks();
             services.AddControllers();
-            services.AddCors();
+
+            services.AddCors(o => o.AddDefaultPolicy(p =>
+                p.SetIsOriginAllowed(_ => true)
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials()));
+
             services.AddMemoryCache();
             services.AddProblemDetails();
             services.AddHttpContextAccessor();

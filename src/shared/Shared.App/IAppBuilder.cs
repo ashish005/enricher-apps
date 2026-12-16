@@ -26,6 +26,8 @@ public static partial class DependencyInjection
             app.UseHttpsRedirection();
         }
 
+        app.UseCors();
+
         app.Use(async (context, next) =>
         {
             if (HttpMethods.IsOptions(context.Request.Method))
@@ -35,7 +37,6 @@ public static partial class DependencyInjection
             }
             await next(context);
         });
-        app.UseCors();
 
         app.UseAuthentication();
         app.UseTenantResolution();
