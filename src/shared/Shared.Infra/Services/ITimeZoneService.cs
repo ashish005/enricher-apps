@@ -1,4 +1,4 @@
-namespace Shared.BAL;
+namespace Shared.Infra.Services;
 
 public interface ITimeZoneService
 {

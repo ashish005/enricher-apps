@@ -1,21 +1,14 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Shared.Core.Entities;
 using Shared.Core.Enums;
-using Shared.Infra;
 
-namespace Shared.Worker;
+namespace Shared.Infra.Services;
 
 public interface IOutboxMessageWriter
 {
     void AddOutBoxMessage<T>(T message, string destination, MessagePriority priority = MessagePriority.Normal) where T : class;
-}
-
-public enum MessagePriority
-{
-    Low = 0,
-    Normal = 1,
-    High = 2
 }
 
 public sealed class OutboxMessageWriter(IServiceScopeFactory scopeFactory, ILogger<OutboxMessageWriter> logger)

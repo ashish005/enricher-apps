@@ -23,6 +23,9 @@ public partial class CoreDbContext : DbCtx
     public DbSet<OrgUser> OrgUsers => Set<OrgUser>();
     public DbSet<OrgMember> OrgMembers => Set<OrgMember>();
 
+    // Outbox pattern — single table for all outbox messages across the app
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
     /// <summary>
     /// Exposes the tenant context for the model cache key factory.
     /// Not intended for direct use in application code.
@@ -57,6 +60,16 @@ public partial class CoreDbContext : DbCtx
         builder.Entity<OrgMember>()
             .HasIndex(x => new { x.OrgUserId, x.OrgUnitId }).IsUnique()
             .HasFilter("\"IsDeleted\" = false");
+
+        // OutboxMessage configuration
+        builder.Entity<OutboxMessage>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.Destination, x.Status, x.NextRetryAt, x.Priority, x.CreatedAt })
+                .HasDatabaseName("IX_OutboxMessages_FetchPending");
+            e.Property(x => x.Payload).HasColumnType("jsonb");
+            e.Property(x => x.Status).HasDefaultValue(OutboxStatus.Pending);
+        });
     }
 
     /// <summary>

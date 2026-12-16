@@ -14,9 +14,7 @@ namespace Microsoft.Extensions.DependencyInjection
 
             services.AddSingleton(new WorkerIdentity(workerName));
             services.AddScoped<ISystemContextInitializer, SystemContextInitializer>();
-            services.AddScoped<IEnricherAiClient, EnricherAiClient>();
-            services.AddScoped<IOutboxMessageWriter, OutboxMessageWriter>();
-
+            services.RegisterSharedInfraServices(configuration);
             return services;
         }
     }

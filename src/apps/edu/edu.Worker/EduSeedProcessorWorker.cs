@@ -16,7 +16,7 @@ namespace Edu.Worker;
 public sealed class EduSeedProcessorWorker(
     IServiceScopeFactory scopeFactory,
     ILogger<EduSeedProcessorWorker> logger,
-    IConfiguration configuration) : OutboxMessageWorker<AppDbContext, EduSeedReq>(scopeFactory, logger, configuration)
+    IConfiguration configuration) : OutboxProcessor<AppDbContext, SeedReq>(scopeFactory, logger, configuration)
 {
     protected override string Destination => "edu-seed-processor";
     protected override TimeSpan PollInterval => TimeSpan.FromSeconds(configuration.GetValue("Worker__EduSeedProcessorPollSeconds", 10));
@@ -24,20 +24,13 @@ public sealed class EduSeedProcessorWorker(
     protected override int MaxRetries => 5;
     protected override int BaseRetryDelayMinutes => 1;
 
-    protected override async Task ProcessMessageAsync(IServiceProvider services, EduSeedReq payload, OutboxMessage message, CancellationToken ct)
+    protected override async Task ProcessAsync(IServiceProvider services, SeedReq payload, OutboxMessage message, CancellationToken ct)
     {
-        if (!Configuration.GetValue("Seed__Enabled", true))
-        {
-            throw new InvalidOperationException("Seeding disabled by configuration (Seed__Enabled=false)");
-        }
-
-        var tenant = services.GetRequiredService<ITenantContext>();
-
-        tenant.Clear();
-        tenant.SetSystemForTenantContext(payload.OrgId, Guid.Empty, RoboUser.UserId);
-
         var seeder = services.GetRequiredService<IEduMasterSeeder>();
         await seeder.SeedOrgAsync(payload.OrgId, ct);
+
+        // var sync = services.GetRequiredService<IEduExternalSyncService>();
+        // await sync.SyncOrgAsync(payload.OrgId, ct);
 
         Logger.LogInformation("EduSeedProcessorWorker completed seeding for org {OrgId}", payload.OrgId);
     }
