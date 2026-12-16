@@ -22,21 +22,17 @@ public interface IAppDbContext
     Task<List<T>> SqlQueryAsync<T>(FormattableString sql, CancellationToken ct);
     bool HasActiveTransaction { get; }
     void ClearTracked();
-    Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct = default);
-
-    Task<long> NextOrgCodeAsync(CancellationToken ct);
-    Task<long> VoucherNoSequencesAsync(int voucherTypeId, int financialYear, long startingSequence, CancellationToken ct);
-
+    //Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct = default);
     Task ExecuteStrategyAsync(Func<CancellationToken, Task> action, CancellationToken ct);
     Task<T> ExecuteStrategyAsync<T>(Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken = default);
 
-    Task ExecuteTransactionAsync(Func<CancellationToken, Task> action, CancellationToken ct = default);
+    //Task ExecuteTransactionAsync(Func<CancellationToken, Task> action, CancellationToken ct = default);
 
-    Task<T> ExecuteStrategyWithLockAsync<T>(string lockName, Func<CancellationToken, Task<T>> action, CancellationToken ct = default);
+    //Task<T> ExecuteStrategyWithLockAsync<T>(string lockName, Func<CancellationToken, Task<T>> action, CancellationToken ct = default);
 
-    Task AcquireTransactionLockAsync(string lockName, CancellationToken ct);
+    //Task AcquireTransactionLockAsync(string lockName, CancellationToken ct);
 
-    Task RunInSavepointAsync(string name, Func<CancellationToken, Task> action, CancellationToken ct);
+    //Task RunInSavepointAsync(string name, Func<CancellationToken, Task> action, CancellationToken ct);
 }
 
 public partial class AppDbContext : CoreDbContext, IAppDbContext
@@ -184,15 +180,6 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
         await lockCommand.ExecuteNonQueryAsync(ct);
     }
 
-    public async Task<long> NextOrgCodeAsync(CancellationToken ct)
-    {
-        return await Database
-            .SqlQuery<long>($"""
-                SELECT nextval('enricher.org_code_seq') AS "Value"
-                """)
-            .SingleAsync(ct);
-    }
-
     private async Task<long> GetLockIdAsync(DbConnection connection, DbTransaction transaction, string lockName, CancellationToken ct)
     {
         var qualifiedTable = $"{QuoteIdentifier(DefaultSchema)}.{QuoteIdentifier("DatabaseAdvisoryLocks")}";
@@ -238,34 +225,6 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
     public bool HasActiveTransaction => Database.CurrentTransaction is not null;
     public void ClearTracked() => ChangeTracker.Clear();
     public Task<List<T>> SqlQueryAsync<T>(FormattableString sql, CancellationToken ct) => Database.SqlQuery<T>(sql).ToListAsync(ct);
-
-    public async Task<long> VoucherNoSequencesAsync(int voucherTypeId, int financialYear, long startingSequence, CancellationToken ct)
-    {
-        var qualifiedTable = $"{QuoteIdentifier(DefaultSchema)}.{QuoteIdentifier("VoucherNumberSequences")}";
-        var sql = $"""
-            INSERT INTO {qualifiedTable} AS vns
-            ("Id","OrgUnitId","OrgBranchId","VoucherTypeId","FinancialYear","NextSequence","IsActive","IsDeleted","IsLocked","CreatedDate","CreatedBy")
-            VALUES (gen_random_uuid(),@orgUnitId,@orgBranchId,@voucherTypeId,@financialYear,@startingSequence + 1,true,false,false,now(),@createdBy)
-            ON CONFLICT ("OrgUnitId","OrgBranchId","VoucherTypeId","FinancialYear")
-            DO UPDATE SET "NextSequence" = vns."NextSequence" + 1
-            RETURNING "NextSequence" - 1;
-            """;
-        var connection = Database.GetDbConnection();
-        if (connection.State != System.Data.ConnectionState.Open) await connection.OpenAsync(ct);
-        await using var command = connection.CreateCommand();
-        command.CommandText = sql;
-        var transaction = Database.CurrentTransaction;
-        if (transaction is not null) command.Transaction = transaction.GetDbTransaction();
-        AddParameter(command, "orgUnitId", _tenantContext.OrgId!);
-        AddParameter(command, "orgBranchId", _tenantContext.OrgBranchId!);
-        AddParameter(command, "voucherTypeId", voucherTypeId);
-        AddParameter(command, "financialYear", financialYear);
-        AddParameter(command, "startingSequence", startingSequence);
-        AddParameter(command, "createdBy", _tenantContext.UserId);
-        var result = await command.ExecuteScalarAsync(ct);
-        if (result is null || result == DBNull.Value) throw new InvalidOperationException("Voucher sequence allocation returned no value.");
-        return Convert.ToInt64(result);
-    }
 
     public Task ExecuteSqlRawAsync(string query, CancellationToken ct) => Database.ExecuteSqlRawAsync(query, ct);
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct = default) => Database.BeginTransactionAsync(ct);

@@ -16,12 +16,11 @@ namespace Shared.Worker;
 /// </summary>
 /// <typeparam name="TDbContext">The app's DbContext type.</typeparam>
 /// <typeparam name="TPayload">The expected payload type for this worker's destination.</typeparam>
-public abstract class OutboxProcessor<TDbContext, TPayload>(
+public abstract class OutboxProcessor<IAppDbContext, TPayload>(
     IServiceScopeFactory scopeFactory,
     ILogger logger,
     IConfiguration configuration)
     : BackgroundService
-    where TDbContext : DbContext
     where TPayload : class
 {
     protected readonly ILogger Logger = logger;
@@ -52,13 +51,13 @@ public abstract class OutboxProcessor<TDbContext, TPayload>(
             {
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var services = scope.ServiceProvider;
-                var db = services.GetRequiredService<TDbContext>();
+                var db = services.GetRequiredService<IAppDbContext>();
                 var tenant = services.GetRequiredService<ITenantContext>();
                 var timeService = services.GetRequiredService<ITimeZoneService>();
 
                 var now = timeService.UtcNow;
 
-                await db.Database.CreateExecutionStrategy().ExecuteAsync(async ct =>
+                await db.ExecuteStrategyAsync(async ct =>
                 {
                     var messages = await db.Set<OutboxMessage>()
                         .Where(m => m.Destination == Destination
@@ -75,15 +74,15 @@ public abstract class OutboxProcessor<TDbContext, TPayload>(
                     foreach (var message in messages)
                     {
                         try
+                        {
+                            var payload = System.Text.Json.JsonSerializer.Deserialize<TPayload>(message.Payload);
+                            if (payload is null)
                             {
-                                var payload = System.Text.Json.JsonSerializer.Deserialize<TPayload>(message.Payload);
-                                if (payload is null)
-                                {
-                                    message.Status = OutboxStatus.DeadLetter;
-                                    message.ErrorMessage = $"Failed to deserialize {typeof(TPayload).Name}";
-                                    await db.SaveChangesAsync(ct);
-                                    continue;
-                                }
+                                message.Status = OutboxStatus.DeadLetter;
+                                message.ErrorMessage = $"Failed to deserialize {typeof(TPayload).Name}";
+                                await db.SaveChangesAsync(ct);
+                                continue;
+                            }
 
                             tenant.Clear();
                             await ProcessAsync(services, payload, message, ct);
