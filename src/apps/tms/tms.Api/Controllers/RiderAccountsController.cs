@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Shared.Core;
 using Shared.Infra;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
@@ -217,7 +218,7 @@ public class RiderAccountsController(AppDbContext db, ITenantContext tenant) : C
             BackPhoto = request.BackPhoto,
             ExpiresAt = request.ExpiresAt,
             FieldValues = request.FieldValues,
-            Status = DocumentStatus.Pending,
+            Status = VerificationDocumentStatus.Pending,
         };
         db.VerificationDocuments.Add(document);
         await db.SaveChangesAsync(ct);
