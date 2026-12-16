@@ -1,14 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Shared.Core;
 using Shared.Core.Enums;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
 using Tms.BAL.Seed;
 using Tms.Infra.Persistence;
-using Shared.Core.Entities;
-using Shared.Core.Enums;
 
 namespace Tms.BAL.Services;
 
@@ -220,7 +219,7 @@ public sealed class TenantSeedService(
     }
 
     private async Task EnsurePlanHeadAsync<T>(int planId, int headId, PayoutBasisEnum basis, PayoutFrequencyEnum frequency, CancellationToken ct)
-        where T : Shared.Core.Domains.OrgEntityAudit, new()
+        where T : Shared.Core.OrgEntityAudit, new()
     {
         var query = SeedHelper.ForOrg<T>(db, _orgId);
         // PlanId/HeadId exist on both plan-head entities; match on the pair via reflection-free dynamic check.
@@ -342,12 +341,12 @@ public sealed class TenantSeedService(
     private async Task<T> EnsureAsync<T>(
         Func<IQueryable<T>, IQueryable<T>> scopedQuery,
         Func<T> create,
-        CancellationToken ct) where T : Shared.Core.Domains.OrgEntityAudit
+        CancellationToken ct) where T : Shared.Core.OrgEntityAudit
         => await SeedHelper.EnsureAsync(db, scopedQuery(SeedHelper.ForOrg<T>(db, _orgId)), create, ct);
 
     private sealed record CountrySeedData(
         string[] LicenseTypes,
-        (string Code, string Name, DocumentCategory Category, bool Required)[] Documents,
+        (string Code, string Name, Shared.Core.Enums.DocumentCategory Category, bool Required)[] Documents,
         (string CertName, string Authority, string HeadName, int Months)[] Certificates,
         string[] Insurers)
     {

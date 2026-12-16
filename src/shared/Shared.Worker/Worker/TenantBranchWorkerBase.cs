@@ -2,7 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Shared.Core.Entities;
+
+using Shared.Core;
 using Shared.Core.Enums;
 using Shared.Infra;
 using Shared.Infra.Services;
@@ -15,7 +16,7 @@ namespace Shared.Worker;
 /// Uses outbox pattern for event delegation.
 /// </summary>
 /// <typeparam name="TDbContext">The app's DbContext type.</typeparam>
-public abstract class DistributedBranchWorkerBase<TDbContext>(
+public abstract class TenantBranchWorkerBase<TDbContext>(
     IServiceScopeFactory scopeFactory,
     ILogger logger,
     IConfiguration configuration)

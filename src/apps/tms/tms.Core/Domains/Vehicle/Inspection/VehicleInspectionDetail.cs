@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using Shared.Core.Domains;
+using Shared.Core;
 using TMS.Enums;
 
 namespace TMS.DomainEntities
 {
-    public class VehicleInspectionDetail: OrgEntityAudit
+    public class VehicleInspectionDetail : OrgEntityAudit
     {
         public int Id { get; set; }
         public int InspectionId { get; set; }
@@ -20,5 +20,5 @@ namespace TMS.DomainEntities
         public virtual VehicleInspection Inspection { get; set; } = null!;
         public virtual VehicleInspectionHead InspectionHead { get; set; } = null!;
         public virtual VehicleInspectionSchedule InspectionSchedule { get; set; } = null!;
-   }
+    }
 }

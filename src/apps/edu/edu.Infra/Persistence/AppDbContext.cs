@@ -1,7 +1,7 @@
 using IMS.CoreEntities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Shared.Core.Entities;
+
 using Shared.Infra.Persistence;
 using Shared.Infra.Persistence.DbContext.Helper;
 using Shared.Infra;

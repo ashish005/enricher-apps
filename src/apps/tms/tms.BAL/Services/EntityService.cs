@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Shared.Core.Domains;
+using Shared.Core;
 using Shared.Infra;
 using Tms.Infra.Persistence;
 

@@ -1,7 +1,7 @@
-using Shared.Core.Domains;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using Shared.Core;
 using Shared.Core.Enums;
 using TMS.Enums;
 

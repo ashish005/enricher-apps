@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Shared.Core.Domains;
+using Shared.Core;
 
 namespace Shared.BAL;
 

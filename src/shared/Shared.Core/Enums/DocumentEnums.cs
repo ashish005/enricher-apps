@@ -1,4 +1,4 @@
-namespace Shared.Core;
+namespace Shared.Core.Enums;
 
 /// <summary>Generic document category for KYC. Not country-specific —
 /// countries map their documents (Aadhaar, SSN, NRIC...) into these categories.</summary>

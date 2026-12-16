@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Shared.Core;
 using Shared.Core.Enums;
 using Shared.Infra;
 using Shared.Infra.EnricherAi;

@@ -3,7 +3,8 @@ using Edu.Infra.Persistence;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Shared.Core.Entities;
+
+using Shared.Core;
 using Shared.Infra;
 using Shared.Worker;
 

@@ -3,7 +3,7 @@ using Edu.Infra.Persistence;
 using IMS.CoreEntities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Shared.Core.Domains;
+using Shared.Core;
 
 namespace Edu.BAL.Seed;
 

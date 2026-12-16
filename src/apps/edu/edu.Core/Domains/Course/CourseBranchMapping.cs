@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using IMS.Enums;
-using Shared.Core.Domains;
+using Shared.Core;
 
 namespace IMS.CoreEntities
 {

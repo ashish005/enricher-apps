@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
-using Shared.Core.Domains;
+using Shared.Core;
 
 namespace IMS.CoreEntities
 {

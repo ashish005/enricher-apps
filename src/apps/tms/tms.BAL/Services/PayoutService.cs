@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Shared.Core;
 using Shared.Core.Enums;
 using Shared.Infra;
 using Shared.Infra.EnricherAi;
@@ -7,7 +8,7 @@ using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
 using Tms.Infra.Persistence;
-using Shared.Core.Entities;
+
 
 namespace Tms.BAL.Services;
 

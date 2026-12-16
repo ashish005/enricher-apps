@@ -28,6 +28,6 @@ internal static class SeedHelper
     }
 
     /// <summary>Org-scoped query root for tenant master entities.</summary>
-    public static IQueryable<T> ForOrg<T>(AppDbContext db, Guid orgId) where T : Shared.Core.Domains.OrgEntityAudit
+    public static IQueryable<T> ForOrg<T>(AppDbContext db, Guid orgId) where T : Shared.Core.OrgEntityAudit
         => db.Set<T>().Where(x => x.OrgUnitId == orgId);
 }

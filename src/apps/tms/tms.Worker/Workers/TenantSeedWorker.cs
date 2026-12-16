@@ -2,13 +2,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Shared.Core.Entities;
+
+using Shared.Core;
 using Shared.Infra;
 using Shared.Worker;
 using Tms.BAL.Services;
 using Tms.Infra.Persistence;
 
-namespace Tms.Worker;
+namespace Tms.Worker.Workers;
 
 /// <summary>
 /// Consumes TenantSeedReq from outbox and performs actual branch seeding.

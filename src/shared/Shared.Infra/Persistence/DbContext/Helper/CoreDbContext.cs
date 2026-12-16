@@ -4,8 +4,8 @@ using Microsoft.Extensions.Logging;
 using System.Diagnostics;
 using System.Linq.Expressions;
 using System.Reflection;
-using Shared.Core.Domains;
-using Shared.Core.Entities;
+using Shared.Core;
+
 namespace Shared.Infra.Persistence.DbContext.Helper;
 
 public partial class CoreDbContext : DbCtx

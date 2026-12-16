@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Shared.Core.Domains;
+using Shared.Core;
 using Tms.BAL.Services;
 
 namespace Tms.Api.Controllers;

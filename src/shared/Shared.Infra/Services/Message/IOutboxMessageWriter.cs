@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Shared.Core.Entities;
+using Shared.Core;
 using Shared.Core.Enums;
 
 namespace Shared.Infra.Services;
@@ -29,7 +29,7 @@ public sealed class OutboxMessageWriter(IServiceScopeFactory scopeFactory, ILogg
             Destination = destination,
             Payload = json,
             Priority = priority,
-            Status = Shared.Core.Entities.OutboxStatus.Pending,
+            Status = OutboxStatus.Pending,
             CreatedAt = DateTimeOffset.UtcNow
         };
 

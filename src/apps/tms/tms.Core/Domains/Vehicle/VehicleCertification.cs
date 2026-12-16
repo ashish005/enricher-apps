@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-using Shared.Core.Domains;
+using Shared.Core;
 namespace TMS.DomainEntities
 {
-    public class VehicleCertification: OrgEntityAudit
+    public class VehicleCertification : OrgEntityAudit
     {
         public int Id { get; set; }
         public int VehicleId { get; set; }
@@ -16,6 +16,6 @@ namespace TMS.DomainEntities
         public DateOnly ValidityTill { get; set; }
         public virtual Vehicle Vehicle { get; set; } = null!;
         public virtual VehicleCertificateType CertificateType { get; set; } = null!;
-        
-   }
+
+    }
 }

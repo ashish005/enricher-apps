@@ -1,4 +1,5 @@
 namespace Shared.Infra.Messaging;
+
 using Shared.Core.Enums;
 
 public sealed record MessageRoutingContext(Type MessageType);

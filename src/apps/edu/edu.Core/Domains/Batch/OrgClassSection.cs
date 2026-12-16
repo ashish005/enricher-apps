@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
-using Shared.Core.Domains;
+using Shared.Core;
 
 namespace IMS.CoreEntities
 {

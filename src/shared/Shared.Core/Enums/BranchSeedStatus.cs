@@ -1,4 +1,4 @@
-namespace Shared.Core;
+namespace Shared.Core.Enums;
 
 public enum BranchSeedStatus
 {

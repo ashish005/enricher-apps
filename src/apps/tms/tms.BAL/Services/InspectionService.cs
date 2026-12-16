@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Shared.Core;
 using Shared.Core.Enums;
 using Shared.Infra;
 using TMS.DomainEntities;
 using TMS.Enums;
 using Tms.Infra.Persistence;
-using Shared.Core.Entities;
+
 
 namespace Tms.BAL.Services;
 
@@ -210,47 +211,47 @@ public sealed class InspectionService(
             .ToListAsync(ct);
 
         foreach (var vehicle in vehicles)
-        foreach (var head in heads)
-        {
-            var headFuelIds = fuelMappings.Where(m => m.VehicleInspectionHeadId == head.Id).Select(m => m.FuelTypeId).ToList();
-            var applicable = headFuelIds.Count == 0 || headFuelIds.Contains(vehicle.FuelTypeId);
-            if (!applicable) continue;
-
-            var open = schedules.Where(s => s.VehicleId == vehicle.Id && s.InspectionHeadId == head.Id
-                && s.ServiceStatus is ServiceStatusEnum.Pending or ServiceStatusEnum.InProgress).ToList();
-            if (open.Any(s => s.DueDate >= today)) continue;
-
-            if (open.Any(s => s.DueDate < today))
+            foreach (var head in heads)
             {
+                var headFuelIds = fuelMappings.Where(m => m.VehicleInspectionHeadId == head.Id).Select(m => m.FuelTypeId).ToList();
+                var applicable = headFuelIds.Count == 0 || headFuelIds.Contains(vehicle.FuelTypeId);
+                if (!applicable) continue;
+
+                var open = schedules.Where(s => s.VehicleId == vehicle.Id && s.InspectionHeadId == head.Id
+                    && s.ServiceStatus is ServiceStatusEnum.Pending or ServiceStatusEnum.InProgress).ToList();
+                if (open.Any(s => s.DueDate >= today)) continue;
+
+                if (open.Any(s => s.DueDate < today))
+                {
+                    if (vehicle.ManagerExternalSubject is not null)
+                        await notifications.CreateOncePerDayAsync(branch.OrgUnitId, branch.Id, branch.TimeZoneId,
+                            RecipientKind.EmployeeSubject, vehicle.ManagerExternalSubject,
+                            NotificationType.InspectionOverdue,
+                            $"Inspection overdue {vehicle.VehicleNo} {head.Name}",
+                            $"Inspection '{head.Name}' for {vehicle.VehicleNo} is overdue.", ct);
+                    continue;
+                }
+
+                var dueDate = await ResolveDueDateAsync(vehicle.Id, head, today, ct);
+                var schedule = new VehicleInspectionSchedule
+                {
+                    OrgUnitId = branch.OrgUnitId,
+                    VehicleId = vehicle.Id,
+                    InspectionHeadId = head.Id,
+                    Amount = 0m,
+                    DueDate = dueDate,
+                    Mode = PaymentMethod.EnricherAiPay,
+                    ServiceStatus = ServiceStatusEnum.Pending,
+                };
+                db.VehicleInspectionSchedules.Add(schedule);
+                schedules.Add(schedule);
+
                 if (vehicle.ManagerExternalSubject is not null)
-                    await notifications.CreateOncePerDayAsync(branch.OrgUnitId, branch.Id, branch.TimeZoneId,
-                        RecipientKind.EmployeeSubject, vehicle.ManagerExternalSubject,
-                        NotificationType.InspectionOverdue,
-                        $"Inspection overdue {vehicle.VehicleNo} {head.Name}",
-                        $"Inspection '{head.Name}' for {vehicle.VehicleNo} is overdue.", ct);
-                continue;
+                    await notifications.CreateAsync(branch.OrgUnitId, branch.Id, RecipientKind.EmployeeSubject,
+                        vehicle.ManagerExternalSubject, NotificationType.InspectionDue,
+                        $"Inspection due {vehicle.VehicleNo} {head.Name}",
+                        $"Inspection '{head.Name}' for {vehicle.VehicleNo} is due {dueDate:yyyy-MM-dd}.", ct);
             }
-
-            var dueDate = await ResolveDueDateAsync(vehicle.Id, head, today, ct);
-            var schedule = new VehicleInspectionSchedule
-            {
-                OrgUnitId = branch.OrgUnitId,
-                VehicleId = vehicle.Id,
-                InspectionHeadId = head.Id,
-                Amount = 0m,
-                DueDate = dueDate,
-                Mode = PaymentMethod.EnricherAiPay,
-                ServiceStatus = ServiceStatusEnum.Pending,
-            };
-            db.VehicleInspectionSchedules.Add(schedule);
-            schedules.Add(schedule);
-
-            if (vehicle.ManagerExternalSubject is not null)
-                await notifications.CreateAsync(branch.OrgUnitId, branch.Id, RecipientKind.EmployeeSubject,
-                    vehicle.ManagerExternalSubject, NotificationType.InspectionDue,
-                    $"Inspection due {vehicle.VehicleNo} {head.Name}",
-                    $"Inspection '{head.Name}' for {vehicle.VehicleNo} is due {dueDate:yyyy-MM-dd}.", ct);
-        }
 
         await db.SaveChangesAsync(ct);
     }

@@ -1,5 +1,5 @@
 using System;
-using Shared.Core.Domains;
+using Shared.Core;
 
 namespace IMS.CoreEntities
 {

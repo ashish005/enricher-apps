@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using Shared.Core.Domains;
+using Shared.Core;
 
 namespace TMS.DomainEntities;
 

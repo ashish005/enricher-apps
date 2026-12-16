@@ -1,6 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
-using Shared.Core.Domains;
+using Shared.Core;
 using IMS.Enums;
 namespace IMS.CoreEntities
 {

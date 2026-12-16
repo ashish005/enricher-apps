@@ -14,7 +14,9 @@ public abstract class ResilientWorker(IServiceScopeFactory scopeFactory, ILogger
     private int _consecutiveFailures;
     private DateTimeOffset _lastSuccessfulRun = DateTimeOffset.MinValue;
 
+    protected abstract string WorkerName { get; }
     protected abstract TimeSpan PollInterval { get; }
+    protected virtual int BatchSize => 50;
 
     protected abstract Task ExecuteCycleAsync(IServiceProvider services, CancellationToken cancellationToken);
 
@@ -26,15 +28,14 @@ public abstract class ResilientWorker(IServiceScopeFactory scopeFactory, ILogger
 
     public override async Task StopAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("{Worker} stopping...", GetType().Name);
+        _logger.LogInformation("{Worker} stopping...", WorkerName);
         await OnWorkerStoppingAsync(cancellationToken);
         await base.StopAsync(cancellationToken);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        var workerName = GetType().Name;
-        _logger.LogInformation("{Worker} started", workerName);
+        _logger.LogInformation("{Worker} started", WorkerName);
 
         try
         {
@@ -63,14 +64,14 @@ public abstract class ResilientWorker(IServiceScopeFactory scopeFactory, ILogger
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
-                    _logger.LogInformation("{Worker} cancellation requested, shutting down", workerName);
+                    _logger.LogInformation("{Worker} cancellation requested, shutting down", WorkerName);
                     break;
                 }
                 catch (Exception ex)
                 {
                     lastError = ex;
                     _consecutiveFailures++;
-                    _logger.LogError(ex, "{Worker} cycle failed (attempt {Attempt})", workerName, _consecutiveFailures);
+                    _logger.LogError(ex, "{Worker} cycle failed (attempt {Attempt})", WorkerName, _consecutiveFailures);
                     await OnCycleFailedAsync(ex, stoppingToken);
                 }
 
@@ -83,7 +84,7 @@ public abstract class ResilientWorker(IServiceScopeFactory scopeFactory, ILogger
         }
         finally
         {
-            _logger.LogInformation("{Worker} stopped", workerName);
+            _logger.LogInformation("{Worker} stopped", WorkerName);
         }
     }
 

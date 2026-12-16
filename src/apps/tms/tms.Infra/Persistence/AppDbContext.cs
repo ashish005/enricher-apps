@@ -1,10 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Shared.Core;
 using Shared.Infra;
 using Shared.Infra.Persistence.DbContext.Helper;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
-using Shared.Core.Entities;
+
 
 namespace Tms.Infra.Persistence;
 

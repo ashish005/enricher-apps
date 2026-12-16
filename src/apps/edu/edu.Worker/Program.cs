@@ -8,7 +8,6 @@ builder.Services.RegisterSharedWorkerServices(builder.Configuration, builder.Env
 builder.Services.RegisterEduInfraDbContext(builder.Configuration);
 builder.Services.RegisterEduBalServices(builder.Configuration);
 
-builder.Services.AddHostedService<EduWorker>();
 builder.Services.AddHostedService<EduSeedProcessorWorker>();
 
 var app = builder.Build();

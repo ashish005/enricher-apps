@@ -2,7 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Shared.Core.Entities;
+
+using Shared.Core;
 using Shared.Infra;
 using Shared.Infra.Services;
 
@@ -61,7 +62,7 @@ public abstract class OutboxProcessor<TDbContext, TPayload>(
                 {
                     var messages = await db.Set<OutboxMessage>()
                         .Where(m => m.Destination == Destination
-                            && m.Status == Shared.Core.Entities.OutboxStatus.Pending
+                            && m.Status == OutboxStatus.Pending
                             && (m.NextRetryAt == null || m.NextRetryAt <= now))
                         .OrderBy(m => m.Priority)
                         .ThenBy(m => m.CreatedAt)
@@ -74,20 +75,20 @@ public abstract class OutboxProcessor<TDbContext, TPayload>(
                     foreach (var message in messages)
                     {
                         try
-                        {
-                            var payload = System.Text.Json.JsonSerializer.Deserialize<TPayload>(message.Payload);
-                            if (payload is null)
                             {
-                                message.Status = Shared.Core.Entities.OutboxStatus.DeadLetter;
-                                message.ErrorMessage = $"Failed to deserialize {typeof(TPayload).Name}";
-                                await db.SaveChangesAsync(ct);
-                                continue;
-                            }
+                                var payload = System.Text.Json.JsonSerializer.Deserialize<TPayload>(message.Payload);
+                                if (payload is null)
+                                {
+                                    message.Status = OutboxStatus.DeadLetter;
+                                    message.ErrorMessage = $"Failed to deserialize {typeof(TPayload).Name}";
+                                    await db.SaveChangesAsync(ct);
+                                    continue;
+                                }
 
                             tenant.Clear();
                             await ProcessAsync(services, payload, message, ct);
 
-                            message.Status = Shared.Core.Entities.OutboxStatus.Published;
+                            message.Status = OutboxStatus.Published;
                             message.ProcessedAt = DateTimeOffset.UtcNow;
                             await db.SaveChangesAsync(ct);
 
@@ -105,13 +106,13 @@ public abstract class OutboxProcessor<TDbContext, TPayload>(
 
                             if (message.RetryCount >= MaxRetries)
                             {
-                                message.Status = Shared.Core.Entities.OutboxStatus.DeadLetter;
+                                message.Status = OutboxStatus.DeadLetter;
                                 Logger.LogError(ex, "Outbox message {MessageId} for {Destination} failed after {RetryCount} retries; dead-lettered",
                                     message.Id, Destination, message.RetryCount);
                             }
                             else
                             {
-                                message.Status = Shared.Core.Entities.OutboxStatus.Failed;
+                                message.Status = OutboxStatus.Failed;
                                 var delayMinutes = BaseRetryDelayMinutes * (int)Math.Pow(2, message.RetryCount - 1);
                                 message.NextRetryAt = now.AddMinutes(delayMinutes);
                                 Logger.LogWarning(ex, "Outbox message {MessageId} for {Destination} failed; retry {RetryCount}/{MaxRetries} in {DelayMinutes}min",

@@ -1,1 +1,1 @@
-global using Shared.Core.Domains;
+global using Shared.Core;

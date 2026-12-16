@@ -1,4 +1,4 @@
-namespace Shared.Core;
+namespace Shared.Core.Enums;
 
 
 
@@ -52,6 +52,22 @@ public enum NotificationFailureType
     RateLimited = 3,
     InvalidRecipient = 4,
     ProviderUnavailable = 5
+}
+
+public enum MessagePriority
+{
+    Low = 1,
+    Normal = 2,
+    High = 3,
+    Critical = 4
+}
+
+/// <summary>Payment method for transactions.</summary>
+public enum PaymentMethod
+{
+    Cash = 1,
+    Online = 2,
+    EnricherAiPay = 3
 }
 
 public enum MessageTransport

@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using Shared.Core.Domains;
+using Shared.Core;
 
 namespace TMS.DomainEntities
 {
-    public class RideBookingType: OrgEntityAudit
+    public class RideBookingType : OrgEntityAudit
     {
         public int Id { get; set; }
         public string Name { get; set; } = null!;
-   }
+    }
 }

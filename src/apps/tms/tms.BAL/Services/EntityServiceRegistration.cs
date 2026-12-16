@@ -1,7 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Core;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
-using Shared.Core.Entities;
+
 
 namespace Tms.BAL.Services;
 

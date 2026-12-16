@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Shared.Core.Enums;
+using Shared.Core;
 using Shared.Infra;
 using TMS.DomainEntities;
 using TMS.Enums;
@@ -60,10 +60,15 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
             .OrderBy(m => m.Name)
             .Select(m => new
             {
-                id = m.Id.ToString(), name = m.Name,
-                fuelTypeId = m.FuelTypeId, manufactureId = m.ManufactureId, vehicleTypeId = m.VehicleTypeId,
+                id = m.Id.ToString(),
+                name = m.Name,
+                fuelTypeId = m.FuelTypeId,
+                manufactureId = m.ManufactureId,
+                vehicleTypeId = m.VehicleTypeId,
                 mileage = m.Mileage,
-                fuelTypeName = m.FuelType.Name, manufactureName = m.Manufacture.Name, vehicleTypeName = m.VehicleType.Name,
+                fuelTypeName = m.FuelType.Name,
+                manufactureName = m.Manufacture.Name,
+                vehicleTypeName = m.VehicleType.Name,
             })
             .ToListAsync(ct);
         var fuelTypes = await NamesAsync(db.FuelTypes, ct);
@@ -78,9 +83,18 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
         return RequestResponse.Ok(data: new
         {
-            contractors, contractTypes, models, fuelTypes, plans, reportTypes,
-            insuranceCompanies, insuranceTypes, mileageTypes, inspectionFrequencies,
-            inspectionStatuses, serviceStatuses,
+            contractors,
+            contractTypes,
+            models,
+            fuelTypes,
+            plans,
+            reportTypes,
+            insuranceCompanies,
+            insuranceTypes,
+            mileageTypes,
+            inspectionFrequencies,
+            inspectionStatuses,
+            serviceStatuses,
         });
     }
 
@@ -109,7 +123,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
     }
 
     private static async Task<List<object>> NamesAsync<T>(IQueryable<T> set, CancellationToken ct)
-        where T : Shared.Core.Domains.OrgEntityAudit
+        where T : Shared.Core.OrgEntityAudit
     {
         var rows = await set.AsNoTracking()
             .Where(e => !e.IsDeleted)

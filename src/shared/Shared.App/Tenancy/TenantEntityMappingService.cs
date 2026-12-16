@@ -2,7 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Shared.Core.Entities;
+
+using Shared.Core;
 using Shared.Infra;
 using Shared.Infra.EnricherAi;
 

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Shared.Core.Enums;
+
 namespace Shared.Core;
 
 public sealed record OrgMemberSeedDefinition

@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using DbCtx = Microsoft.EntityFrameworkCore.DbContext;
 using Microsoft.EntityFrameworkCore.Diagnostics;
-using Shared.Core.Domains;
+using Shared.Core;
 namespace Shared.Infra.Persistence.DbContext.Interceptors;
+
 public sealed class AuditInterceptor(ITenantContext tenantContext) : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)

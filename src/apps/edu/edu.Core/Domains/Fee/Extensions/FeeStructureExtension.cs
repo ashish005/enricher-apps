@@ -5,7 +5,7 @@ using System.Linq.Expressions;
 using System.Threading.Tasks;
 using System.Globalization;
 
-using Shared.Core.Domains;
+using Shared.Core;
 using IMS.CoreEntities;
 using IMS.Enums;
 namespace IMS.CoreEntities;

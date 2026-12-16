@@ -163,14 +163,6 @@ public enum RetryPolicyType
     Timeout = 8
 }
 
-public enum OutboxStatus
-{
-    None = 0,
-    Published = 3,
-    Failed = 4,
-    DeadLetter = 5
-}
-
 public enum InboxStatus
 {
     None = 0,

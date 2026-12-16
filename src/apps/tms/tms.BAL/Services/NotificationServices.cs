@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Shared.Core;
 using Shared.Infra;
 using TMS.DomainEntities;
 using TMS.Enums;
 using Tms.Infra.Persistence;
-using Shared.Core.Entities;
+
 
 namespace Tms.BAL.Services;
 

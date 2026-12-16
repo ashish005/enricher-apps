@@ -1,19 +1,13 @@
 namespace Shared.Core;
 
+using Shared.Core.Enums;
+
 public enum MessageProcessingResult
 {
     Success = 1,
     Retry = 2,
     DeadLetter = 3,
     Ignore = 4
-}
-
-public enum MessagePriority
-{
-    Low = 1,
-    Normal = 2,
-    High = 3,
-    Critical = 4
 }
 
 public enum MessageActorType

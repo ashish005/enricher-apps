@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Storage;
-using Shared.Core.Entities;
+
 using Shared.Infra.Persistence.DbContext.Helper;
 namespace Shared.Infra.Persistence.DbContext;
 
