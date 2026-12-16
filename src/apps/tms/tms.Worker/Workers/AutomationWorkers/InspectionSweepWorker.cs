@@ -5,6 +5,7 @@ using TMS.DomainEntities;
 using Tms.BAL.Services;
 using Shared.Core.Entities;
 namespace Tms.Worker.Workers;
+
 /// <summary>
 /// Inspection schedule sweep (Phase 6d.1): generates missing Pending schedules for
 /// active vehicles × fuel-applicable recurring heads (certificate-anchored dues) and
@@ -13,9 +14,11 @@ namespace Tms.Worker.Workers;
 /// </summary>
 public sealed class InspectionSweepWorker(
     IServiceScopeFactory scopeFactory, ILogger<InspectionSweepWorker> logger, IConfiguration configuration)
-    : TenantBranchWorkerBase(scopeFactory, logger)
+    : TenantBranchWorkerBase(scopeFactory, logger, configuration)
 {
-    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(60);
+    protected override string WorkerName => nameof(InspectionSweepWorker);
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.GetValue("Worker__InspectionSweepMinutes", 60));
+    protected override int BatchSize => configuration.GetValue("Worker__InspectionSweepBatchSize", 50);
 
     protected override async Task ExecuteForBranchAsync(IServiceProvider services, OrgBranch branch, CancellationToken ct)
         => await services.GetRequiredService<IInspectionService>().SweepAsync(branch, ct);

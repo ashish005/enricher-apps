@@ -12,9 +12,11 @@ namespace Tms.Worker.Workers;
 /// </summary>
 public sealed class AccountSyncWorker(
     IServiceScopeFactory scopeFactory, ILogger<AccountSyncWorker> logger, IConfiguration configuration)
-    : TenantBranchWorkerBase(scopeFactory, logger)
+    : TenantBranchWorkerBase(scopeFactory, logger, configuration)
 {
-    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(1);
+    protected override string WorkerName => nameof(AccountSyncWorker);
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.GetValue("Worker__AccountSyncMinutes", 1));
+    protected override int BatchSize => configuration.GetValue("Worker__AccountSyncBatchSize", 50);
 
     protected override async Task ExecuteForBranchAsync(IServiceProvider services, OrgBranch branch, CancellationToken ct)
         => await services.GetRequiredService<IAccountSyncService>().SyncBranchAsync(branch, ct);

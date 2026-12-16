@@ -5,6 +5,7 @@ using TMS.DomainEntities;
 using Tms.BAL.Services;
 using Shared.Core.Entities;
 namespace Tms.Worker.Workers;
+
 /// <summary>
 /// Rental automation (Phase 6e): overdue flagging, daily late-fee accrual (capped),
 /// rolling/upfront lease installment generation, damage settlement recomputation and
@@ -12,9 +13,12 @@ namespace Tms.Worker.Workers;
 /// </summary>
 public sealed class RentalAutomationWorker(
     IServiceScopeFactory scopeFactory, ILogger<RentalAutomationWorker> logger, IConfiguration configuration)
-    : TenantBranchWorkerBase(scopeFactory, logger)
+    : TenantBranchWorkerBase(scopeFactory, logger, configuration)
 {
-    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(60);
+    protected override string WorkerName => nameof(RentalAutomationWorker);
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.GetValue("Worker__RentalAutomationMinutes", 60));
+    protected override int BatchSize => configuration.GetValue("Worker__RentalAutomationBatchSize", 50);
+
     protected override async Task ExecuteForBranchAsync(IServiceProvider services, OrgBranch branch, CancellationToken ct)
         => await services.GetRequiredService<IRentalAutomationService>().RunBranchAsync(branch, ct);
 }

@@ -9,6 +9,7 @@ builder.Services.RegisterTmsInfraDbContext(builder.Configuration);
 builder.Services.RegisterTmsBalServices(builder.Configuration);
 
 builder.Services.AddHostedService<AutoSeedWorker>();
+builder.Services.AddHostedService<TenantSeedWorker>();
 builder.Services.AddHostedService<AccountSyncWorker>();
 builder.Services.AddHostedService<InspectionSweepWorker>();
 builder.Services.AddHostedService<PayoutWorker>();

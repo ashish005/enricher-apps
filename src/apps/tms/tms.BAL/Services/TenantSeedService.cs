@@ -56,8 +56,8 @@ public sealed class TenantSeedService(
         if (country is null)
         {
             logger.LogWarning("Seed deferred: unknown country {CountryId} for branch {BranchId}", branch.CountryId, branch.Id);
-            branch.SeedStatus = "UnknownCountry";
-            await db.SaveChangesAsync(ct);
+            // branch.SeedStatus = "UnknownCountry";
+            // await db.SaveChangesAsync(ct);
             return;
         }
 
