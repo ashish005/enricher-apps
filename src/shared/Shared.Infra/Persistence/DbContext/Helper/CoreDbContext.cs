@@ -23,8 +23,10 @@ public partial class CoreDbContext : DbCtx
     public DbSet<OrgUser> OrgUsers => Set<OrgUser>();
     public DbSet<OrgMember> OrgMembers => Set<OrgMember>();
 
-    // Outbox pattern — single table for all outbox messages across the app
+    // Messaging — outbox (producer side), inbox (consumer dedup), routes (DB-driven dispatch)
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+    public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
+    public DbSet<MessageRoute> MessageRoutes => Set<MessageRoute>();
 
     /// <summary>
     /// Exposes the tenant context for the model cache key factory.
@@ -65,12 +67,39 @@ public partial class CoreDbContext : DbCtx
         builder.Entity<OutboxMessage>(e =>
         {
             e.HasKey(x => x.Id);
-            e.HasIndex(x => new { x.Destination, x.Status, x.NextRetryAt, x.Priority, x.CreatedAt })
-                .HasDatabaseName("IX_OutboxMessages_FetchPending");
+            e.HasIndex(x => new { x.Status, x.NextRetryAt, x.LockedUntil, x.Priority, x.CreatedAt })
+                .HasDatabaseName("IX_OutboxMessages_ClaimPending");
+            e.HasIndex(x => x.Destination)
+                .HasDatabaseName("IX_OutboxMessages_Destination");
+            e.HasIndex(x => x.IdempotencyKey)
+                .IsUnique()
+                .HasFilter("\"IdempotencyKey\" IS NOT NULL")
+                .HasDatabaseName("UX_OutboxMessages_IdempotencyKey");
             e.Property(x => x.Payload).HasColumnType("jsonb");
             e.Property(x => x.Status)
                 .HasDefaultValue(OutboxStatus.Pending)
                 .HasSentinel(OutboxStatus.None);
+        });
+
+        // InboxMessage configuration — the dedup unique index is what makes TryClaimAsync atomic.
+        builder.Entity<InboxMessage>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.MessageId, x.Consumer })
+                .IsUnique()
+                .HasDatabaseName("UX_InboxMessages_Dedup");
+            e.HasIndex(x => new { x.Status, x.LockedUntil })
+                .HasDatabaseName("IX_InboxMessages_Reclaim");
+            e.Property(x => x.MessageType).HasMaxLength(400);
+            e.Property(x => x.Consumer).HasMaxLength(200);
+        });
+
+        // MessageRoute configuration
+        builder.Entity<MessageRoute>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => new { x.MessageType, x.Direction, x.Enabled })
+                .HasDatabaseName("IX_MessageRoutes_Resolve");
         });
     }
 

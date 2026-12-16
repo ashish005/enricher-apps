@@ -1,20 +1,6 @@
 namespace Shared.Core;
 
 
-
-public enum MessageProvider
-{
-    Background,
-    Kafka,
-    AwsSnsSqs
-}
-
-public enum MessageDirection
-{
-    Publish,
-    Consume
-}
-
 public enum NotificationChannelEnum
 {
     Email = 1,
@@ -52,14 +38,6 @@ public enum NotificationFailureType
     RateLimited = 3,
     InvalidRecipient = 4,
     ProviderUnavailable = 5
-}
-
-public enum MessagePriority
-{
-    Low = 1,
-    Normal = 2,
-    High = 3,
-    Critical = 4
 }
 
 /// <summary>Payment method for transactions.</summary>

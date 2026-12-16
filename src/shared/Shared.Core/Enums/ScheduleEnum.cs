@@ -163,12 +163,4 @@ public enum RetryPolicyType
     Timeout = 8
 }
 
-public enum InboxStatus
-{
-    None = 0,
-    Received = 1,
-    Processing = 2,
-    Processed = 3,
-    Failed = 4,
-    DeadLetter = 5
-}
+
