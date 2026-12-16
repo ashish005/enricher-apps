@@ -24,6 +24,15 @@ public enum VerificationMethod
     Biometric = 5      // Biometric/fingerprint match
 }
 
+/// <summary>Document verification status.</summary>
+public enum VerificationDocumentStatus
+{
+    Pending = 1,
+    Verified = 2,
+    Rejected = 3,
+    Expired = 4
+}
+
 public enum DocumentStatus
 {
     Uploaded = 1,

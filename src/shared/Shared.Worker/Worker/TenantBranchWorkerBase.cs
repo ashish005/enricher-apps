@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 using Shared.Core;
-using Shared.Core.Enums;
 using Shared.Infra;
 using Shared.Infra.Services;
 

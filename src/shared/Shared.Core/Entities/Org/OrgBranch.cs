@@ -20,21 +20,21 @@ public class OrgBranch : BaseEntityAudit
     public bool SeedApplied { get; set; }
     public DateTimeOffset? SeedAppliedAt { get; set; }
     public SeedStatus SeedStatusEnum { get; set; } = SeedStatus.None;
-    public string? SeedStatus { get; set; }
+    public string? Status { get; set; }
     public DateTimeOffset? SeedRequestedAt { get; set; }
     public DateTimeOffset? SeedNextAttemptAt { get; set; }
 
     public void MarkSeedQueued(DateTimeOffset now)
     {
         SeedStatusEnum = SeedStatus.Queued;
-        SeedStatus = "Queued";
+        Status = "Queued";
         SeedNextAttemptAt = now.AddMinutes(2);
     }
 
     public void MarkSeedPending(DateTimeOffset now)
     {
         SeedStatusEnum = SeedStatus.Pending;
-        SeedStatus = "Pending";
+        Status = "Pending";
         SeedRequestedAt = now;
         SeedNextAttemptAt = null;
     }
@@ -44,29 +44,21 @@ public class OrgBranch : BaseEntityAudit
         SeedApplied = true;
         SeedAppliedAt = now;
         SeedStatusEnum = SeedStatus.Seeded;
-        SeedStatus = "Seeded";
+        Status = "Seeded";
         SeedNextAttemptAt = null;
     }
 
     public void MarkSeedFailed(DateTimeOffset now, TimeSpan retryDelay)
     {
         SeedStatusEnum = SeedStatus.SeedFailed;
-        SeedStatus = "SeedFailed";
+        Status = "Seed Failed";
         SeedNextAttemptAt = now.Add(retryDelay);
-    }
-
-    public void MarkUnknownCountry()
-    {
-        SeedStatusEnum = SeedStatus.UnknownCountry;
-        SeedStatus = "UnknownCountry";
-        SeedApplied = true;
-        SeedNextAttemptAt = null;
     }
 
     public void MarkDisabled()
     {
         SeedStatusEnum = SeedStatus.Disabled;
-        SeedStatus = "Disabled";
+        Status = "Disabled";
         SeedNextAttemptAt = null;
     }
 }

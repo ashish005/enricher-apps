@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using Shared.Core;
-using Shared.Core.Enums;
 using TMS.Enums;
 
 namespace TMS.DomainEntities;

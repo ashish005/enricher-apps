@@ -1,6 +1,5 @@
+using Shared.Core;
 namespace Shared.Infra.Messaging;
-
-using Shared.Core.Enums;
 
 public sealed record MessageRoutingContext(Type MessageType);
 public sealed record MessageRouteDecision(MessageProvider Provider, string? Destination, int MaxAttempts);

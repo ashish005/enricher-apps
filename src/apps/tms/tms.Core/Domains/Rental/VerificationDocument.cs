@@ -34,7 +34,7 @@ public class VerificationDocument : OrgEntityAudit
     public bool OtpVerified { get; set; }
     public DateTimeOffset? OtpVerifiedAt { get; set; }
 
-    public DocumentStatus Status { get; set; } = DocumentStatus.Pending;
+    public VerificationDocumentStatus Status { get; set; } = VerificationDocumentStatus.Pending;
 
     /// <summary>Verified by (staff external subject or "system").</summary>
     [StringLength(100)]

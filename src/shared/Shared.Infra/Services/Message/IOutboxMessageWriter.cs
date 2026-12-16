@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Core.Enums;
 
 namespace Shared.Infra.Services;
 

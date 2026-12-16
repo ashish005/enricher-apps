@@ -216,14 +216,7 @@ public enum ReferralStatus
     Expired = 4
 }
 
-/// <summary>Document verification status.</summary>
-public enum DocumentStatus
-{
-    Pending = 1,
-    Verified = 2,
-    Rejected = 3,
-    Expired = 4
-}
+
 
 // ==================== Lease / Notification Enums ====================
 
