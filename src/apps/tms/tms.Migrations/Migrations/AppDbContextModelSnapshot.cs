@@ -23,7 +23,7 @@ namespace TMS.Migrations.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Shared.Core.Entities.DocumentType", b =>
+            modelBuilder.Entity("Shared.Core.DocumentType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -92,11 +92,14 @@ namespace TMS.Migrations.Migrations
                     b.ToTable("DocumentTypes", "tms");
                 });
 
-            modelBuilder.Entity("Shared.Core.Entities.OrgBranch", b =>
+            modelBuilder.Entity("Shared.Core.OrgBranch", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("ApplyDemoSeed")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("CountryId")
                         .HasColumnType("integer");
@@ -132,9 +135,17 @@ namespace TMS.Migrations.Migrations
                     b.Property<DateTimeOffset?>("SeedAppliedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("SeedStatus")
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
+                    b.Property<DateTimeOffset?>("SeedNextAttemptAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("SeedRequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("SeedStatusEnum")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .HasColumnType("text");
 
                     b.Property<string>("TimeZoneId")
                         .HasMaxLength(100)
@@ -149,7 +160,7 @@ namespace TMS.Migrations.Migrations
                     b.ToTable("OrgBranches", "tms");
                 });
 
-            modelBuilder.Entity("Shared.Core.Entities.OrgMember", b =>
+            modelBuilder.Entity("Shared.Core.OrgMember", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -188,7 +199,7 @@ namespace TMS.Migrations.Migrations
                     b.ToTable("OrgMembers", "tms");
                 });
 
-            modelBuilder.Entity("Shared.Core.Entities.OrgUnit", b =>
+            modelBuilder.Entity("Shared.Core.OrgUnit", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -205,7 +216,7 @@ namespace TMS.Migrations.Migrations
                     b.ToTable("OrgUnits", "tms");
                 });
 
-            modelBuilder.Entity("Shared.Core.Entities.OrgUser", b =>
+            modelBuilder.Entity("Shared.Core.OrgUser", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -232,6 +243,73 @@ namespace TMS.Migrations.Migrations
                         .IsUnique();
 
                     b.ToTable("OrgUsers", "tms");
+                });
+
+            modelBuilder.Entity("Shared.Core.OutboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Destination")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MessageType")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset?>("NextRetryAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Destination", "Status", "NextRetryAt", "Priority", "CreatedAt")
+                        .HasDatabaseName("IX_OutboxMessages_FetchPending");
+
+                    b.ToTable("OutboxMessages", "tms");
                 });
 
             modelBuilder.Entity("TMS.DomainEntities.ContractType", b =>
@@ -4157,7 +4235,7 @@ namespace TMS.Migrations.Migrations
 
             modelBuilder.Entity("TMS.DomainEntities.Rental.ServiceLocation", b =>
                 {
-                    b.HasOne("Shared.Core.Entities.OrgBranch", null)
+                    b.HasOne("Shared.Core.OrgBranch", null)
                         .WithMany()
                         .HasForeignKey("OrgBranchId")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -4166,7 +4244,7 @@ namespace TMS.Migrations.Migrations
 
             modelBuilder.Entity("TMS.DomainEntities.Rental.VerificationDocument", b =>
                 {
-                    b.HasOne("Shared.Core.Entities.DocumentType", "DocumentType")
+                    b.HasOne("Shared.Core.DocumentType", "DocumentType")
                         .WithMany()
                         .HasForeignKey("DocumentTypeId")
                         .OnDelete(DeleteBehavior.Restrict)

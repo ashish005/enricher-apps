@@ -68,7 +68,9 @@ public partial class CoreDbContext : DbCtx
             e.HasIndex(x => new { x.Destination, x.Status, x.NextRetryAt, x.Priority, x.CreatedAt })
                 .HasDatabaseName("IX_OutboxMessages_FetchPending");
             e.Property(x => x.Payload).HasColumnType("jsonb");
-            e.Property(x => x.Status).HasDefaultValue(OutboxStatus.Pending);
+            e.Property(x => x.Status)
+                .HasDefaultValue(OutboxStatus.Pending)
+                .HasSentinel(OutboxStatus.None);
         });
     }
 
