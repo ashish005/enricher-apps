@@ -1,8 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using Shared.Core.Domains;
-using Shared.Core.Enums;
 
-namespace Shared.Core.Entities;
+namespace Shared.Core;
 
 /// <summary>
 /// Document type master data for verification workflows (shared master — any

@@ -1,4 +1,4 @@
-namespace Shared.Core.Domains.Messaging;
+namespace Shared.Core;
 
 public enum MessageProcessingResult
 {
@@ -44,4 +44,4 @@ public sealed record MessageEnvelope<T>(
     Guid? UserId,
     string? CorrelationId,
     string? CausationId
-): MessageEnvelopeBase(MessageId, MessageType, OrgId, OrgBranchId, Priority, ActorType, UserId, CorrelationId, CausationId);
+) : MessageEnvelopeBase(MessageId, MessageType, OrgId, OrgBranchId, Priority, ActorType, UserId, CorrelationId, CausationId);

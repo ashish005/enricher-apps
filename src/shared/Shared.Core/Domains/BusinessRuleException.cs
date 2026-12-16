@@ -1,5 +1,4 @@
-namespace Shared.Core.Domains;
-
+namespace Shared.Core;
 /// <summary>
 /// A request broke a business rule. Unlike other exceptions, its message is written for end users
 /// and is returned to the client as-is, so never put internal details in it.

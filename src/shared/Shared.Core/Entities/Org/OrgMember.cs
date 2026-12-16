@@ -1,6 +1,4 @@
-using Shared.Core.Domains;
-
-namespace Shared.Core.Entities;
+namespace Shared.Core;
 
 /// <summary>
 /// Local org-membership projection: links an internal <see cref="OrgUser"/> to an

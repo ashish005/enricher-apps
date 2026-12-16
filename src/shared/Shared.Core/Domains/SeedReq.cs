@@ -1,3 +1,5 @@
+namespace Shared.Core;
+
 public class SeedReq
 {
     public Guid OrgId { get; set; }

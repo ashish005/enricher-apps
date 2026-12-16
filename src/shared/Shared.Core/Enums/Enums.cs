@@ -1,14 +1,6 @@
-namespace Shared.Core.Enums;
+namespace Shared.Core;
 
-public enum DocumentStatus
-{ 
-    Uploaded = 1,
-    Queued = 2,
-    Processing = 3,
-    Processed = 4,
-    Completed = 5,
-    Failed = 6
-}
+
 
 public enum MessageProvider
 {
@@ -60,14 +52,6 @@ public enum NotificationFailureType
     RateLimited = 3,
     InvalidRecipient = 4,
     ProviderUnavailable = 5
-}
-
-public enum MessagePriority
-{
-    Low = 1,
-    Normal = 2,
-    High = 3,
-    Critical = 4
 }
 
 public enum MessageTransport

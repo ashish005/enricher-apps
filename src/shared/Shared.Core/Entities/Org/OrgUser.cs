@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace Shared.Core.Entities;
+namespace Shared.Core;
 
 public class OrgUser
 {

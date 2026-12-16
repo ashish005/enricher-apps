@@ -1,10 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Shared.Core.Domains;
 
-namespace Shared.Core.Entities;
+namespace Shared.Core;
 
-public class OutboxMessage : OrgBranchEntityAudit
+public class OutboxMessage : BaseEntityAudit
 {
     public Guid Id { get; set; }
 

@@ -1,6 +1,7 @@
-namespace Shared.Core.Entities;
+using System.ComponentModel.DataAnnotations;
+namespace Shared.Core;
 
-public class SeedExtension : BaseEntityAudit
+public abstract class SeedExtension : BaseEntityAudit
 {
     public bool SeedApplied { get; set; }
     public DateTimeOffset? SeedAppliedAt { get; set; }

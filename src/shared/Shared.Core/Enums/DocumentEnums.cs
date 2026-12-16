@@ -1,4 +1,4 @@
-namespace Shared.Core.Enums;
+namespace Shared.Core;
 
 /// <summary>Generic document category for KYC. Not country-specific —
 /// countries map their documents (Aadhaar, SSN, NRIC...) into these categories.</summary>
@@ -22,4 +22,14 @@ public enum VerificationMethod
     ApiLookup = 3,     // Third-party API verification (e.g., PAN/DL registry)
     ManualReview = 4,  // Staff reviews uploaded photos/documents
     Biometric = 5      // Biometric/fingerprint match
+}
+
+public enum DocumentStatus
+{
+    Uploaded = 1,
+    Queued = 2,
+    Processing = 3,
+    Processed = 4,
+    Completed = 5,
+    Failed = 6
 }

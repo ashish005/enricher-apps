@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Shared.Core.Enums;
-namespace Shared.Core.Domains;
+namespace Shared.Core;
+
 public sealed record OrgMemberSeedDefinition
 {
     public required string ExternalSubject { get; init; }

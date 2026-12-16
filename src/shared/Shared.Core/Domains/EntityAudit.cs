@@ -1,4 +1,5 @@
-namespace Shared.Core.Domains;
+
+namespace Shared.Core;
 
 public abstract class BaseEntityAudit
 {

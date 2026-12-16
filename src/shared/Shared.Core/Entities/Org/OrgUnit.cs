@@ -1,4 +1,4 @@
-namespace Shared.Core.Entities;
+namespace Shared.Core;
 
 public class OrgUnit
 {
