@@ -1,4 +1,4 @@
-namespace Shared.Core.Enums;
+namespace Shared.Core;
 
 public enum FrequencyMasterType
 {

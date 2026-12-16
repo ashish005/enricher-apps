@@ -32,17 +32,17 @@ public sealed class PayoutWorker(
         var db = services.GetRequiredService<AppDbContext>();
         var tenant = services.GetRequiredService<ITenantContext>();
         var timeService = services.GetRequiredService<ITimeZoneService>();
-        
+
         var branches = await db.OrgBranches
-            .Where(b => !b.IsDeleted && b.SeedStatusEnum == BranchSeedStatus.Seeded)
+            .Where(b => !b.IsDeleted && b.SeedStatusEnum == SeedStatus.Seeded)
             .ToListAsync<OrgBranch>(ct);
-            
+
         foreach (var branch in branches)
         {
             tenant.Clear();
             tenant.SetSystemForTenantContext(branch.OrgUnitId, branch.Id, RoboUser.UserId);
             tenant.SetLocationContext(branch.CountryId, branch.TimeZoneId);
-            
+
             try
             {
                 await services.GetRequiredService<IPayoutService>().CalculateForBranchAsync(branch, ct);

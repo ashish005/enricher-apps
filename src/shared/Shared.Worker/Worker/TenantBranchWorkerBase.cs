@@ -42,7 +42,7 @@ public abstract class TenantBranchWorkerBase<TDbContext>(
     protected virtual TimeSpan RetryDelay => TimeSpan.FromMinutes(10);
 
     /// <summary>Target seed status to process (e.g., Pending).</summary>
-    protected abstract BranchSeedStatus TargetSeedStatus { get; }
+    protected abstract SeedStatus TargetSeedStatus { get; }
 
     /// <summary>Process a single branch. Implement business logic here.</summary>
     protected abstract Task ProcessBranchAsync(IServiceProvider services, OrgBranch branch, CancellationToken ct);

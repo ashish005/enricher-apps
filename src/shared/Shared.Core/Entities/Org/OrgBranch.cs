@@ -20,21 +20,21 @@ public class OrgBranch : BaseEntityAudit
 
     public bool SeedApplied { get; set; }
     public DateTimeOffset? SeedAppliedAt { get; set; }
-    public BranchSeedStatus SeedStatusEnum { get; set; } = BranchSeedStatus.None;
+    public SeedStatus SeedStatusEnum { get; set; } = SeedStatus.None;
     public string? SeedStatus { get; set; }
     public DateTimeOffset? SeedRequestedAt { get; set; }
     public DateTimeOffset? SeedNextAttemptAt { get; set; }
 
     public void MarkSeedQueued(DateTimeOffset now)
     {
-        SeedStatusEnum = BranchSeedStatus.Queued;
+        SeedStatusEnum = SeedStatus.Queued;
         SeedStatus = "Queued";
         SeedNextAttemptAt = now.AddMinutes(2);
     }
 
     public void MarkSeedPending(DateTimeOffset now)
     {
-        SeedStatusEnum = BranchSeedStatus.Pending;
+        SeedStatusEnum = SeedStatus.Pending;
         SeedStatus = "Pending";
         SeedRequestedAt = now;
         SeedNextAttemptAt = null;
@@ -44,21 +44,21 @@ public class OrgBranch : BaseEntityAudit
     {
         SeedApplied = true;
         SeedAppliedAt = now;
-        SeedStatusEnum = BranchSeedStatus.Seeded;
+        SeedStatusEnum = SeedStatus.Seeded;
         SeedStatus = "Seeded";
         SeedNextAttemptAt = null;
     }
 
     public void MarkSeedFailed(DateTimeOffset now, TimeSpan retryDelay)
     {
-        SeedStatusEnum = BranchSeedStatus.SeedFailed;
+        SeedStatusEnum = SeedStatus.SeedFailed;
         SeedStatus = "SeedFailed";
         SeedNextAttemptAt = now.Add(retryDelay);
     }
 
     public void MarkUnknownCountry()
     {
-        SeedStatusEnum = BranchSeedStatus.UnknownCountry;
+        SeedStatusEnum = SeedStatus.UnknownCountry;
         SeedStatus = "UnknownCountry";
         SeedApplied = true;
         SeedNextAttemptAt = null;
@@ -66,8 +66,17 @@ public class OrgBranch : BaseEntityAudit
 
     public void MarkDisabled()
     {
-        SeedStatusEnum = BranchSeedStatus.Disabled;
+        SeedStatusEnum = SeedStatus.Disabled;
         SeedStatus = "Disabled";
         SeedNextAttemptAt = null;
     }
+}
+public enum SeedStatus
+{
+    None = 0,
+    Pending = 1,
+    Queued = 2,
+    Seeded = 3,
+    SeedFailed = 4,
+    Disabled = 6
 }
