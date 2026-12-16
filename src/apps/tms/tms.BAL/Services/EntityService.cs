@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Core;
 using Shared.Infra;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
-namespace Tms.BAL.Services;
+namespace TMS.BAL.Services;
 
 /// <summary>
 /// Tenant-scoped CRUD over an <see cref="OrgEntityAudit"/> entity. EF query filters

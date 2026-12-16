@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Shared.Infra;
 using TMS.DomainEntities.Rental;
-using Tms.BAL.Services;
+using TMS.BAL.Services;
 
-namespace Tms.Api.Controllers;
+namespace TMS.Api.Controllers;
 
 /// <summary>
 /// Rental payment reads + the single staff mutation: recording a cash settlement
@@ -30,7 +30,7 @@ public class RentalPaymentsController(
     [HttpPost("{id:int}/record-cash")]
     public async Task<ActionResult<RentalPayment>> RecordCash(int id, CancellationToken ct)
     {
-        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("tms.payments.record"))
+        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("TMS.payments.record"))
             return Forbid();
         try { return Ok(await payments.RecordCashAsync(id, ct)); }
         catch (InvalidOperationException ex) { return Conflict(ex.Message); }

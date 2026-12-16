@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
-namespace Tms.BAL.Seed;
+namespace TMS.BAL.Seed;
 
 /// <summary>
 /// Natural-key seeding primitives, shared by every seeder (DRY). Seed workers run

@@ -335,7 +335,7 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/apps/tms/tms.Api/tms.Api.csproj",
+        "${workspaceFolder}/src/apps/tms/TMS.Api/TMS.Api.csproj",
         "/nodeReuse:false"
       ],
       "problemMatcher": {
@@ -360,7 +360,7 @@
       "command": "dotnet",
       "args": [
         "build",
-        "${workspaceFolder}/src/apps/tms/tms.Worker/tms.Worker.csproj",
+        "${workspaceFolder}/src/apps/tms/TMS.Worker/TMS.Worker.csproj",
         "/nodeReuse:false"
       ],
       "problemMatcher": {

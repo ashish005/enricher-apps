@@ -4,7 +4,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace tms.Migrations.Migrations
+namespace TMS.Migrations.Migrations
 {
     /// <inheritdoc />
     public partial class _1_0_2 : Migration

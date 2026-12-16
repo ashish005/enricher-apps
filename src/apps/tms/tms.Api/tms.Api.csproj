@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
-    <ProjectReference Include="../tms.BAL/tms.BAL.csproj" />
+    <ProjectReference Include="../TMS.BAL/TMS.BAL.csproj" />
     <ProjectReference Include="../../../shared/Shared.App/Shared.App.csproj" />
     <ProjectReference Include="../../../shared/Shared.Infra/Shared.Infra.csproj" />
     <ProjectReference Include="../../../shared/Shared.Core/Shared.Core.csproj" />

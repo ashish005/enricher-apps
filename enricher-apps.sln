@@ -59,17 +59,17 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "hms.Migrations", "src\apps\
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tms", "tms", "{A9963493-FBD1-4C8F-9E1F-790EFF25FFE0}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "tms.Core", "src\apps\tms\tms.Core\tms.Core.csproj", "{51111111-1111-1111-1111-111111111101}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TMS.Core", "src\apps\tms\TMS.Core\TMS.Core.csproj", "{51111111-1111-1111-1111-111111111101}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "tms.BAL", "src\apps\tms\tms.BAL\tms.BAL.csproj", "{51111111-1111-1111-1111-111111111102}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TMS.BAL", "src\apps\tms\TMS.BAL\TMS.BAL.csproj", "{51111111-1111-1111-1111-111111111102}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "tms.Infra", "src\apps\tms\tms.Infra\tms.Infra.csproj", "{51111111-1111-1111-1111-111111111103}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TMS.Infra", "src\apps\tms\TMS.Infra\TMS.Infra.csproj", "{51111111-1111-1111-1111-111111111103}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "tms.Api", "src\apps\tms\tms.Api\tms.Api.csproj", "{51111111-1111-1111-1111-111111111104}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TMS.Api", "src\apps\tms\TMS.Api\TMS.Api.csproj", "{51111111-1111-1111-1111-111111111104}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "tms.Worker", "src\apps\tms\tms.Worker\tms.Worker.csproj", "{51111111-1111-1111-1111-111111111105}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TMS.Worker", "src\apps\tms\TMS.Worker\TMS.Worker.csproj", "{51111111-1111-1111-1111-111111111105}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "tms.Migrations", "src\apps\tms\tms.Migrations\tms.Migrations.csproj", "{51111111-1111-1111-1111-111111111106}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TMS.Migrations", "src\apps\tms\TMS.Migrations\TMS.Migrations.csproj", "{51111111-1111-1111-1111-111111111106}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

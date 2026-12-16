@@ -1,4 +1,4 @@
-namespace Tms.BAL.Services.Frontend;
+namespace TMS.BAL.Services.Frontend;
 
 /// <summary>
 /// Query-string contract shared by the cavu transportation grids

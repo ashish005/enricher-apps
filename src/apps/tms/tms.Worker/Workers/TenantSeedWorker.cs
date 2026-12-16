@@ -6,10 +6,10 @@ using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra;
 using Shared.Worker;
-using Tms.BAL.Services;
-using Tms.Infra.Persistence;
+using TMS.BAL.Services;
+using TMS.Infra.Persistence;
 
-namespace Tms.Worker.Workers;
+namespace TMS.Worker.Workers;
 
 /// <summary>
 /// Consumes TenantSeedReq from outbox and performs actual branch seeding.

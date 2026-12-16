@@ -3,10 +3,10 @@ using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra.EnricherAi;
 using TMS.DomainEntities;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
 
-namespace Tms.BAL.Services;
+namespace TMS.BAL.Services;
 
 /// <summary>
 /// Staff-captured account provisioning (Phase 6c): drivers, vehicle contractors and

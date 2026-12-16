@@ -3,9 +3,9 @@ using Shared.Core;
 using Shared.Infra;
 using TMS.DomainEntities;
 using TMS.Enums;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
-namespace Tms.BAL.Services.Frontend;
+namespace TMS.BAL.Services.Frontend;
 
 /// <summary>
 /// Read side of the cavu transportation portal contract: composite lookups

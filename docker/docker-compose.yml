@@ -77,7 +77,7 @@ services:
   tms-api:
     build:
       context: .
-      dockerfile: Services/tms/tms.Api/Dockerfile
+      dockerfile: Services/tms/TMS.Api/Dockerfile
     image: tms_api
     env_file:
       - .env.${ENVIRONMENT:-production}
@@ -91,7 +91,7 @@ services:
   tms-worker:
     build:
       context: .
-      dockerfile: Services/tms/tms.Worker/Dockerfile
+      dockerfile: Services/tms/TMS.Worker/Dockerfile
     image: tms_worker
     env_file:
       - .env.${ENVIRONMENT:-production}

@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Hosting;
 using Shared.Worker;
-using Tms.Worker.Workers;
+using TMS.Worker.Workers;
 
 var builder = Host.CreateApplicationBuilder(args);
 

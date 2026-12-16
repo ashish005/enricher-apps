@@ -1,14 +1,13 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Core.Enums;
 using Shared.Infra;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
-
-namespace Tms.BAL.Services;
+namespace TMS.BAL.Services;
 
 public sealed record CreateAgreementRequest(
     Guid RenterId, int RentalVehicleModelId, int RentalPlanId,

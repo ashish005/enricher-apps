@@ -29,8 +29,8 @@ SERVICES=(
   "rms:rms.Worker"
   "hms:hms.Api"
   "hms:hms.Worker"
-  "tms:tms.Api"
-  "tms:tms.Worker"
+  "tms:TMS.Api"
+  "tms:TMS.Worker"
   "enricher:Enricher.Api"
   "enricher:Enricher.Worker"
 )

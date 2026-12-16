@@ -17,7 +17,7 @@ Reference: the "Divine Mobility Services" EV Rental demo (meridian-9567.ai.studi
 ## Domain Map
 
 ```
-tms.Core/Domains/
+TMS.Core/Domains/
 ├── Rental/                      # NEW — vehicle-agnostic rental domain
 │   ├── ServiceLocation.cs       # OrgEntityAudit — hubs/branches (Koramangala, Airport, ...)
 │   ├── DocumentType.cs          # OrgEntityAudit — generic KYC doc master (shape defined by FieldSchema JSON)
@@ -35,7 +35,7 @@ tms.Core/Domains/
 └── Enums/TmsEnums.cs            # 15 rental enums appended
 ```
 
-`AppDbContext` (tms.Infra) registers 16 DbSets; `ApplyTenantQueryFilters` scopes every `OrgEntityAudit`/`OrgBranchEntityAudit` entity by `OrgUnitId` (+`OrgBranchId` for branch-level) automatically.
+`AppDbContext` (TMS.Infra) registers 16 DbSets; `ApplyTenantQueryFilters` scopes every `OrgEntityAudit`/`OrgBranchEntityAudit` entity by `OrgUnitId` (+`OrgBranchId` for branch-level) automatically.
 
 ## Entity Reference
 
@@ -154,16 +154,16 @@ tms.Core/Domains/
 
 ## Build Order (remaining work)
 
-1. **EF migration** in `tms.Migrations` for all Rental tables + Rider column additions
-2. **BAL services** (`tms.BAL`): `IRentalAgreementService`, `IRenterKycService`, `IRentalPaymentService`, `IRentalFleetService`, `IRentalDamageService` — tenancy flows through `ITenantContext` automatically
-3. **API endpoints** (`tms.Api`, minimal APIs): `/api/rental/{models,plans,locations,vehicles}` (catalog), `/api/rental/agreements` (book/allot/recharge/terminate), `/api/renter/{kyc,documents,notifications,referral}` , `/api/admin/rental/{dashboard,payments,damages}` — staff auth via existing JWT; rider auth via Cavu OTP
-4. **Worker job** (`tms.Worker`): `RentalExpiryWorker` — T-1 reminder, expiry → IoT lock command, lease installment due notices, document/KYC expiry alerts
-5. **Demo seeder** (`tms.BAL/Seed`): mirror reference site — riders, models, plans, fleet, active agreement, recharge, damage record
+1. **EF migration** in `TMS.Migrations` for all Rental tables + Rider column additions
+2. **BAL services** (`TMS.BAL`): `IRentalAgreementService`, `IRenterKycService`, `IRentalPaymentService`, `IRentalFleetService`, `IRentalDamageService` — tenancy flows through `ITenantContext` automatically
+3. **API endpoints** (`TMS.Api`, minimal APIs): `/api/rental/{models,plans,locations,vehicles}` (catalog), `/api/rental/agreements` (book/allot/recharge/terminate), `/api/renter/{kyc,documents,notifications,referral}` , `/api/admin/rental/{dashboard,payments,damages}` — staff auth via existing JWT; rider auth via Cavu OTP
+4. **Worker job** (`TMS.Worker`): `RentalExpiryWorker` — T-1 reminder, expiry → IoT lock command, lease installment due notices, document/KYC expiry alerts
+5. **Demo seeder** (`TMS.BAL/Seed`): mirror reference site — riders, models, plans, fleet, active agreement, recharge, damage record
 6. **Angular** (`cavu/.../transportation`): `ev-rental` modules — rider portal (KYC, catalog, book, recharge, pay, wallet) + staff views (fleet, agreements, damages, payments) — vehicle-type-agnostic naming from day one
 
 ## Files
 
-- Entities: `src/apps/tms/tms.Core/Domains/Rental/*.cs` (11 files)
-- Enums: `src/apps/tms/tms.Core/Enums/TmsEnums.cs` (lines 62–211)
-- Rider extension: `src/apps/tms/tms.Core/Domains/Rider/Rider.cs`
-- DbContext: `src/apps/tms/tms.Infra/Persistence/AppDbContext.cs`
+- Entities: `src/apps/tms/TMS.Core/Domains/Rental/*.cs` (11 files)
+- Enums: `src/apps/tms/TMS.Core/Enums/TmsEnums.cs` (lines 62–211)
+- Rider extension: `src/apps/tms/TMS.Core/Domains/Rider/Rider.cs`
+- DbContext: `src/apps/tms/TMS.Infra/Persistence/AppDbContext.cs`

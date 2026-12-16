@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using Tms.BAL.Services;
+using TMS.BAL.Services;
 using TMS.DomainEntities;
 
-namespace Tms.Api.Controllers;
+namespace TMS.Api.Controllers;
 
 /// <summary>CRUD for TripSheetLineHead (tenant+country scoped in BAL via IEntityService).</summary>
 [Route("api/trip-sheet-line-heads")]

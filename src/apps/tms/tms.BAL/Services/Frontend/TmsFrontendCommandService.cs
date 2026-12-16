@@ -1,14 +1,15 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Core.Enums;
 using Shared.Infra;
 using Shared.Infra.EnricherAi;
+using System.Text.Json;
 using TMS.DomainEntities;
+using TMS.DomainEntities.Rental;
 using TMS.Enums;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
-namespace Tms.BAL.Services.Frontend;
+namespace TMS.BAL.Services.Frontend;
 
 /// <summary>
 /// Write side of the cavu transportation portal contract: vehicle/driver saves,

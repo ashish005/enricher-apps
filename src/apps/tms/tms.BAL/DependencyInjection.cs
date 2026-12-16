@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Tms.BAL.Services;
-using Tms.BAL.Services.Frontend;
+using TMS.BAL.Services;
+using TMS.BAL.Services.Frontend;
 
 namespace Microsoft.Extensions.DependencyInjection;
 

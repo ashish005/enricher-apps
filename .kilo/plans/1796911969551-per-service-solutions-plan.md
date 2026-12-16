@@ -20,7 +20,7 @@ Shared/Shared.sln              ← 4 Shared projects
 src/app/edu/edu.sln           ← 6 edu projects + 4 Shared projects
 src/app/rms/rms.sln           ← 6 rms projects + 4 Shared projects
 src/app/hms/hms.sln           ← 6 hms projects + 4 Shared projects
-src/app/tms/tms.sln           ← 6 tms projects + 4 Shared projects
+src/app/tms/TMS.sln           ← 6 tms projects + 4 Shared projects
 ```
 
 ## Implementation Steps
@@ -50,7 +50,7 @@ dotnet build Shared/Shared.sln
 dotnet build src/app/edu/edu.sln
 dotnet build src/app/rms/rms.sln
 dotnet build src/app/hms/hms.sln
-dotnet build src/app/tms/tms.sln
+dotnet build src/app/tms/TMS.sln
 dotnet build enricher-apps.sln  # Root still works
 ```
 

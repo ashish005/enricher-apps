@@ -1,15 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Core.Enums;
 using Shared.Infra.EnricherAi;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
 
-namespace Tms.BAL.Services;
+namespace TMS.BAL.Services;
 
 /// <summary>
 /// Rental automation (Phase 6e): overdue flagging + automatic daily late-fee accrual,

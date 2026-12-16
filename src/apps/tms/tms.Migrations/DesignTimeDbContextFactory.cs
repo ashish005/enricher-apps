@@ -2,10 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 using Shared.Infra;
 
-namespace Tms.Migrations;
+namespace TMS.Migrations;
 
 public class TmsDesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
@@ -23,7 +23,7 @@ public class TmsDesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbCo
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
         optionsBuilder.UseNpgsql(connectionString, b =>
         {
-            b.MigrationsAssembly("tms.Migrations");
+            b.MigrationsAssembly("TMS.Migrations");
             b.MigrationsHistoryTable("__MigrationsHistory", "tms");
         });
         return new AppDbContext(optionsBuilder.Options, new TenantContext(), logger);

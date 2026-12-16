@@ -3,7 +3,6 @@ using IMS.CoreEntities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Core.Enums;
 using Shared.Infra.EnricherAi;
 
 namespace Edu.BAL.Services;

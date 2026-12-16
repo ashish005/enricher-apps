@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TMS.DomainEntities;
-using Tms.BAL.Services;
-using Tms.Infra.Persistence;
+using TMS.BAL.Services;
+using TMS.Infra.Persistence;
 
-namespace Tms.Api.Controllers;
+namespace TMS.Api.Controllers;
 
 /// <summary>
 /// Vehicle inspections: reads (with checklist details), creation from a worker-

@@ -77,7 +77,7 @@ All 36 `edu.Core/Domains/*.cs` files were read. The fee domain is the most accou
 
 **Accounting delegation confirmed:** `FeeType.AccountId` → `ExternalAccountRef` (enricher-ai-extension COA id); edu keeps correlation ref only. `VoucherTypeId`/`VoucherConfigId`/`SalesVoucherId`/`ReceiptId`/`TaxMapperId`/`ReservationCategoryId`/`DefaultFrequencyTypeId` all dropped — none have backing entities.
 
-**Notification service:** No shared `INotificationService` impl is registered for edu (`ScopeExtension.cs` registers `IEnricherAiClient`/`ITenantContext`/`IIdentitySessionService`/`ITimeZoneService` but not `INotificationService`; the tms.BAL one is tms-specific). edu.Worker's fee-due reminder worker therefore does NOT depend on `INotificationService` — it posts reminders to enricher-ai-extension via `IEnricherAiClient` if a notification endpoint exists, otherwise logs for follow-up (Phase 1 MVP). A shared notification contract can be added later as a follow-up.
+**Notification service:** No shared `INotificationService` impl is registered for edu (`ScopeExtension.cs` registers `IEnricherAiClient`/`ITenantContext`/`IIdentitySessionService`/`ITimeZoneService` but not `INotificationService`; the TMS.BAL one is tms-specific). edu.Worker's fee-due reminder worker therefore does NOT depend on `INotificationService` — it posts reminders to enricher-ai-extension via `IEnricherAiClient` if a notification endpoint exists, otherwise logs for follow-up (Phase 1 MVP). A shared notification contract can be added later as a follow-up.
 
 ## Shared foundation — ALREADY PRESENT (do not re-implement)
 

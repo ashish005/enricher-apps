@@ -11,7 +11,7 @@ enricher-apps/
       edu/       edu.Api, edu.BAL, edu.Core, edu.Infra, edu.Migrations, edu.Worker
       rms/       rms.Api, rms.BAL, rms.Core, rms.Infra, rms.Migrations, rms.Worker
       hms/       hms.Api, hms.BAL, hms.Core, hms.Infra, hms.Migrations, hms.Worker
-      tms/       tms.Api, tms.BAL, tms.Core, tms.Infra, tms.Migrations, tms.Worker
+      tms/       TMS.Api, TMS.BAL, TMS.Core, TMS.Infra, TMS.Migrations, TMS.Worker
     shared/
       Shared.Core, Shared.Infra, Shared.App, Shared.BAL
 ```
@@ -32,7 +32,7 @@ Each `<service>.sln` (placed in `src/apps/<service>/`) includes:
 1. `enricher-apps/src/apps/edu/edu.sln`
 2. `enricher-apps/src/apps/rms/rms.sln`
 3. `enricher-apps/src/apps/hms/hms.sln`
-4. `enricher-apps/src/apps/tms/tms.sln`
+4. `enricher-apps/src/apps/tms/TMS.sln`
 
 ## Shared Solution (Optional)
 - `enricher-apps/src/shared/Shared.sln` (4 shared projects only)
@@ -42,5 +42,5 @@ Each `<service>.sln` (placed in `src/apps/<service>/`) includes:
 dotnet build enricher-apps/src/apps/edu/edu.sln
 dotnet build enricher-apps/src/apps/rms/rms.sln
 dotnet build enricher-apps/src/apps/hms/hms.sln
-dotnet build enricher-apps/src/apps/tms/tms.sln
+dotnet build enricher-apps/src/apps/tms/TMS.sln
 ```

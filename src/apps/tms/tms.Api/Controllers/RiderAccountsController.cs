@@ -4,9 +4,9 @@ using Shared.Infra;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
-namespace Tms.Api.Controllers;
+namespace TMS.Api.Controllers;
 
 public sealed record RegisterRiderRequest(
     int ServiceLocationId, string Name, string MobileNo, string EmailId,

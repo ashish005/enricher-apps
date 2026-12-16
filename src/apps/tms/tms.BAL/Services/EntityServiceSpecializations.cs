@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Infra;
 using TMS.DomainEntities;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
-namespace Tms.BAL.Services;
+namespace TMS.BAL.Services;
 
 /// <summary>
 /// Driver creation resolves the payout plan: explicit PlanId wins; otherwise the

@@ -5,10 +5,10 @@ using Shared.Core;
 using Shared.Infra;
 using TMS.DomainEntities;
 using TMS.Enums;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
 
-namespace Tms.BAL.Services;
+namespace TMS.BAL.Services;
 
 /// <summary>
 /// Notification creation (Phase 6d). RecipientRef convention: Rider → rider Guid,

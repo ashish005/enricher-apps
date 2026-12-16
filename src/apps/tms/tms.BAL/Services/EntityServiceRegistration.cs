@@ -4,9 +4,9 @@ using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 
 
-namespace Tms.BAL.Services;
+namespace TMS.BAL.Services;
 
-/// <summary>Generated IEntityService&lt;T&gt; registrations matching tms.Api CRUD controllers (Phase 6).</summary>
+/// <summary>Generated IEntityService&lt;T&gt; registrations matching TMS.Api CRUD controllers (Phase 6).</summary>
 public static class EntityServiceRegistration
 {
     public static IServiceCollection AddTmsEntityServices(this IServiceCollection services)

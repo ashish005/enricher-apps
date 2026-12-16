@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Shared.Core;
-using Tms.BAL.Services;
+using TMS.BAL.Services;
 
-namespace Tms.Api.Controllers;
+namespace TMS.Api.Controllers;
 
 /// <summary>
 /// Shared CRUD endpoints over <see cref="IEntityService{T}"/> (DRY): list/get/create/

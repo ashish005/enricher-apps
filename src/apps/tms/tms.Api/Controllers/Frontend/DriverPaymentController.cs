@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using Tms.BAL.Services.Frontend;
+using TMS.BAL.Services.Frontend;
 
-namespace Tms.Api.Controllers.Frontend;
+namespace TMS.Api.Controllers.Frontend;
 
 /// <summary>Paid driver payouts presented as driver payment vouchers.</summary>
 [ApiController]

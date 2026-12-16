@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="../tms.Infra/tms.Infra.csproj" />
+    <ProjectReference Include="../TMS.Infra/TMS.Infra.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="EFCore.NamingConventions" Version="10.0.1" />

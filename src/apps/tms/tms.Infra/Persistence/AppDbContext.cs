@@ -7,7 +7,7 @@ using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 
 
-namespace Tms.Infra.Persistence;
+namespace TMS.Infra.Persistence;
 
 /// <summary>
 /// tms persistence context (schema "tms"). Tenant query filters are applied by the

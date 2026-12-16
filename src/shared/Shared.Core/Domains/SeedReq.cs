@@ -1,8 +1,8 @@
 namespace Shared.Core;
 
-public class SeedReq
+public sealed record SeedReq
 {
-    public Guid OrgId { get; set; }
-    public Guid OrgBranchId { get; set; }
+    public Guid OrgId { get; init; }
+    public Guid OrgBranchId { get; init; }
     public bool ApplyDemoSeed { get; set; }
 }

@@ -2,9 +2,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Shared.Infra;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
-namespace Tms.Api.Controllers;
+namespace TMS.Api.Controllers;
 
 public sealed record LocationDto(
     int Id, string Name, string Address, string City, string? Phone, string? Email,

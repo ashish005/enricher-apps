@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using Tms.BAL.Services.Frontend;
+using TMS.BAL.Services.Frontend;
 
-namespace Tms.Api.Controllers.Frontend;
+namespace TMS.Api.Controllers.Frontend;
 
 /// <summary>Driver payout plan grid + upsert.</summary>
 [ApiController]

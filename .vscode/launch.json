@@ -149,16 +149,16 @@
       }
     },
     {
-      "name": "tms.Api",
+      "name": "TMS.Api",
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-tms-api",
-      "program": "${workspaceFolder}/src/apps/tms/tms.Api/bin/Debug/net10.0/tms.Api.dll",
+      "program": "${workspaceFolder}/src/apps/tms/TMS.Api/bin/Debug/net10.0/TMS.Api.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/src/apps/tms/tms.Api",
+      "cwd": "${workspaceFolder}/src/apps/tms/TMS.Api",
       "stopAtEntry": false,
       "sourceFileMap": {
-        "/Views": "${workspaceFolder}/src/apps/tms/tms.Api/Views"
+        "/Views": "${workspaceFolder}/src/apps/tms/TMS.Api/Views"
       },
       "presentation": {
         "hidden": true
@@ -174,16 +174,16 @@
       }
     },
     {
-      "name": "tms.Worker",
+      "name": "TMS.Worker",
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-tms-worker",
-      "program": "${workspaceFolder}/src/apps/tms/tms.Worker/bin/Debug/net10.0/tms.Worker.dll",
+      "program": "${workspaceFolder}/src/apps/tms/TMS.Worker/bin/Debug/net10.0/TMS.Worker.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/src/apps/tms/tms.Worker",
+      "cwd": "${workspaceFolder}/src/apps/tms/TMS.Worker",
       "stopAtEntry": false,
       "sourceFileMap": {
-        "/Views": "${workspaceFolder}/src/apps/tms/tms.Worker/Views"
+        "/Views": "${workspaceFolder}/src/apps/tms/TMS.Worker/Views"
       },
       "presentation": {
         "hidden": true
@@ -208,8 +208,8 @@
         "rms.Worker",
         "hms.Api",
         "hms.Worker",
-        "tms.Api",
-        "tms.Worker"
+        "TMS.Api",
+        "TMS.Worker"
       ],
       "preLaunchTask": "build-all"
     },
@@ -219,7 +219,7 @@
         "edu.Worker",
         "rms.Worker",
         "hms.Worker",
-        "tms.Worker"
+        "TMS.Worker"
       ],
       "preLaunchTask": "build-workers"
     },
@@ -247,8 +247,8 @@
     {
       "name": "tms Api+Worker",
       "configurations": [
-        "tms.Api",
-        "tms.Worker"
+        "TMS.Api",
+        "TMS.Worker"
       ]
     },
     {
@@ -256,8 +256,8 @@
       "configurations": [
         "edu.Api",
         "edu.Worker",
-        "tms.Api",
-        "tms.Worker"
+        "TMS.Api",
+        "TMS.Worker"
       ]
     }
   ]

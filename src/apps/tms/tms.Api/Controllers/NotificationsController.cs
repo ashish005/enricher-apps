@@ -3,9 +3,9 @@ using Microsoft.EntityFrameworkCore;
 using Shared.Infra;
 using TMS.DomainEntities;
 using TMS.Enums;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
-namespace Tms.Api.Controllers;
+namespace TMS.Api.Controllers;
 
 /// <summary>
 /// Employee's own notifications (inspection due/repair, payout and sync alerts).

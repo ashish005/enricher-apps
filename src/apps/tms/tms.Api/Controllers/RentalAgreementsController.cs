@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using TMS.DomainEntities.Rental;
-using Tms.BAL.Services;
+using TMS.BAL.Services;
 
-namespace Tms.Api.Controllers;
+namespace TMS.Api.Controllers;
 
 public sealed record TerminateAgreementRequest(string? Reason = null);
 

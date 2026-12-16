@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using Shared.Core;
 using Shared.Infra;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
 
-namespace Tms.BAL.Services;
+namespace TMS.BAL.Services;
 
 /// <summary>
 /// Rider identity verification (Phase 6.2/6e.1): staff verify/reject each document;
@@ -39,7 +40,7 @@ public sealed class VerificationService(AppDbContext db, ITenantContext tenant, 
     public async Task<VerificationDocument> VerifyDocumentAsync(int documentId, CancellationToken ct = default)
     {
         var document = await LoadDocumentAsync(documentId, ct);
-        document.Status = DocumentStatus.Verified;
+        document.Status = VerificationDocumentStatus.Verified;
         document.VerifiedBy = tenant.ExternalSubject;
         document.VerifiedAt = DateTimeOffset.UtcNow;
         document.RejectionReason = null;
@@ -53,7 +54,7 @@ public sealed class VerificationService(AppDbContext db, ITenantContext tenant, 
         if (string.IsNullOrWhiteSpace(reason))
             throw new InvalidOperationException("Rejection reason is required.");
         var document = await LoadDocumentAsync(documentId, ct);
-        document.Status = DocumentStatus.Rejected;
+        document.Status = VerificationDocumentStatus.Rejected;
         document.RejectionReason = reason;
         document.VerifiedBy = tenant.ExternalSubject;
         document.VerifiedAt = DateTimeOffset.UtcNow;
@@ -87,7 +88,7 @@ public sealed class VerificationService(AppDbContext db, ITenantContext tenant, 
             .Select(t => t.Id)
             .ToListAsync(ct);
         var verifiedDocs = await db.VerificationDocuments.AsNoTracking()
-            .Where(d => d.RenterId == document.RenterId && d.Status == DocumentStatus.Verified)
+            .Where(d => d.RenterId == document.RenterId && d.Status == VerificationDocumentStatus.Verified)
             .ToListAsync(ct);
         var verifiedTypeIds = verifiedDocs.Select(d => d.DocumentTypeId).ToHashSet();
 

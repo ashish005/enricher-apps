@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="../tms.Core/tms.Core.csproj" />
-    <ProjectReference Include="../tms.Infra/tms.Infra.csproj" />
+    <ProjectReference Include="../TMS.Core/TMS.Core.csproj" />
+    <ProjectReference Include="../TMS.Infra/TMS.Infra.csproj" />
     <ProjectReference Include="../../../shared/Shared.BAL/Shared.BAL.csproj" />
     <ProjectReference Include="../../../shared/Shared.Core/Shared.Core.csproj" />
     <ProjectReference Include="../../../shared/Shared.Infra/Shared.Infra.csproj" />

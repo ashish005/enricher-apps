@@ -2,14 +2,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Core.Enums;
+using Shared.Infra.EnricherAi;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
-using Tms.BAL.Seed;
-using Tms.Infra.Persistence;
+using TMS.BAL.Seed;
+using TMS.Infra.Persistence;
 
-namespace Tms.BAL.Services;
+namespace TMS.BAL.Services;
 
 public interface ITenantSeedService
 {
@@ -70,14 +70,16 @@ public sealed class TenantSeedService(
 
             branch.SeedApplied = true;
             branch.SeedAppliedAt = DateTimeOffset.UtcNow;
-            branch.SeedStatus = "Seeded";
+            branch.Status = "Seeded";
+            branch.SeedStatusEnum = Shared.Core.SeedStatus.Seeded;
             await db.SaveChangesAsync(ct);
             logger.LogInformation("Seeded branch {BranchId} (country {Country})", branch.Id, country.Code);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Seed failed for branch {BranchId}; will retry next cycle", branch.Id);
-            branch.SeedStatus = "SeedFailed";
+            branch.Status = "SeedFailed";
+            branch.SeedStatusEnum = Shared.Core.SeedStatus.SeedFailed;
             await db.SaveChangesAsync(ct);
             throw;
         }
@@ -341,12 +343,12 @@ public sealed class TenantSeedService(
     private async Task<T> EnsureAsync<T>(
         Func<IQueryable<T>, IQueryable<T>> scopedQuery,
         Func<T> create,
-        CancellationToken ct) where T : Shared.Core.OrgEntityAudit
+        CancellationToken ct) where T : OrgEntityAudit
         => await SeedHelper.EnsureAsync(db, scopedQuery(SeedHelper.ForOrg<T>(db, _orgId)), create, ct);
 
     private sealed record CountrySeedData(
         string[] LicenseTypes,
-        (string Code, string Name, Shared.Core.Enums.DocumentCategory Category, bool Required)[] Documents,
+        (string Code, string Name, DocumentCategory Category, bool Required)[] Documents,
         (string CertName, string Authority, string HeadName, int Months)[] Certificates,
         string[] Insurers)
     {

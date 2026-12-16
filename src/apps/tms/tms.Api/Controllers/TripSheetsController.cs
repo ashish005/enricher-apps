@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TMS.DomainEntities;
-using Tms.BAL.Services;
-using Tms.Infra.Persistence;
+using TMS.BAL.Services;
+using TMS.Infra.Persistence;
 
-namespace Tms.Api.Controllers;
+namespace TMS.Api.Controllers;
 
 /// <summary>
 /// Trip-sheet ledger: staff trip-start (booking-linked or ad-hoc), trip-end

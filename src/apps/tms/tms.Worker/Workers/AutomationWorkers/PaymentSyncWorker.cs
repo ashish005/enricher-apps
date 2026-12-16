@@ -3,15 +3,14 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Core.Enums;
 using Shared.Infra;
 using Shared.Infra.Services;
 using Shared.Worker;
 using TMS.DomainEntities;
-using Tms.BAL.Services;
-using Tms.Infra.Persistence;
+using TMS.BAL.Services;
+using TMS.Infra.Persistence;
 
-namespace Tms.Worker.Workers;
+namespace TMS.Worker.Workers;
 
 /// <summary>
 /// Payment confirmation + voucher sync (Phases 6c/6e): executes pending

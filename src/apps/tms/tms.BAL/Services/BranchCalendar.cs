@@ -1,4 +1,4 @@
-namespace Tms.BAL.Services;
+namespace TMS.BAL.Services;
 
 /// <summary>
 /// Branch-zone calendar conversions (Phase 6d/6e). All period/due logic runs on

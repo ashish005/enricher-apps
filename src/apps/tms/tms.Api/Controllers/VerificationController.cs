@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using Tms.BAL.Services;
+using TMS.BAL.Services;
 
-namespace Tms.Api.Controllers;
+namespace TMS.Api.Controllers;
 
 public sealed record RejectDocumentRequest(string Reason);
 public sealed record BackgroundCheckRequest(bool Done = true);

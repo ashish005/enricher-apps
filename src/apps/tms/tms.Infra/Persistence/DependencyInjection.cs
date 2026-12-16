@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Shared.Infra;
 using Shared.Infra.Persistence.Caching;
 using Shared.Infra.Persistence.DbContext.Interceptors;
-using Tms.Infra.Persistence;
+using TMS.Infra.Persistence;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -14,7 +14,7 @@ public static partial class DependencyInjection
 {
     /// <summary>
     /// Registers the real tms <see cref="AppDbContext"/> (schema "tms", migrations in
-    /// tms.Migrations). Tenant-aware model cache: each tenant gets its own cached EF
+    /// TMS.Migrations). Tenant-aware model cache: each tenant gets its own cached EF
     /// model because query filters bake tenant IDs into expression trees.
     /// </summary>
     public static IServiceCollection RegisterTmsInfraDbContext(this IServiceCollection services, IConfiguration configuration)
@@ -26,7 +26,7 @@ public static partial class DependencyInjection
         {
             builder.UseNpgsql(connectionString, b =>
                 {
-                    b.MigrationsAssembly("tms.Migrations");
+                    b.MigrationsAssembly("TMS.Migrations");
                     b.MigrationsHistoryTable("__MigrationsHistory", "tms");
                     b.EnableRetryOnFailure();
                 })
