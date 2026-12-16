@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Shared.Core.Enums;
 
 namespace Shared.Core;
 

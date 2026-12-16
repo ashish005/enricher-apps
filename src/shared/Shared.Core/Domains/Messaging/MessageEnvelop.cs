@@ -1,7 +1,5 @@
 namespace Shared.Core;
 
-using Shared.Core.Enums;
-
 public enum MessageProcessingResult
 {
     Success = 1,
