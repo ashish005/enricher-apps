@@ -7,7 +7,7 @@ using Shared.Infra.Messaging;
 using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Services;
 
-namespace Shared.Worker;
+namespace Shared.Infra.Messaging.Handlers;
 
 /// <summary>
 /// Non-generic outbox handler contract used by the processor for dispatch.

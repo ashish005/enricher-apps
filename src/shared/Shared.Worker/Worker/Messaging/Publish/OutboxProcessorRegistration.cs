@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Shared.Infra.Messaging;
+using Shared.Infra.Messaging.Handlers;
 
 namespace Shared.Worker;
 

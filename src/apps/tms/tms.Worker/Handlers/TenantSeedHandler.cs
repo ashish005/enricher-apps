@@ -1,7 +1,7 @@
 using TMS.BAL.Services;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Worker;
+using Shared.Infra.Messaging.Handlers;
 
 namespace TMS.Worker.Handlers;
 

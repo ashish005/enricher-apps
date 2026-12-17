@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra.EnricherAi;
-using Shared.Worker;
+using Shared.Infra.Messaging.Handlers;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.DomainEntities.Rental.Events;

@@ -30,6 +30,9 @@ public class CoreDbContext : DbCtx
     public DbSet<InboxMessage> InboxMessages => Set<InboxMessage>();
     public DbSet<MessageRoute> MessageRoutes => Set<MessageRoute>();
 
+    // Distributed coordination — DB-lease mutual exclusion for worker replicas
+    public DbSet<DistributedLock> DistributedLocks => Set<DistributedLock>();
+
     /// <summary>
     /// Exposes the tenant context for the model cache key factory.
     /// Not intended for direct use in application code.
@@ -155,6 +158,14 @@ public class CoreDbContext : DbCtx
             e.HasKey(x => x.Id);
             e.HasIndex(x => new { x.MessageType, x.Direction, x.Enabled })
                 .HasDatabaseName("IX_MessageRoutes_Resolve");
+        });
+
+        // DistributedLock configuration — shared DB-lease mutual exclusion
+        builder.Entity<DistributedLock>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.Resource).IsUnique();
+            e.HasIndex(x => x.LockedUntil);
         });
     }
 

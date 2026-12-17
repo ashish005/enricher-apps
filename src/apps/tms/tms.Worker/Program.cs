@@ -23,7 +23,4 @@ builder.Services.AddHostedService<PayoutWorker>();
 builder.Services.AddHostedService<RentalAutomationWorker>();
 
 var app = builder.Build();
-
-app.MapHealthChecks("/health");
-
 await app.RunAsync();
