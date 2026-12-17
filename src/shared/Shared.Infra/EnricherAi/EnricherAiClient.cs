@@ -3,15 +3,18 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Shared.Infra.Resilience;
 
 namespace Shared.Infra.EnricherAi;
 
 /// <summary>Default <see cref="IEnricherAiClient"/> over a shared HttpClient. See interface docs.</summary>
 public sealed class EnricherAiClient(
     IConfiguration configuration,
+    CircuitBreaker circuitBreaker,
     ILogger<EnricherAiClient> logger) : IEnricherAiClient
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
+    private readonly CircuitBreaker _circuitBreaker = circuitBreaker;
 
     private string? BaseUrl => configuration["EnricherAi__BaseUrl"]?.TrimEnd('/');
 
@@ -141,13 +144,23 @@ public sealed class EnricherAiClient(
         if (string.IsNullOrWhiteSpace(BaseUrl)) return null;
         try
         {
-            using var request = NewRequest(HttpMethod.Get, BaseUrl + path);
-            using var response = await Http.SendAsync(request, ct);
-            return response.IsSuccessStatusCode ? await response.Content.ReadAsStringAsync(ct) : null;
+            return await _circuitBreaker.ExecuteAsync(async _ =>
+                await RetryPolicy.ExecuteAsync(async c =>
+                {
+                    using var request = NewRequest(HttpMethod.Get, BaseUrl + path);
+                    using var response = await Http.SendAsync(request, c);
+                    return response.IsSuccessStatusCode ? await response.Content.ReadAsStringAsync(c) : null;
+                }, 3, TimeSpan.FromSeconds(1), ct),
+                "enricher-ai", ct);
+        }
+        catch (CircuitBreakerOpenException ex)
+        {
+            logger.LogWarning(ex, "EnricherAi circuit open — degrading GET {Path}", path);
+            return null;
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "EnricherAi GET {Path} failed", path);
+            logger.LogWarning(ex, "EnricherAi GET {Path} failed after retries", path);
             return null;
         }
     }
@@ -157,15 +170,25 @@ public sealed class EnricherAiClient(
         if (string.IsNullOrWhiteSpace(BaseUrl)) return null;
         try
         {
-            using var request = NewRequest(HttpMethod.Post, BaseUrl + path);
-            request.Content = new StringContent(body, Encoding.UTF8, "application/json");
-            request.Headers.TryAddWithoutValidation("Idempotency-Key", idempotencyKey);
-            using var response = await Http.SendAsync(request, ct);
-            return response.IsSuccessStatusCode ? await response.Content.ReadAsStringAsync(ct) : null;
+            return await _circuitBreaker.ExecuteAsync(async _ =>
+                await RetryPolicy.ExecuteAsync(async c =>
+                {
+                    using var request = NewRequest(HttpMethod.Post, BaseUrl + path);
+                    request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+                    request.Headers.TryAddWithoutValidation("Idempotency-Key", idempotencyKey);
+                    using var response = await Http.SendAsync(request, c);
+                    return response.IsSuccessStatusCode ? await response.Content.ReadAsStringAsync(c) : null;
+                }, 3, TimeSpan.FromSeconds(1), ct),
+                "enricher-ai", ct);
+        }
+        catch (CircuitBreakerOpenException ex)
+        {
+            logger.LogWarning(ex, "EnricherAi circuit open — degrading POST {Path}", path);
+            return null;
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "EnricherAi POST {Path} failed", path);
+            logger.LogWarning(ex, "EnricherAi POST {Path} failed after retries", path);
             return null;
         }
     }

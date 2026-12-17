@@ -6,7 +6,6 @@ using Shared.Core;
 using Shared.Infra;
 using Shared.Infra.Services;
 using Shared.Worker;
-using TMS.DomainEntities;
 using TMS.BAL.Services;
 using TMS.Infra.Persistence;
 
@@ -30,6 +29,7 @@ public sealed class RentalAutomationWorker(
         var db = services.GetRequiredService<AppDbContext>();
         var tenant = services.GetRequiredService<ITenantContext>();
         var timeService = services.GetRequiredService<ITimeZoneService>();
+        var lockService = services.GetRequiredService<IDistributedLockService>();
 
         var branches = await db.OrgBranches
             .Where(b => !b.IsDeleted && b.SeedStatusEnum == SeedStatus.Seeded)
@@ -37,17 +37,31 @@ public sealed class RentalAutomationWorker(
 
         foreach (var branch in branches)
         {
-            tenant.Clear();
-            tenant.SetSystemForTenantContext(branch.OrgUnitId, branch.Id, RoboUser.UserId);
-            tenant.SetLocationContext(branch.CountryId, branch.TimeZoneId);
+            var resource = $"rental:automation:{branch.Id}";
+            var holder = WorkerName;
+
+            var acquired = await lockService.TryAcquireAsync(resource, holder, TimeSpan.FromMinutes(55), ct);
+            if (!acquired)
+            {
+                logger.LogInformation("RentalAutomationWorker skipping branch {BranchId} — lock held by another replica", branch.Id);
+                continue;
+            }
 
             try
             {
+                tenant.Clear();
+                tenant.SetSystemForTenantContext(branch.OrgUnitId, branch.Id, RoboUser.UserId);
+                tenant.SetLocationContext(branch.CountryId, branch.TimeZoneId);
+
                 await services.GetRequiredService<IRentalAutomationService>().RunBranchAsync(branch, ct);
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "RentalAutomationWorker failed for branch {BranchId}", branch.Id);
+            }
+            finally
+            {
+                await lockService.ReleaseAsync(resource, holder, ct);
             }
         }
     }

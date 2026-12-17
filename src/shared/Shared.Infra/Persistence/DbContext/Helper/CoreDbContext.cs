@@ -133,6 +133,9 @@ public class CoreDbContext : DbCtx
                 .HasSentinel(OutboxStatus.None);
         });
 
+        // DomainEvent is an abstract base record for domain events, not an entity.
+        builder.Ignore<DomainEvent>();
+
         // InboxMessage configuration — the dedup unique index is what makes TryClaimAsync atomic.
         builder.Entity<InboxMessage>(e =>
         {
@@ -280,7 +283,6 @@ public class CoreDbContext : DbCtx
     {
         OnModelCreatingExtension(builder);
 
-        builder.HasSequence<long>("org_code_seq", Schema).StartsAt(1).IncrementsBy(1).IsCyclic(false);
         ApplyTenantQueryFilters(builder);
     }
 

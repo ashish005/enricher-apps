@@ -15,6 +15,8 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddSingleton(new WorkerIdentity(workerName));
             services.RegisterSharedInfraServices(configuration);
             services.AddOutboxProcessor();
+
+            services.AddHealthChecks().AddCheck<WorkerHealthCheck>("worker");
             return services;
         }
     }

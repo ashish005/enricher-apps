@@ -4,7 +4,10 @@ using Shared.Core;
 using Shared.Infra;
 using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
+using TMS.DomainEntities.Admin;
+using TMS.DomainEntities.Automation;
 using TMS.DomainEntities.Rental;
+using TMS.DomainEntities.Tracker;
 
 namespace TMS.Infra.Persistence;
 
@@ -86,6 +89,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<RenterActivity> RenterActivities => Set<RenterActivity>();
     public DbSet<RenterReferral> RenterReferrals => Set<RenterReferral>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<Booking> Bookings => Set<Booking>();
+    public DbSet<VehicleExchange> VehicleExchanges => Set<VehicleExchange>();
+
+    // Automation + IoT
+    public DbSet<AutomationJob> AutomationJobs => Set<AutomationJob>();
+    public DbSet<IoTEvent> IoTEvents => Set<IoTEvent>();
+
+    // Admin / audit
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<StaffAccount> StaffAccounts => Set<StaffAccount>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -175,6 +188,37 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         // Availability overlay + service location branch anchor
         builder.Entity<ServiceLocation>()
             .HasOne<OrgBranch>().WithMany().HasForeignKey(x => x.OrgBranchId).OnDelete(DeleteBehavior.Restrict);
+
+        // New production entities
+        builder.Entity<Booking>()
+            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.Status });
+        builder.Entity<Booking>()
+            .HasIndex(x => x.IdempotencyKey).IsUnique();
+        builder.Entity<Booking>()
+            .HasIndex(x => new { x.RiderId, x.BookingDate });
+
+        builder.Entity<VehicleExchange>()
+            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.AgreementId });
+
+        builder.Entity<AutomationJob>()
+            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.WorkerName, x.Status });
+        builder.Entity<AutomationJob>()
+            .HasIndex(x => new { x.BusinessDate, x.Status });
+
+        builder.Entity<IoTEvent>()
+            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.EventType, x.ReceivedAt });
+        builder.Entity<IoTEvent>()
+            .HasIndex(x => x.EventRef).IsUnique();
+        builder.Entity<IoTEvent>()
+            .HasIndex(x => new { x.VehicleId, x.IsProcessed });
+
+        builder.Entity<AuditLog>()
+            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.EntityType, x.EntityId });
+        builder.Entity<AuditLog>()
+            .HasIndex(x => x.ChangedAt);
+
+        builder.Entity<StaffAccount>()
+            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.ExternalSubject }).IsUnique();
 
         base.OnModelCreating(builder);
     }

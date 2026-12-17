@@ -4,6 +4,7 @@ using Shared.Core;
 using Shared.Infra.EnricherAi;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
+using TMS.DomainEntities.Rental.Events;
 using TMS.Enums;
 using TMS.Infra.Persistence;
 
@@ -51,7 +52,7 @@ public sealed class RentalAutomationService(
 
                 if (agreement.AgreementStatus == RentalStatus.Active)
                 {
-                    agreement.AgreementStatus = RentalStatus.Overdue;
+                    agreement.TransitionTo(RentalStatus.Overdue);
                     await db.SaveChangesAsync(ct);
                 }
 
@@ -123,9 +124,19 @@ public sealed class RentalAutomationService(
                     if (await db.RentalPayments.AsNoTracking().AnyAsync(p => p.IdempotencyKey == key, ct)) continue;
                     var due = BranchCalendar.AddMonthsAnchored(anchor, n - 1);
                     if (agreement.InstallmentGenerationMode == InstallmentGenerationMode.Rolling && due > today) break;
+                    var installmentAmount = RentalService.InstallmentAmount(agreement, termMonths, n);
                     await payments.CreatePaymentAsync(agreement, PaymentType.LeaseInstallment,
-                        RentalService.InstallmentAmount(agreement, termMonths, n), PaymentMethod.Online,
+                        installmentAmount, PaymentMethod.Online,
                         agreement.Id.ToString(), key, $"Lease installment {n}/{termMonths}", ct);
+                    agreement.AddDomainEvent(new LeaseInstallmentGenerated
+                    {
+                        AgreementId = agreement.Id,
+                        AgreementRef = agreement.AgreementRef,
+                        InstallmentNumber = n,
+                        Amount = installmentAmount,
+                        CurrencyCode = agreement.CurrencyCode,
+                        DueDate = due,
+                    });
                 }
 
                 // Unpaid installment past due feeds late-fee accrual (only while the agreement itself is not expired).
@@ -218,6 +229,14 @@ public sealed class RentalAutomationService(
                 await payments.CreatePaymentAsync(tracked, PaymentType.Refund, refundAmount,
                     PaymentMethod.EnricherAiPay, agreementRef, $"refund-{agreement.Id}",
                     "Security deposit refund", ct);
+                tracked.AddDomainEvent(new DepositRefundQueued
+                {
+                    AgreementId = agreement.Id,
+                    AgreementRef = agreement.AgreementRef,
+                    RenterId = agreement.RenterId,
+                    RefundAmount = refundAmount,
+                    CurrencyCode = agreement.CurrencyCode,
+                });
                 await notifications.CreateAsync(branch.OrgUnitId, branch.Id, RecipientKind.Rider,
                     agreement.RenterId.ToString(), NotificationType.DepositRefund,
                     $"Deposit refund {agreement.AgreementRef}",

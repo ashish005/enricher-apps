@@ -9,7 +9,9 @@ using Shared.Infra.Messaging;
 using Shared.Infra.Messaging.Providers;
 using Shared.Infra.Messaging.Providers.Aws;
 using Shared.Infra.Messaging.Providers.Kafka;
+using Shared.Core;
 using Shared.Infra.Persistence.DbContext;
+using Shared.Infra.Resilience;
 using Shared.Infra.Services;
 
 namespace Microsoft.Extensions.DependencyInjection;
@@ -20,6 +22,11 @@ public static partial class DependencyInjection
     {
         services.AddScoped<ITimeZoneService, TimeZoneService>();
         services.AddScoped<IEnricherAiClient, EnricherAiClient>();
+
+        // Circuit breaker shared across all EnricherAiClient calls; trips when the
+        // ai-extension is flaky so workers fail fast and degrade gracefully.
+        var resilience = configuration.GetSection("Resilience").Get<CircuitBreakerOptions>() ?? new CircuitBreakerOptions();
+        services.AddSingleton(new CircuitBreaker(resilience));
 
         // ---------- Messaging ----------
         services.AddMemoryCache();
@@ -54,6 +61,10 @@ public static partial class DependencyInjection
             services.AddSingleton<SqsConsumerProvider>();
             services.AddSingleton<IMessageConsumerProvider>(sp => sp.GetRequiredService<SqsConsumerProvider>());
         }
+
+        // Distributed lock service used by workers to serialize per-resource work
+        // across replicas. Resolves IAppDbContext from the app's DI container.
+        services.AddScoped<IDistributedLockService, DbDistributedLockService>();
 
         // ---------- Messaging ----------
         return services;

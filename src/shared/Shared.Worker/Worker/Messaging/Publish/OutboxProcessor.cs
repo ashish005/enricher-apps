@@ -187,6 +187,14 @@ public class OutboxProcessor(
         if (message is null || message.LeaseId != leaseId)
             return; // deleted or lease lost — another replica owns it now
 
+        using var correlationScope = logger.BeginScope(new Dictionary<string, object>
+        {
+            ["CorrelationId"] = message.CorrelationId ?? message.MessageId.ToString(),
+            ["CausationId"] = message.CausationId,
+            ["OutboxMessageId"] = message.Id,
+            ["MessageType"] = message.MessageType,
+        });
+
         // Lease heartbeat: handlers running past LeaseDuration would otherwise be
         // reclaimed mid-flight. The renewal loop extends LockedUntil on a separate
         // scope; a definitive lease loss cancels the handler. All state writes below

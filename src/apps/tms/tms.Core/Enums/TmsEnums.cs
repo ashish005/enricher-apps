@@ -269,3 +269,71 @@ public enum NotificationDeliveryStatus
     Delivered = 2,
     Failed = 3
 }
+
+// ==================== Booking Enums ====================
+
+/// <summary>Lifecycle status of a booking.</summary>
+public enum BookingStatus
+{
+    Pending = 1,
+    Confirmed = 2,
+    Assigned = 3,
+    Active = 4,
+    Completed = 5,
+    Cancelled = 6,
+    NoShow = 7,
+    Expired = 8
+}
+
+// ==================== Automation Enums ====================
+
+/// <summary>Status of an automated worker job execution.</summary>
+public enum AutomationJobStatus
+{
+    Queued = 1,
+    Running = 2,
+    Completed = 3,
+    Failed = 4,
+    Retrying = 5,
+    Cancelled = 6
+}
+
+/// <summary>Type of IoT event reported by a connected vehicle/device.</summary>
+public enum IoTEventType
+{
+    Lock = 1,
+    Unlock = 2,
+    Heartbeat = 3,
+    OdometerUpdate = 4,
+    FuelLevelUpdate = 5,
+    BatteryUpdate = 6,
+    FaultCode = 7,
+    GeofenceExit = 8,
+    GeofenceEntry = 9,
+    TamperDetected = 10,
+    Offline = 11,
+    BackOnline = 12
+}
+
+// ==================== Admin / Audit Enums ====================
+
+/// <summary>Audited change action.</summary>
+public enum AuditAction
+{
+    Create = 1,
+    Update = 2,
+    Delete = 3,
+    Approve = 4,
+    Reject = 5,
+    Execute = 6
+}
+
+/// <summary>Staff account role.</summary>
+public enum StaffRole
+{
+    Admin = 1,
+    Operations = 2,
+    Finance = 3,
+    Support = 4,
+    Viewer = 5
+}

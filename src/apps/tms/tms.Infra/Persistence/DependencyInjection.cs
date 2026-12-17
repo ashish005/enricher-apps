@@ -33,13 +33,20 @@ public static partial class DependencyInjection
                     b.MigrationsHistoryTable("__MigrationsHistory", "tms");
                     b.EnableRetryOnFailure();
                 })
-                .AddInterceptors(serviceProvider.GetRequiredService<AuditInterceptor>())
+                .AddInterceptors(
+                    serviceProvider.GetRequiredService<AuditInterceptor>(),
+                    serviceProvider.GetRequiredService<DomainEventOutboxInterceptor>())
                 .ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))
                 .EnableSensitiveDataLogging(true)
                 .EnableDetailedErrors();
         });
         // Aliases so shared services (tenant mapping, messaging stores) can resolve the app DbContext.
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+
+        // Domain-event → outbox interceptor (runs inside SaveChanges so events are
+        // persisted atomically with the state change).
+        services.AddScoped<DomainEventOutboxInterceptor>();
+
         return services;
     }
 }

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core;
+using TMS.DomainEntities.Rental.Events;
 using TMS.Enums;
 
 namespace TMS.DomainEntities.Rental;
@@ -118,6 +119,26 @@ public class RentalAgreement : OrgBranchEntityAudit
     public virtual ICollection<RentalPayment> Payments { get; set; } = new List<RentalPayment>();
     public virtual ICollection<RentalDamage> DamageRecords { get; set; } = new List<RentalDamage>();
     public virtual ICollection<RentalRecharge> Recharges { get; set; } = new List<RentalRecharge>();
+
+    /// <summary>
+    /// Transitions the agreement lifecycle status and records a domain event so
+    /// downstream consumers (notifications, finance, analytics) are eventually
+    /// consistent via the transactional outbox.
+    /// </summary>
+    public void TransitionTo(RentalStatus newStatus)
+    {
+        if (AgreementStatus == newStatus) return;
+        var previous = AgreementStatus;
+        AgreementStatus = newStatus;
+        AddDomainEvent(new RentalAgreementStatusChanged
+        {
+            AgreementId = Id,
+            AgreementRef = AgreementRef,
+            PreviousStatus = previous,
+            NewStatus = newStatus,
+            RenterId = RenterId,
+        });
+    }
 }
 
 /// <summary>
