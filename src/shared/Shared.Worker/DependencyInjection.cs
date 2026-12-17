@@ -13,7 +13,6 @@ namespace Microsoft.Extensions.DependencyInjection
             services.Configure<HostOptions>(options => options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore);
 
             services.AddSingleton(new WorkerIdentity(workerName));
-            services.AddScoped<ISystemContextInitializer, SystemContextInitializer>();
             services.RegisterSharedInfraServices(configuration);
             return services;
         }

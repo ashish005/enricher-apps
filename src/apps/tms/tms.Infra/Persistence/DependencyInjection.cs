@@ -26,7 +26,7 @@ public static partial class DependencyInjection
         {
             builder.UseNpgsql(connectionString, b =>
                 {
-                    b.MigrationsAssembly("TMS.Migrations");
+                    b.MigrationsAssembly("tms.Migrations");
                     b.MigrationsHistoryTable("__MigrationsHistory", "tms");
                     b.EnableRetryOnFailure();
                 })

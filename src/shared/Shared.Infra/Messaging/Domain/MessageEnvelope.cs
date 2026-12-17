@@ -1,12 +1,6 @@
-namespace Shared.Core;
+using Shared.Core;
 
-public enum MessageProcessingResult
-{
-    Success = 1,
-    Retry = 2,
-    DeadLetter = 3,
-    Ignore = 4
-}
+namespace Shared.Infra.Messaging;
 
 public enum MessageActorType
 {

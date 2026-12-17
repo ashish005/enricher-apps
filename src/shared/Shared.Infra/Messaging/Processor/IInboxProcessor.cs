@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Shared.Core;
@@ -50,6 +51,7 @@ public sealed class InboxProcessor(
     IMessageSecurityContextBuilder securityContextBuilder,
     ITimeZoneService timeService,
     IOptions<MessagingOptions> options,
+    IServiceScopeFactory scopeFactory,
     ILogger<InboxProcessor> logger) : IInboxProcessor
 {
     private static readonly TimeSpan LeaseDuration = TimeSpan.FromMinutes(5);
@@ -81,7 +83,19 @@ public sealed class InboxProcessor(
         // Only tear down a context we initialized ourselves — an API request's
         // tenant context must survive message processing.
         var initializedByUs = !tenantContext.IsInitialized;
-        await securityContextBuilder.InitializeAsync(envelope, ct);
+
+        try
+        {
+            await securityContextBuilder.InitializeAsync(envelope, ct);
+        }
+        catch (AppSecurityException ex)
+        {
+            // Permanent rejection (bad tenant/branch/actor) — retrying can never
+            // succeed, so report Rejected and let the caller acknowledge the message.
+            logger.LogWarning("Message {MessageId} rejected by security validation for {Consumer}: {Error}",
+                envelope.MessageId, consumerName, ex.Message);
+            return InboxProcessingResult.Rejected;
+        }
 
         var now = timeService.UtcNow;
         var claim = await inboxStore.TryClaimAsync(envelope, consumerName, LeaseId, now, LeaseDuration, ct);
@@ -104,13 +118,21 @@ public sealed class InboxProcessor(
 
         var inboxId = claim.InboxId.Value;
 
+        // Lease heartbeat: handlers running longer than the lease would otherwise lose
+        // it mid-flight, letting another replica reclaim and double-process. The renewal
+        // loop extends LockedUntil on a separate scope/context and cancels the handler
+        // if the lease is definitively lost (row reclaimed or state changed).
+        using var handlerCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        using var leaseLost = new CancellationTokenSource();
+        var renewal = RenewLeaseAsync(inboxId, LeaseId, leaseLost, handlerCts.Token);
+
         try
         {
-            await handler(ct);
+            await handler(handlerCts.Token);
 
-            var inbox = await db.Set<InboxMessage>().SingleAsync(x => x.Id == inboxId, ct);
+            var inbox = await db.Set<InboxMessage>().SingleAsync(x => x.Id == inboxId, CancellationToken.None);
             inbox.MarkProcessed(timeService.UtcNow);
-            await db.SaveChangesAsync(ct);
+            await db.SaveChangesAsync(CancellationToken.None);
 
             logger.LogInformation("Inbox message {MessageId} processed by {Consumer}", envelope.MessageId, consumerName);
             return InboxProcessingResult.Processed;
@@ -126,8 +148,56 @@ public sealed class InboxProcessor(
         }
         finally
         {
+            handlerCts.Cancel();
+            leaseLost.Cancel();
+            try { await renewal; } catch { /* renewal already logged its own failures */ }
+
             if (initializedByUs)
                 tenantContext.Clear();
+        }
+    }
+
+    /// <summary>
+    /// Periodically extends the inbox lease while the handler runs. Transient DB errors
+    /// are logged and retried on the next tick; a zero-row update means the lease was
+    /// lost (reclaimed by another replica or state changed) and the handler is cancelled.
+    /// </summary>
+    private async Task RenewLeaseAsync(Guid inboxId, string leaseId, CancellationTokenSource leaseLost, CancellationToken ct)
+    {
+        var interval = TimeSpan.FromTicks(LeaseDuration.Ticks / 3);
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                await Task.Delay(interval, ct);
+
+                await using var scope = scopeFactory.CreateAsyncScope();
+                var renewalDb = scope.ServiceProvider.GetRequiredService<CoreDbContext>();
+                var lockedUntil = timeService.UtcNow.Add(LeaseDuration);
+
+                var renewed = await renewalDb.Set<InboxMessage>()
+                    .Where(x => x.Id == inboxId
+                        && x.CurrentLeaseId == leaseId
+                        && x.Status == InboxStatus.Processing
+                        && !x.IsDeleted)
+                    .ExecuteUpdateAsync(s => s.SetProperty(x => x.LockedUntil, lockedUntil), ct);
+
+                if (renewed == 0)
+                {
+                    logger.LogWarning("Inbox lease lost for {InboxId}; cancelling handler", inboxId);
+                    leaseLost.Cancel();
+                    return;
+                }
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                return; // handler finished — normal stop
+            }
+            catch (Exception ex)
+            {
+                // Transient failure (DB blip) — the lease still has headroom; retry next tick.
+                logger.LogWarning(ex, "Inbox lease renewal failed for {InboxId}; will retry next tick", inboxId);
+            }
         }
     }
 

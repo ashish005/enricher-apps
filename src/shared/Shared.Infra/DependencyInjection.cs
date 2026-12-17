@@ -19,7 +19,6 @@ public static partial class DependencyInjection
     public static IServiceCollection RegisterSharedInfraServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<ITimeZoneService, TimeZoneService>();
-        services.AddScoped<IOutboxMessageWriter, OutboxMessageWriter>();
         services.AddScoped<IEnricherAiClient, EnricherAiClient>();
 
         // ---------- Messaging ----------
@@ -31,9 +30,8 @@ public static partial class DependencyInjection
         services.AddScoped<IMessageRouteResolver, DatabaseMessageRouteResolver>();
         services.AddScoped<IMessageSecurityContextBuilder, MessageSecurityContextBuilder>();
         services.AddScoped<IInboxStore, InboxStore>();
-        services.AddScoped<IOutboxStore, OutboxStore>();
         services.AddScoped<IInboxProcessor, InboxProcessor>();
-        services.AddScoped<IMessagePublisher, RoutingMessagePublisher>();
+        services.AddScoped<IMessagePublisher, OutboxMessagePublisher>();
 
         // In-process bus — always available, selected only by explicit routes.
         services.AddSingleton<ChannelMessageBus>();

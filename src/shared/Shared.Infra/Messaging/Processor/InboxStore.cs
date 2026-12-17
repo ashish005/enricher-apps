@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Shared.Core;
 using Shared.Infra.Persistence.DbContext.Helper;
 
@@ -19,20 +20,14 @@ public sealed record InboxClaimResult(InboxClaimStatus Status, Guid? InboxId = n
 
 /// <summary>
 /// Consumer-side dedup/claim store. TryClaimAsync is atomic across replicas via the
-/// unique (OrgUnitId, OrgBranchId, MessageId, Consumer) index; Mark* methods mutate the
-/// tracked entity without saving so the caller can commit inbox + business changes in
-/// one SaveChanges. TryClaimAsync saves immediately — the claim must be durable before
-/// the handler runs.
+/// unique (OrgUnitId, OrgBranchId, MessageId, Consumer) index and saves immediately —
+/// the claim must be durable before the handler runs. Terminal-state evaluation and
+/// lease (re)acquisition are single conditional updates, so concurrent replicas can't
+/// both win a claim.
 /// </summary>
 public interface IInboxStore
 {
     Task<InboxClaimResult> TryClaimAsync(MessageEnvelopeBase envelope, string consumer, string leaseId, DateTimeOffset now, TimeSpan leaseDuration, CancellationToken ct);
-
-    /// <summary>Marks processed; caller must SaveChanges. Throws if the lease was lost.</summary>
-    Task MarkProcessedAsync(Guid inboxId, string leaseId, DateTimeOffset processedAt, CancellationToken ct);
-
-    /// <summary>Marks failed or dead-lettered; caller must SaveChanges. Throws if the lease was lost.</summary>
-    Task MarkFailedAsync(Guid inboxId, string leaseId, string? errorCode, string error, bool deadLetter, CancellationToken ct);
 }
 
 public sealed class InboxStore(CoreDbContext db) : IInboxStore
@@ -43,14 +38,17 @@ public sealed class InboxStore(CoreDbContext db) : IInboxStore
 
         if (inbox is null)
         {
-            inbox = InboxMessage.Create(envelope, consumer, leaseId, now, leaseDuration);
+            inbox = InboxMessage.Create(
+                envelope.MessageId, envelope.MessageType, envelope.OrgId, envelope.OrgBranchId,
+                envelope.CorrelationId, envelope.CausationId,
+                consumer, leaseId, now, leaseDuration);
             db.Set<InboxMessage>().Add(inbox);
             try
             {
                 await db.SaveChangesAsync(ct);
                 return new InboxClaimResult(InboxClaimStatus.Acquired, inbox.Id, leaseId);
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
             {
                 // Lost the insert race — another replica claimed first. Detach and re-evaluate.
                 db.Entry(inbox).State = EntityState.Detached;
@@ -62,6 +60,11 @@ public sealed class InboxStore(CoreDbContext db) : IInboxStore
         return await Evaluate(inbox, leaseId, now, leaseDuration, ct);
     }
 
+    /// <summary>
+    /// Terminal states short-circuit; reclaimable states go through a conditional
+    /// ExecuteUpdate so two replicas racing on an expired lease can't both win —
+    /// exactly one UPDATE matches the claimable predicate.
+    /// </summary>
     private async Task<InboxClaimResult> Evaluate(InboxMessage inbox, string leaseId, DateTimeOffset now, TimeSpan leaseDuration, CancellationToken ct)
     {
         switch (inbox.Status)
@@ -72,32 +75,35 @@ public sealed class InboxStore(CoreDbContext db) : IInboxStore
                 return new InboxClaimResult(InboxClaimStatus.DeadLetter, inbox.Id);
             case InboxStatus.Processing when inbox.LockedUntil.HasValue && inbox.LockedUntil.Value > now:
                 return new InboxClaimResult(InboxClaimStatus.AlreadyProcessing, inbox.Id, inbox.CurrentLeaseId);
-            default:
-                // Pending/Failed/expired Processing → (re)acquire the lease.
-                inbox.MarkProcessing(leaseId, now, leaseDuration);
-                await db.SaveChangesAsync(ct);
-                return new InboxClaimResult(InboxClaimStatus.Acquired, inbox.Id, leaseId);
         }
-    }
 
-    public async Task MarkProcessedAsync(Guid inboxId, string leaseId, DateTimeOffset processedAt, CancellationToken ct)
-    {
-        var inbox = await LoadForUpdateAsync(inboxId, leaseId, ct);
-        inbox.MarkProcessed(processedAt);
-    }
+        var lockedUntil = now.Add(leaseDuration);
+        var acquired = await db.Set<InboxMessage>()
+            .Where(x => x.Id == inbox.Id && !x.IsDeleted
+                && (x.Status == InboxStatus.Received || x.Status == InboxStatus.Failed || x.Status == InboxStatus.None
+                    || (x.Status == InboxStatus.Processing && (x.LockedUntil == null || x.LockedUntil <= now))))
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.Status, InboxStatus.Processing)
+                .SetProperty(x => x.CurrentLeaseId, leaseId)
+                .SetProperty(x => x.LockedUntil, lockedUntil)
+                .SetProperty(x => x.AttemptCount, x => x.AttemptCount + 1), ct);
 
-    public async Task MarkFailedAsync(Guid inboxId, string leaseId, string? errorCode, string error, bool deadLetter, CancellationToken ct)
-    {
-        var inbox = await LoadForUpdateAsync(inboxId, leaseId, ct);
-        inbox.MarkFailed(errorCode, error, deadLetter);
-    }
+        if (acquired == 1)
+        {
+            await db.Entry(inbox).ReloadAsync(ct);
+            return new InboxClaimResult(InboxClaimStatus.Acquired, inbox.Id, leaseId);
+        }
 
-    private async Task<InboxMessage> LoadForUpdateAsync(Guid inboxId, string leaseId, CancellationToken ct)
-    {
-        var inbox = await db.Set<InboxMessage>().SingleAsync(x => x.Id == inboxId, ct);
-        if (inbox.CurrentLeaseId != leaseId)
-            throw new InvalidOperationException($"Inbox lease lost. InboxId={inboxId}, LeaseId={leaseId}");
-        return inbox;
+        // Lost the reclaim race (or state changed concurrently) — report current state.
+        await db.Entry(inbox).ReloadAsync(ct);
+        return inbox.Status switch
+        {
+            InboxStatus.Processed => new InboxClaimResult(InboxClaimStatus.AlreadyProcessed, inbox.Id),
+            InboxStatus.DeadLetter => new InboxClaimResult(InboxClaimStatus.DeadLetter, inbox.Id),
+            InboxStatus.Processing when inbox.LockedUntil.HasValue && inbox.LockedUntil.Value > now
+                => new InboxClaimResult(InboxClaimStatus.AlreadyProcessing, inbox.Id, inbox.CurrentLeaseId),
+            _ => new InboxClaimResult(InboxClaimStatus.AlreadyProcessing, inbox.Id, inbox.CurrentLeaseId),
+        };
     }
 
     private Task<InboxMessage?> FindAsync(MessageEnvelopeBase envelope, string consumer, CancellationToken ct) =>

@@ -1,4 +1,4 @@
-namespace Shared.Core;
+namespace Shared.Infra.Messaging;
 
 public interface IMessageHandler<T>
 {

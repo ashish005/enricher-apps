@@ -3,10 +3,10 @@ using System.ComponentModel.DataAnnotations;
 namespace Shared.Core;
 
 /// <summary>
-/// Consumer-side dedup/claim record for an inbound <see cref="MessageEnvelopeBase"/>.
-/// One row per (OrgUnitId, OrgBranchId, MessageId, Consumer). The unique index makes
-/// the claim atomic across replicas; <see cref="LockedUntil"/> lets a crashed worker's
-/// message be reclaimed after lease expiry. Not tenant-query-filtered — all access is
+/// Consumer-side dedup/claim record for an inbound message. One row per
+/// (OrgUnitId, OrgBranchId, MessageId, Consumer). The unique index makes the claim
+/// atomic across replicas; <see cref="LockedUntil"/> lets a crashed worker's message
+/// be reclaimed after lease expiry. Not tenant-query-filtered — all access is
 /// explicitly scoped by the org/branch predicates in <c>IInboxStore</c>.
 /// </summary>
 public class InboxMessage : BaseEntityAudit
@@ -43,18 +43,21 @@ public class InboxMessage : BaseEntityAudit
     public string? CurrentLeaseId { get; private set; }
     public DateTimeOffset? LockedUntil { get; private set; }
 
-    public static InboxMessage Create(MessageEnvelopeBase envelope, string consumer, string leaseId, DateTimeOffset now, TimeSpan leaseDuration)
+    public static InboxMessage Create(
+        Guid messageId, string messageType, Guid orgUnitId, Guid orgBranchId,
+        string? correlationId, string? causationId,
+        string consumer, string leaseId, DateTimeOffset now, TimeSpan leaseDuration)
     {
         return new InboxMessage
         {
             Id = Guid.NewGuid(),
-            OrgUnitId = envelope.OrgId,
-            OrgBranchId = envelope.OrgBranchId,
-            MessageId = envelope.MessageId,
-            MessageType = envelope.MessageType,
+            OrgUnitId = orgUnitId,
+            OrgBranchId = orgBranchId,
+            MessageId = messageId,
+            MessageType = messageType,
             Consumer = consumer,
-            CorrelationId = envelope.CorrelationId,
-            CausationId = envelope.CausationId,
+            CorrelationId = correlationId,
+            CausationId = causationId,
             Status = InboxStatus.Processing,
             AttemptCount = 1,
             ReceivedAt = now,
@@ -64,14 +67,6 @@ public class InboxMessage : BaseEntityAudit
             IsDeleted = false,
             IsLocked = false,
         };
-    }
-
-    public void MarkProcessing(string leaseId, DateTimeOffset now, TimeSpan leaseDuration)
-    {
-        Status = InboxStatus.Processing;
-        AttemptCount++;
-        CurrentLeaseId = leaseId;
-        LockedUntil = now.Add(leaseDuration);
     }
 
     public void MarkProcessed(DateTimeOffset now)

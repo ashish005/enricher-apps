@@ -8,16 +8,16 @@ namespace Shared.Core;
 /// that produced it; drained by the worker-side outbox processor with lease-based
 /// claiming so multiple replicas never double-process a row.
 ///
-/// Envelope vs legacy payloads: rows with <see cref="MessageId"/> != Guid.Empty carry a
-/// serialized <see cref="MessageEnvelope{T}"/> in <see cref="Payload"/>; older rows carry
-/// the raw payload JSON. OrgUnitId/OrgBranchId are plain columns (not the tenant-filtered
-/// base) so worker/system contexts can always see every row; access is scoped explicitly.
+/// <see cref="Payload"/> always carries a serialized <see cref="MessageEnvelope{T}"/>;
+/// <see cref="MessageId"/> is the envelope id and the inbox dedup key. OrgUnitId/
+/// OrgBranchId are plain columns (not the tenant-filtered base) so worker/system
+/// contexts can always see every row; access is scoped explicitly.
 /// </summary>
 public class OutboxMessage : BaseEntityAudit
 {
     public Guid Id { get; set; }
 
-    /// <summary>Empty for legacy rows; set for envelope messages (also the dedup/inbox key).</summary>
+    /// <summary>Envelope id — also the inbox dedup key.</summary>
     public Guid MessageId { get; set; } = Guid.Empty;
 
     [StringLength(400)]
@@ -26,7 +26,7 @@ public class OutboxMessage : BaseEntityAudit
     [StringLength(200)]
     public string Destination { get; set; } = string.Empty;
 
-    /// <summary>Internal OrgUnit.Id / OrgBranch.Id carried by the envelope; Guid.Empty for legacy rows.</summary>
+    /// <summary>Internal OrgUnit.Id / OrgBranch.Id carried by the envelope.</summary>
     public Guid OrgUnitId { get; set; } = Guid.Empty;
     public Guid OrgBranchId { get; set; } = Guid.Empty;
 
@@ -39,7 +39,14 @@ public class OutboxMessage : BaseEntityAudit
     [StringLength(300)]
     public string? IdempotencyKey { get; set; }
 
-    /// <summary>Serialized MessageEnvelope&lt;T&gt; (envelope rows) or raw payload JSON (legacy rows).</summary>
+    /// <summary>
+    /// Transport snapshotted from the MessageRoute at enqueue time. Background rows are
+    /// delivered to a local outbox handler; Kafka/AwsSnsSqs/Channel rows are
+    /// relayed to the matching <c>IMessagePublisherProvider</c> by the outbox processor.
+    /// </summary>
+    public MessageProvider Provider { get; set; } = MessageProvider.Background;
+
+    /// <summary>Serialized MessageEnvelope&lt;T&gt;.</summary>
     public string Payload { get; set; } = string.Empty;
 
     public MessagePriority Priority { get; set; } = MessagePriority.Normal;
