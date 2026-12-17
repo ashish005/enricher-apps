@@ -14,6 +14,7 @@ namespace Microsoft.Extensions.DependencyInjection
 
             services.AddSingleton(new WorkerIdentity(workerName));
             services.RegisterSharedInfraServices(configuration);
+            services.AddOutboxProcessor();
             return services;
         }
     }

@@ -30,6 +30,7 @@ public static partial class DependencyInjection
         services.AddScoped<IMessageRouteResolver, DatabaseMessageRouteResolver>();
         services.AddScoped<IMessageSecurityContextBuilder, MessageSecurityContextBuilder>();
         services.AddScoped<IInboxStore, InboxStore>();
+        services.AddScoped<IOutboxStore, OutboxStore>();
         services.AddScoped<IInboxProcessor, InboxProcessor>();
         services.AddScoped<IMessagePublisher, OutboxMessagePublisher>();
 

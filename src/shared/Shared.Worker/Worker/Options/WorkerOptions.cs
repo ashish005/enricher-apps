@@ -1,6 +1,6 @@
 namespace Shared.Worker;
 
-internal class WorkerOptions
+public class WorkerOptions
 {
     public TimeSpan InitialDelay { get; set; } = TimeSpan.FromSeconds(5);
     public int MaxConsecutiveFailures { get; set; } = 2;

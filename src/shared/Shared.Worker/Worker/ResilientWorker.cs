@@ -5,11 +5,11 @@ using Microsoft.Extensions.Logging;
 
 namespace Shared.Worker;
 
-public abstract class ResilientWorker(IServiceScopeFactory scopeFactory, ILogger logger) : BackgroundService
+public abstract class ResilientWorker(IServiceScopeFactory scopeFactory, ILogger logger, WorkerOptions? options = null) : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
     private readonly ILogger _logger = logger;
-    private readonly WorkerOptions _options = new WorkerOptions();
+    private readonly WorkerOptions _options = options ?? new WorkerOptions();
     private readonly Random _jitter = new();
     private int _consecutiveFailures;
     private DateTimeOffset _lastSuccessfulRun = DateTimeOffset.MinValue;

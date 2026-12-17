@@ -1,4 +1,7 @@
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Shared.Core;
+using Shared.Infra.Persistence.DbContext.Helper;
 
 namespace Shared.Infra.Messaging;
 
@@ -14,6 +17,7 @@ public interface IMessagePublisher
     /// <summary>Enqueues an envelope for delivery. No SaveChanges — atomic with the caller's unit of work.</summary>
     Task PublishAsync<T>(MessageEnvelope<T> envelope, CancellationToken ct = default);
 }
+
 /// <summary>
 /// IMessagePublisher implementation backed by the transactional outbox. Resolves the
 /// MessageRoute for the payload type, snapshots provider/destination/max-attempts onto
@@ -23,12 +27,14 @@ public interface IMessagePublisher
 public sealed class OutboxMessagePublisher(
     CoreDbContext db,
     IMessageRouteResolver routeResolver,
+    IOptions<MessagingOptions> options,
     ILogger<OutboxMessagePublisher> logger) : IMessagePublisher
 {
     public async Task PublishAsync<T>(MessageEnvelope<T> envelope, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(envelope);
-        var route = await routeResolver.ResolveAsync(MessageDirection.Publish, new MessageRoutingContext(typeof(T)), ct);
+        var route = await routeResolver.ResolveAsync(
+            MessageDirection.Publish, new MessageRoutingContext(typeof(T)), ct);
 
         var payloadTypeName = typeof(T).FullName ?? typeof(T).Name;
         var now = DateTimeOffset.UtcNow;
@@ -47,7 +53,7 @@ public sealed class OutboxMessagePublisher(
             IdempotencyKey = $"outbox:{envelope.MessageId}",
             Payload = MessageSerializer.Serialize(envelope),
             Priority = envelope.Priority,
-            MaxAttempts = route.MaxAttempts > 0 ? route.MaxAttempts : 5,
+            MaxAttempts = route.MaxAttempts > 0 ? route.MaxAttempts : options.Value.DefaultMaxAttempts,
             Status = OutboxStatus.Pending,
             CreatedAt = now,
             IsActive = true,

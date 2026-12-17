@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Hosting;
 using Shared.Worker;
+using TMS.Worker.Handlers;
 using TMS.Worker.Workers;
 
 var builder = Host.CreateApplicationBuilder(args);
@@ -9,7 +10,7 @@ builder.Services.RegisterTmsInfraDbContext(builder.Configuration);
 builder.Services.RegisterTmsBalServices(builder.Configuration);
 
 
-builder.Services.AddHostedService<TenantSeedWorker>();
+builder.Services.AddOutboxHandler<TenantSeedHandler>();
 
 builder.Services.AddHostedService<AccountSyncWorker>();
 builder.Services.AddHostedService<InspectionSweepWorker>();
