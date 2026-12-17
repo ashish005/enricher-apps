@@ -1,8 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Shared.Infra.Persistence.DbContext.Helper;
+using Shared.Infra.Persistence.DbContext;
 
 namespace Shared.Infra.Persistence.Caching;
+
+public interface IModelCacheKeyFactory : Microsoft.EntityFrameworkCore.Infrastructure.IModelCacheKeyFactory
+{ }
 
 /// <summary>
 /// EF Core caches models globally by default. Tenant-scoped query filters bake

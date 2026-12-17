@@ -5,10 +5,12 @@ using System.Diagnostics;
 using System.Linq.Expressions;
 using System.Reflection;
 using Shared.Core;
+using System.Data.Common;
+using Microsoft.EntityFrameworkCore.Storage;
 
-namespace Shared.Infra.Persistence.DbContext.Helper;
+namespace Shared.Infra.Persistence.DbContext;
 
-public partial class CoreDbContext : DbCtx, IAppDbContext
+public class CoreDbContext : DbCtx
 {
     protected readonly ILogger _logger;
     protected const string decimalTypeVal = "decimal(18,4)";
@@ -273,4 +275,142 @@ public partial class CoreDbContext : DbCtx, IAppDbContext
             throw;
         }
     }
+
+    protected virtual void OnModelCreating(ModelBuilder builder)
+    {
+        OnModelCreatingExtension(builder);
+
+        builder.HasSequence<long>("org_code_seq", Schema).StartsAt(1).IncrementsBy(1).IsCyclic(false);
+        ApplyTenantQueryFilters(builder);
+    }
+
+    public async Task ExecuteTransactionAsync(Func<CancellationToken, Task> action, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        await using var transaction = await Database.BeginTransactionAsync(ct);
+        try
+        {
+            await action(ct);
+            await SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+        catch (Exception)
+        {
+            await transaction.RollbackAsync(CancellationToken.None);
+            throw;
+        }
+    }
+
+    public async Task<T> ExecuteStrategyWithLockAsync<T>(string lockName, Func<CancellationToken, Task<T>> action, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(lockName);
+        ArgumentNullException.ThrowIfNull(action);
+        var strategy = Database.CreateExecutionStrategy();
+        var attempt = 0;
+        return await strategy.ExecuteAsync(async () =>
+        {
+            if (attempt++ > 0) ChangeTracker.Clear();
+            await using var transaction = await Database.BeginTransactionAsync(ct);
+            try
+            {
+                await AcquireAdvisoryLockAsync(transaction, lockName, ct);
+                var result = await action(ct);
+                await SaveChangesAsync(ct);
+                await transaction.CommitAsync(ct);
+                return result;
+            }
+            catch
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+                ChangeTracker.Clear();
+                throw;
+            }
+        });
+    }
+
+    public Task AcquireTransactionLockAsync(string lockName, CancellationToken ct)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(lockName);
+        var transaction = Database.CurrentTransaction
+            ?? throw new InvalidOperationException($"Lock '{lockName}' needs an open transaction.");
+        return AcquireAdvisoryLockAsync(transaction, lockName, ct);
+    }
+
+    public async Task RunInSavepointAsync(string name, Func<CancellationToken, Task> action, CancellationToken ct)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(action);
+        var transaction = Database.CurrentTransaction
+            ?? throw new InvalidOperationException($"Savepoint '{name}' needs an open transaction.");
+        await transaction.CreateSavepointAsync(name, ct);
+        try
+        {
+            await action(ct);
+            await transaction.ReleaseSavepointAsync(name, ct);
+        }
+        catch
+        {
+            await transaction.RollbackToSavepointAsync(name, CancellationToken.None);
+            ChangeTracker.Clear();
+            throw;
+        }
+    }
+
+    private async Task AcquireAdvisoryLockAsync(IDbContextTransaction transaction, string lockName, CancellationToken ct)
+    {
+        var connection = Database.GetDbConnection();
+        var dbTransaction = transaction.GetDbTransaction();
+        var lockKey = await GetLockIdAsync(connection, dbTransaction, lockName, ct);
+        await using var lockCommand = connection.CreateCommand();
+        lockCommand.Transaction = dbTransaction;
+        lockCommand.CommandText = "SELECT pg_advisory_xact_lock(@lockKey);";
+        var lockParameter = lockCommand.CreateParameter();
+        lockParameter.ParameterName = "@lockKey";
+        lockParameter.Value = lockKey;
+        lockCommand.Parameters.Add(lockParameter);
+        await lockCommand.ExecuteNonQueryAsync(ct);
+    }
+
+    private async Task<long> GetLockIdAsync(DbConnection connection, DbTransaction transaction, string lockName, CancellationToken ct)
+    {
+        var qualifiedTable = $"{QuoteIdentifier(Schema)}.{QuoteIdentifier("DatabaseAdvisoryLocks")}";
+        await using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = $"""
+            WITH inserted AS
+            (
+                INSERT INTO {qualifiedTable} ("Name")
+                VALUES (@name)
+                ON CONFLICT ("Name") DO NOTHING
+                RETURNING "Id"
+            )
+            SELECT "Id" FROM inserted
+            UNION ALL
+            SELECT "Id" FROM {qualifiedTable} WHERE "Name" = @name
+            LIMIT 1;
+            """;
+        AddParameter(command, "name", lockName);
+        var result = await command.ExecuteScalarAsync(ct);
+        if (result is null || result == DBNull.Value)
+            result = await command.ExecuteScalarAsync(ct);
+        if (result is null || result == DBNull.Value)
+            throw new InvalidOperationException($"Unable to resolve advisory lock ID for '{lockName}'.");
+        return Convert.ToInt64(result);
+    }
+
+    private string QuoteIdentifier(string identifier)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(identifier);
+        return $"\"{identifier.Replace("\"", "\"\"")}\"";
+    }
+
+    private static void AddParameter(DbCommand command, string name, object value)
+    {
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.Value = value;
+        command.Parameters.Add(parameter);
+    }
+
+    public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct = default) => Database.BeginTransactionAsync(ct);
 }

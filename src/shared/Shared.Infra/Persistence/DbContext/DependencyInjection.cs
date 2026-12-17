@@ -4,6 +4,7 @@ using DBProvider;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Shared.Infra;
 using Shared.Infra.Persistence.DbContext;
+using Shared.Infra.Persistence.Caching;
 using Shared.Infra.Persistence.DbContext.Interceptors;
 
 namespace Microsoft.Extensions.DependencyInjection
@@ -30,32 +31,12 @@ namespace Microsoft.Extensions.DependencyInjection
                 if (instance == null)
                     throw new InvalidOperationException($"No database type implementation found for '{instanceType}'.");
 
-                var databaseTypeInstance = (IDatabaseType)Activator.CreateInstance(instance)!;
-                services.AddSingleton<IDatabaseType>(databaseTypeInstance);
-                databaseTypeInstance.EnableDatabase(services, settings);
-
-                services.AddDbContext<AppDbContext>((serviceProvider, dbContextBuilder) =>
-                {
-                    var dbType = serviceProvider.GetRequiredService<DBProvider.IDatabaseType>();
-                    var connectionOptions = serviceProvider.GetRequiredService<IOptions<DBProvider.ConnectionSettings>>().Value;
-                    string connectionString = configuration.GetConnectionString("DefaultConnection")!;
-                    if (string.IsNullOrWhiteSpace(connectionString))
-                        throw new InvalidOperationException("ConnectionStrings:DefaultConnection is missing.");
-
-                    dbType.GetContextBuilder(dbContextBuilder, connectionOptions, connectionString, "enricher", "enricher")
-                        .AddInterceptors(serviceProvider.GetRequiredService<AuditInterceptor>())
-                        .ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))
-                        .EnableSensitiveDataLogging(true)
-                        .EnableDetailedErrors();
-                });
-
                 // Tenant-aware model cache: each tenant gets its own cached EF model
                 // because query filters bake tenant IDs into expression trees.
-                services.AddSingleton<Microsoft.EntityFrameworkCore.Infrastructure.IModelCacheKeyFactory, Shared.Infra.Persistence.Caching.TenantModelCacheKeyFactory>();
+                services.AddSingleton<IModelCacheKeyFactory, TenantModelCacheKeyFactory>();
 
                 services.AddScoped<AuditInterceptor>();
                 services.AddScoped<ITenantContext, TenantContext>();
-                services.AddScoped<IAppDbContext, AppDbContext>();
                 return services;
             }
             catch (Exception ex)

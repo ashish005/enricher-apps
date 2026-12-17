@@ -2,10 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra;
-using Shared.Infra.Persistence.DbContext.Helper;
+using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
-
 
 namespace TMS.Infra.Persistence;
 
@@ -15,7 +14,7 @@ namespace TMS.Infra.Persistence;
 /// (no cascade deletes across aggregates).
 /// </summary>
 public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenantContext, ILogger<AppDbContext> logger)
-    : CoreDbContext(options, tenantContext, logger)
+    : CoreDbContext(options, tenantContext, logger), IAppDbContext
 {
     private const string DefaultSchema = "tms";
 
@@ -91,7 +90,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.HasDefaultSchema(DefaultSchema);
-        base.OnModelCreatingExtension(builder);
+
 
         // Indexes
         builder.Entity<InspectionHeadFuelType>()
@@ -177,6 +176,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         builder.Entity<ServiceLocation>()
             .HasOne<OrgBranch>().WithMany().HasForeignKey(x => x.OrgBranchId).OnDelete(DeleteBehavior.Restrict);
 
-        ApplyTenantQueryFilters(builder);
+        base.OnModelCreating(builder);
     }
 }

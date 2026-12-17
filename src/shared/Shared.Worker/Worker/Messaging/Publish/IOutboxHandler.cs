@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra.Messaging;
-using Shared.Infra.Persistence.DbContext.Helper;
+using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Services;
 
 namespace Shared.Worker;

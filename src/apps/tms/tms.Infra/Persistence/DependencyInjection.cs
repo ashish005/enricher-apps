@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Infra;
 using Shared.Infra.Persistence.Caching;
+using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Persistence.DbContext.Interceptors;
 using TMS.Infra.Persistence;
 
@@ -19,6 +20,8 @@ public static partial class DependencyInjection
     /// </summary>
     public static IServiceCollection RegisterTmsInfraDbContext(this IServiceCollection services, IConfiguration configuration)
     {
+        services.RegistereInfra_DbContext(configuration);
+
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is missing.");
 
@@ -35,13 +38,8 @@ public static partial class DependencyInjection
                 .EnableSensitiveDataLogging(true)
                 .EnableDetailedErrors();
         });
-
         // Aliases so shared services (tenant mapping, messaging stores) can resolve the app DbContext.
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
-
-        services.AddSingleton<IModelCacheKeyFactory, TenantModelCacheKeyFactory>();
-        services.AddScoped<AuditInterceptor>();
-        services.AddScoped<ITenantContext, TenantContext>();
         return services;
     }
 }

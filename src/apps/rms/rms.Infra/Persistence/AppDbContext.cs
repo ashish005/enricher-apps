@@ -7,7 +7,7 @@ using Shared.Infra;
 namespace Rms.Infra.Persistence;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenantContext, ILogger<AppDbContext> logger)
-    : CoreDbContext(options, tenantContext, logger)
+    : CoreDbContext(options, tenantContext, logger), IAppDbContext
 {
     private const string DefaultSchema = "rms";
 
@@ -16,7 +16,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.HasDefaultSchema(DefaultSchema);
-        base.OnModelCreatingExtension(builder);
-        ApplyTenantQueryFilters(builder);
+
+
+        base.OnModelCreating(builder);
     }
 }

@@ -9,7 +9,7 @@ using Shared.Infra.Messaging;
 using Shared.Infra.Messaging.Providers;
 using Shared.Infra.Messaging.Providers.Aws;
 using Shared.Infra.Messaging.Providers.Kafka;
-using Shared.Infra.Persistence.DbContext.Helper;
+using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Services;
 
 namespace Microsoft.Extensions.DependencyInjection;

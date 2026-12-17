@@ -19,6 +19,8 @@ public static partial class DependencyInjection
     /// </summary>
     public static IServiceCollection RegisterEduInfraDbContext(this IServiceCollection services, IConfiguration configuration)
     {
+        services.RegistereInfra_DbContext(configuration);
+
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is missing.");
 
@@ -36,12 +38,10 @@ public static partial class DependencyInjection
                 .EnableDetailedErrors();
         });
 
-        services.AddSingleton<IModelCacheKeyFactory, TenantModelCacheKeyFactory>();
         // Aliases so shared services (tenant mapping, messaging stores) can resolve the app DbContext.
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
 
-        services.AddScoped<AuditInterceptor>();
-        services.AddScoped<ITenantContext, TenantContext>();
+
         return services;
     }
 }
