@@ -1,10 +1,9 @@
-using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Hosting;
 using Shared.Worker;
 using TMS.BAL.Services.OutboxHandlers;
 using TMS.Worker.Workers;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.RegisterSharedWorkerServices(builder.Configuration, builder.Environment, "TmsWorker");
 builder.Services.RegisterTmsInfraDbContext(builder.Configuration);

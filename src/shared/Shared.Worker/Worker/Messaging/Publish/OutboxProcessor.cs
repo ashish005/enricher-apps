@@ -6,6 +6,7 @@ using Shared.Core;
 using Shared.Infra.Messaging;
 using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Services;
+using Shared.Infra.Messaging.Handlers;
 
 namespace Shared.Worker;
 
