@@ -41,7 +41,7 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
 
     public AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenantContext, ILogger<AppDbContext> logger) : base(options, tenantContext, logger) { }
 
-    public string Schema => DefaultSchema;
+    public override string Schema => DefaultSchema;
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -50,47 +50,6 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
 
         builder.HasSequence<long>("org_code_seq", DefaultSchema).StartsAt(1).IncrementsBy(1).IsCyclic(false);
         ApplyTenantQueryFilters(builder);
-    }
-
-    public async Task ExecuteStrategyAsync(Func<CancellationToken, Task> action, CancellationToken ct)
-    {
-        ArgumentNullException.ThrowIfNull(action);
-        var strategy = Database.CreateExecutionStrategy();
-        await strategy.ExecuteAsync(async () =>
-        {
-            await using var transaction = await Database.BeginTransactionAsync(ct);
-            try
-            {
-                await action(ct);
-                await transaction.CommitAsync(ct);
-            }
-            catch (Exception)
-            {
-                await transaction.RollbackAsync(CancellationToken.None);
-                throw;
-            }
-        });
-    }
-
-    public async Task<T> ExecuteStrategyAsync<T>(Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(action);
-        var strategy = Database.CreateExecutionStrategy();
-        return await strategy.ExecuteAsync(async () =>
-        {
-            await using var transaction = await Database.BeginTransactionAsync(cancellationToken);
-            try
-            {
-                var result = await action(cancellationToken);
-                await transaction.CommitAsync(cancellationToken);
-                return result;
-            }
-            catch
-            {
-                await transaction.RollbackAsync(CancellationToken.None);
-                throw;
-            }
-        });
     }
 
     public async Task ExecuteTransactionAsync(Func<CancellationToken, Task> action, CancellationToken ct = default)
@@ -221,11 +180,5 @@ public partial class AppDbContext : CoreDbContext, IAppDbContext
         command.Parameters.Add(parameter);
     }
 
-    public Task<int> ExecuteSqlAsync(FormattableString sql, CancellationToken ct) => Database.ExecuteSqlInterpolatedAsync(sql, ct);
-    public bool HasActiveTransaction => Database.CurrentTransaction is not null;
-    public void ClearTracked() => ChangeTracker.Clear();
-    public Task<List<T>> SqlQueryAsync<T>(FormattableString sql, CancellationToken ct) => Database.SqlQuery<T>(sql).ToListAsync(ct);
-
-    public Task ExecuteSqlRawAsync(string query, CancellationToken ct) => Database.ExecuteSqlRawAsync(query, ct);
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken ct = default) => Database.BeginTransactionAsync(ct);
 }

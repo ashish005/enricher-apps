@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Shared.Core;
-using Shared.Infra.Persistence.DbContext.Helper;
+using Shared.Infra.Persistence.DbContext;
 
 namespace Shared.Infra.Messaging;
 
@@ -30,7 +30,7 @@ public interface IInboxStore
     Task<InboxClaimResult> TryClaimAsync(MessageEnvelopeBase envelope, string consumer, string leaseId, DateTimeOffset now, TimeSpan leaseDuration, CancellationToken ct);
 }
 
-public sealed class InboxStore(CoreDbContext db) : IInboxStore
+public sealed class InboxStore(IAppDbContext db) : IInboxStore
 {
     public async Task<InboxClaimResult> TryClaimAsync(MessageEnvelopeBase envelope, string consumer, string leaseId, DateTimeOffset now, TimeSpan leaseDuration, CancellationToken ct)
     {

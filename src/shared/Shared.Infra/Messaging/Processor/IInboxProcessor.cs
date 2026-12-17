@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Shared.Core;
-using Shared.Infra.Persistence.DbContext.Helper;
+using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Services;
 
 namespace Shared.Infra.Messaging;
@@ -46,7 +46,7 @@ public interface IInboxProcessor
 
 public sealed class InboxProcessor(
     IInboxStore inboxStore,
-    CoreDbContext db,
+    IAppDbContext db,
     ITenantContext tenantContext,
     IMessageSecurityContextBuilder securityContextBuilder,
     ITimeZoneService timeService,
@@ -172,7 +172,7 @@ public sealed class InboxProcessor(
                 await Task.Delay(interval, ct);
 
                 await using var scope = scopeFactory.CreateAsyncScope();
-                var renewalDb = scope.ServiceProvider.GetRequiredService<CoreDbContext>();
+                var renewalDb = scope.ServiceProvider.GetRequiredService<IAppDbContext>();
                 var lockedUntil = timeService.UtcNow.Add(LeaseDuration);
 
                 var renewed = await renewalDb.Set<InboxMessage>()

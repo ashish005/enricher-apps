@@ -8,7 +8,7 @@ using Shared.Core;
 
 namespace Shared.Infra.Persistence.DbContext.Helper;
 
-public partial class CoreDbContext : DbCtx
+public partial class CoreDbContext : DbCtx, IAppDbContext
 {
     protected readonly ILogger _logger;
     protected const string decimalTypeVal = "decimal(18,4)";
@@ -39,6 +39,56 @@ public partial class CoreDbContext : DbCtx
         _logger = logger;
         _tenantContext = tenantContext;
     }
+
+    /// <summary>Schema owning this context's tables (e.g. "tms", "edu", "enricher").</summary>
+    public virtual string Schema => "enricher";
+
+    public async Task ExecuteStrategyAsync(Func<CancellationToken, Task> action, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        var strategy = Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await Database.BeginTransactionAsync(ct);
+            try
+            {
+                await action(ct);
+                await transaction.CommitAsync(ct);
+            }
+            catch (Exception)
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+                throw;
+            }
+        });
+    }
+
+    public async Task<T> ExecuteStrategyAsync<T>(Func<CancellationToken, Task<T>> action, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        var strategy = Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await Database.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                var result = await action(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
+                return result;
+            }
+            catch
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+                throw;
+            }
+        });
+    }
+
+    public Task<int> ExecuteSqlAsync(FormattableString sql, CancellationToken ct) => Database.ExecuteSqlInterpolatedAsync(sql, ct);
+    public bool HasActiveTransaction => Database.CurrentTransaction is not null;
+    public void ClearTracked() => ChangeTracker.Clear();
+    public Task<List<T>> SqlQueryAsync<T>(FormattableString sql, CancellationToken ct) => Database.SqlQuery<T>(sql).ToListAsync(ct);
+    public Task ExecuteSqlRawAsync(string query, CancellationToken ct) => Database.ExecuteSqlRawAsync(query, ct);
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {

@@ -13,7 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 {
     private const string DefaultSchema = "edu";
 
-    public string Schema => DefaultSchema;
+    public override string Schema => DefaultSchema;
 
     // Study / course masters
     public DbSet<StudyBoardType> StudyBoardTypes => Set<StudyBoardType>();

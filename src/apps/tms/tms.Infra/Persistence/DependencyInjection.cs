@@ -36,8 +36,8 @@ public static partial class DependencyInjection
                 .EnableDetailedErrors();
         });
 
-        // Alias so shared tenant-entity mapping (middleware) can resolve the app DbContext.
-        services.AddScoped<DbContext>(sp => sp.GetRequiredService<AppDbContext>());
+        // Aliases so shared services (tenant mapping, messaging stores) can resolve the app DbContext.
+        services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
 
         services.AddSingleton<IModelCacheKeyFactory, TenantModelCacheKeyFactory>();
         services.AddScoped<AuditInterceptor>();

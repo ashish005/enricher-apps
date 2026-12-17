@@ -11,7 +11,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 {
     private const string DefaultSchema = "rms";
 
-    public string Schema => DefaultSchema;
+    public override string Schema => DefaultSchema;
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Shared.Core;
-using Shared.Infra.Persistence.DbContext.Helper;
+using Shared.Infra.Persistence.DbContext;
 
 namespace Shared.Infra.Messaging;
 
@@ -21,11 +21,11 @@ public interface IMessagePublisher
 /// <summary>
 /// IMessagePublisher implementation backed by the transactional outbox. Resolves the
 /// MessageRoute for the payload type, snapshots provider/destination/max-attempts onto
-/// the row, and stages it on the ambient CoreDbContext without saving — the row commits
+/// the row, and stages it on the ambient IAppDbContext without saving — the row commits
 /// atomically with the caller's business write.
 /// </summary>
 public sealed class OutboxMessagePublisher(
-    CoreDbContext db,
+    IAppDbContext db,
     IMessageRouteResolver routeResolver,
     IOptions<MessagingOptions> options,
     ILogger<OutboxMessagePublisher> logger) : IMessagePublisher

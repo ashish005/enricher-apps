@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
 using Shared.Core;
-using Shared.Infra.Persistence.DbContext.Helper;
+using Shared.Infra.Persistence.DbContext;
 
 namespace Shared.Infra.Messaging;
 
@@ -9,16 +9,16 @@ namespace Shared.Infra.Messaging;
 /// Producer-side outbox persistence. All row state transitions are conditional
 /// ExecuteUpdates fenced on the caller's lease id, so a worker that lost its lease
 /// (expired mid-processing, reclaimed by another replica) can never overwrite the
-/// new owner's claim. Claiming is a select-then-conditional-update inside one
-/// transaction: only rows still unclaimed at update time get leased, which makes
-/// the store safe for any number of concurrent worker replicas.
+/// new owner's claim. Claiming is a SELECT ... FOR UPDATE SKIP LOCKED inside one
+/// transaction: contenders skip rows locked by another replica's claim instead of
+/// colliding on them, and only rows still unclaimed at update time get leased —
+/// safe for any number of concurrent worker replicas.
 /// </summary>
 public interface IOutboxStore
 {
     /// <summary>
     /// Claims up to <paramref name="batchSize"/> due rows under <paramref name="leaseId"/>.
-    /// Returns the ids actually leased — a row leased by someone else between the
-    /// candidate select and the update is simply not returned.
+    /// Returns the ids actually leased.
     /// </summary>
     Task<IReadOnlyList<Guid>> TryClaimBatchAsync(
         int batchSize, string leaseId, TimeSpan leaseDuration, DateTimeOffset now, CancellationToken ct);
@@ -41,53 +41,38 @@ public interface IOutboxStore
     Task<bool> RenewLeaseAsync(Guid id, string leaseId, DateTimeOffset lockedUntil, CancellationToken ct);
 }
 
-public sealed class OutboxStore(CoreDbContext db) : IOutboxStore
+public sealed class OutboxStore(IAppDbContext db) : IOutboxStore
 {
-    public async Task<IReadOnlyList<Guid>> TryClaimBatchAsync(
+    // Raw-SQL identifiers mirror the EF mapping (PascalCase columns, "OutboxMessages"
+    // table in the context's schema). If the entity mapping is ever renamed, update these.
+    private string TableName => $"\"{db.Schema}\".\"OutboxMessages\"";
+
+    public Task<IReadOnlyList<Guid>> TryClaimBatchAsync(
         int batchSize, string leaseId, TimeSpan leaseDuration, DateTimeOffset now, CancellationToken ct)
     {
         var lockedUntil = now.Add(leaseDuration);
 
-        // Identifiers are resolved from the EF model so the statement targets the
-        // right schema/table/columns in every app context (tms, edu, hms, rms).
-        var entityType = db.Model.FindEntityType(typeof(OutboxMessage))
-            ?? throw new InvalidOperationException($"{nameof(OutboxMessage)} is not mapped on this context.");
-        var schema = entityType.GetSchema();
-        var table = entityType.GetTableName()
-            ?? throw new InvalidOperationException($"{nameof(OutboxMessage)} has no table mapping.");
-        var tableName = schema is null ? $"\"{table}\"" : $"\"{schema}\".\"{table}\"";
-        string Col(string property) =>
-            $"\"{entityType.FindProperty(property)?.GetColumnName() ?? property}\"";
-
-        var sql = $$"""
-            SELECT {{Col(nameof(OutboxMessage.Id))}}
-            FROM {{tableName}}
-            WHERE {{Col(nameof(OutboxMessage.Status))}} IN ({{(int)OutboxStatus.Pending}}, {{(int)OutboxStatus.Failed}})
-              AND {{Col(nameof(OutboxMessage.IsDeleted))}} = false
-              AND ({{Col(nameof(OutboxMessage.NextRetryAt))}} IS NULL OR {{Col(nameof(OutboxMessage.NextRetryAt))}} <= {0})
-              AND ({{Col(nameof(OutboxMessage.LockedUntil))}} IS NULL OR {{Col(nameof(OutboxMessage.LockedUntil))}} <= {0})
-            ORDER BY {{Col(nameof(OutboxMessage.Priority))}} DESC, {{Col(nameof(OutboxMessage.CreatedAt))}}
+        // {0} = now, {1} = batchSize — parameterized via FormattableStringFactory;
+        // identifiers are already inlined into the format string.
+        var sql = FormattableStringFactory.Create($$"""
+            SELECT "Id"
+            FROM {{TableName}}
+            WHERE "Status" IN ({{(int)OutboxStatus.Pending}}, {{(int)OutboxStatus.Failed}})
+              AND "IsDeleted" = false
+              AND ("NextRetryAt" IS NULL OR "NextRetryAt" <= {0})
+              AND ("LockedUntil" IS NULL OR "LockedUntil" <= {0})
+            ORDER BY "Priority" DESC, "CreatedAt"
             LIMIT {1}
             FOR UPDATE SKIP LOCKED
-            """;
+            """, now, batchSize);
 
-        var strategy = db.Database.CreateExecutionStrategy();
-        return await strategy.ExecuteAsync(async innerCt =>
+        // ExecuteStrategyAsync wraps the action in a transaction: the SKIP LOCKED
+        // select holds row locks until commit, so the lease update can't be raced.
+        return db.ExecuteStrategyAsync(async innerCt =>
         {
-            await using var transaction = await db.Database.BeginTransactionAsync(innerCt);
-
-            // Rows returned here are locked by this transaction until commit, so the
-            // lease update below can't be raced — SKIP LOCKED already excluded rows
-            // being claimed by other replicas.
-            var ids = await db.Database
-                .SqlQuery<Guid>(FormattableStringFactory.Create(sql, now, batchSize))
-                .ToListAsync(innerCt);
-
+            var ids = await db.SqlQueryAsync<Guid>(sql, innerCt);
             if (ids.Count == 0)
-            {
-                await transaction.CommitAsync(innerCt);
                 return (IReadOnlyList<Guid>)[];
-            }
 
             await db.Set<OutboxMessage>()
                 .Where(m => ids.Contains(m.Id))
@@ -95,7 +80,6 @@ public sealed class OutboxStore(CoreDbContext db) : IOutboxStore
                     .SetProperty(m => m.LeaseId, leaseId)
                     .SetProperty(m => m.LockedUntil, lockedUntil), innerCt);
 
-            await transaction.CommitAsync(innerCt);
             return ids;
         }, ct);
     }
@@ -103,7 +87,8 @@ public sealed class OutboxStore(CoreDbContext db) : IOutboxStore
     public async Task<bool> CompleteAsync(Guid id, string leaseId, DateTimeOffset processedAt, CancellationToken ct)
     {
         var updated = await db.Set<OutboxMessage>()
-            .Where(m => m.Id == id && m.LeaseId == leaseId && (m.Status == OutboxStatus.Pending || m.Status == OutboxStatus.Failed))
+            .Where(m => m.Id == id && m.LeaseId == leaseId
+                && (m.Status == OutboxStatus.Pending || m.Status == OutboxStatus.Failed))
             .ExecuteUpdateAsync(s => s
                 .SetProperty(m => m.Status, OutboxStatus.Published)
                 .SetProperty(m => m.ProcessedAt, processedAt)
@@ -119,7 +104,8 @@ public sealed class OutboxStore(CoreDbContext db) : IOutboxStore
     {
         var truncated = error.Length > 500 ? error[..500] : error;
         var updated = await db.Set<OutboxMessage>()
-            .Where(m => m.Id == id && m.LeaseId == leaseId && (m.Status == OutboxStatus.Pending || m.Status == OutboxStatus.Failed))
+            .Where(m => m.Id == id && m.LeaseId == leaseId
+                && (m.Status == OutboxStatus.Pending || m.Status == OutboxStatus.Failed))
             .ExecuteUpdateAsync(s => s
                 .SetProperty(m => m.Status, status)
                 .SetProperty(m => m.RetryCount, retryCount)
@@ -133,7 +119,8 @@ public sealed class OutboxStore(CoreDbContext db) : IOutboxStore
     public async Task ReleaseAsync(Guid id, string leaseId, CancellationToken ct)
     {
         await db.Set<OutboxMessage>()
-            .Where(m => m.Id == id && m.LeaseId == leaseId && (m.Status == OutboxStatus.Pending || m.Status == OutboxStatus.Failed))
+            .Where(m => m.Id == id && m.LeaseId == leaseId
+                && (m.Status == OutboxStatus.Pending || m.Status == OutboxStatus.Failed))
             .ExecuteUpdateAsync(s => s
                 .SetProperty(m => m.LeaseId, (string?)null)
                 .SetProperty(m => m.LockedUntil, (DateTimeOffset?)null), ct);
@@ -142,7 +129,8 @@ public sealed class OutboxStore(CoreDbContext db) : IOutboxStore
     public async Task<bool> RenewLeaseAsync(Guid id, string leaseId, DateTimeOffset lockedUntil, CancellationToken ct)
     {
         var updated = await db.Set<OutboxMessage>()
-            .Where(m => m.Id == id && m.LeaseId == leaseId && (m.Status == OutboxStatus.Pending || m.Status == OutboxStatus.Failed))
+            .Where(m => m.Id == id && m.LeaseId == leaseId
+                && (m.Status == OutboxStatus.Pending || m.Status == OutboxStatus.Failed))
             .ExecuteUpdateAsync(s => s.SetProperty(m => m.LockedUntil, lockedUntil), ct);
         return updated > 0;
     }

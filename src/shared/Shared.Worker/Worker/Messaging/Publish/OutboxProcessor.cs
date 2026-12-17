@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra.Messaging;
-using Shared.Infra.Persistence.DbContext.Helper;
+using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Services;
 
 namespace Shared.Worker;
@@ -180,7 +180,7 @@ public class OutboxProcessor(
     {
         await using var scope = _scopeFactory.CreateAsyncScope();
         var services = scope.ServiceProvider;
-        var db = services.GetRequiredService<CoreDbContext>();
+        var db = services.GetRequiredService<IAppDbContext>();
         var store = services.GetRequiredService<IOutboxStore>();
 
         var message = await db.Set<OutboxMessage>().SingleOrDefaultAsync(m => m.Id == messageId, ct);
@@ -200,7 +200,7 @@ public class OutboxProcessor(
             if (message.Provider != MessageProvider.Background)
                 await ProcessRelayAsync(store, message, leaseId, handlerCts.Token);
             else
-                await ProcessLocalAsync(services, db, store, message, leaseId, handlerCts.Token);
+                await ProcessLocalAsync(services, store, message, leaseId, handlerCts.Token);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -254,7 +254,7 @@ public class OutboxProcessor(
     /// security context, dedups through the inbox, then invokes the handler.
     /// </summary>
     private async Task ProcessLocalAsync(
-        IServiceProvider services, CoreDbContext db, IOutboxStore store,
+        IServiceProvider services, IOutboxStore store,
         OutboxMessage message, string leaseId, CancellationToken ct)
     {
         // Cheap header peek to learn the payload type before materializing the envelope.

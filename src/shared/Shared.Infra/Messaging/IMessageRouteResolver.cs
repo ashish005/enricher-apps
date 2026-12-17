@@ -3,7 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Shared.Core;
-using Shared.Infra.Persistence.DbContext.Helper;
+using Shared.Infra.Persistence.DbContext;
 
 namespace Shared.Infra.Messaging;
 
@@ -21,7 +21,7 @@ public interface IMessageRouteResolver
 /// Background provider with the payload type name as destination when no route matches.
 /// </summary>
 public sealed class DatabaseMessageRouteResolver(
-    CoreDbContext db,
+    IAppDbContext db,
     IMemoryCache cache,
     IOptions<MessagingOptions> options,
     ILogger<DatabaseMessageRouteResolver> logger) : IMessageRouteResolver

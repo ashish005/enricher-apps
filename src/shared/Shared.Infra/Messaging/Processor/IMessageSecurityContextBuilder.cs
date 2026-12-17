@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Core;
-using Shared.Infra.Persistence.DbContext.Helper;
+using Shared.Infra.Persistence.DbContext;
 
 namespace Shared.Infra.Messaging;
 
@@ -15,7 +15,7 @@ public interface IMessageSecurityContextBuilder
     Task InitializeAsync(MessageEnvelopeBase envelope, CancellationToken cancellationToken);
 }
 
-public sealed class MessageSecurityContextBuilder(CoreDbContext db, ITenantContext tenantContext) : IMessageSecurityContextBuilder
+public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantContext tenantContext) : IMessageSecurityContextBuilder
 {
     public async Task InitializeAsync(MessageEnvelopeBase envelope, CancellationToken ct)
     {

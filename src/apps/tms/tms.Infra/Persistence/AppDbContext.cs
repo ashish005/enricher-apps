@@ -19,7 +19,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 {
     private const string DefaultSchema = "tms";
 
-    public string Schema => DefaultSchema;
+    public override string Schema => DefaultSchema;
 
     // Reference / tenancy (OrgBranch/OrgUser/OrgMember mapping entities are on CoreDbContext)
     public DbSet<MetricUnitType> MetricUnitTypes => Set<MetricUnitType>();
