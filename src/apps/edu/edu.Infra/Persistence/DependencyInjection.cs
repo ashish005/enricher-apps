@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Infra;
 using Shared.Infra.Persistence.Caching;
+using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Persistence.DbContext.Interceptors;
 using Edu.Infra.Persistence;
 

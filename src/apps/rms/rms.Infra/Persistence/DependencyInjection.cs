@@ -1,6 +1,11 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Infra.Persistence;
+using Shared.Infra.Persistence.DbContext;
+using Shared.Infra.Persistence.DbContext.Interceptors;
+using Rms.Infra.Persistence;
 
 namespace Microsoft.Extensions.DependencyInjection
 {
