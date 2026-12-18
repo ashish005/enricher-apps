@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using TMS.BAL.Seed.Options;
+using TMS.BAL.Seed.UnitOfWork.SeedTenant;
 using TMS.BAL.Services;
 using TMS.BAL.Services.Frontend;
 
@@ -13,9 +13,9 @@ public static partial class DependencyInjection
     {
         services.AddScoped<ITenantSeedService, TenantSeedService>();
 
-        // Catalog-based seeders (ai-extension pattern)
+        // Catalog-based seeders (ai-extension UnitOfWork pattern)
         services.AddScoped<ICatalogSeeder, CatalogSeeder>();
-        services.AddScoped<ISeedMasterService, SeedMasterService>();
+        services.AddScoped<ISeedTenantService, SeedTenantService>();
         return services;
     }
 }

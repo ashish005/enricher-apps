@@ -2,7 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using TMS.BAL.Seed.Options;
+using TMS.BAL.Seed.UnitOfWork.SeedTenant;
+using TMS.BAL.Seed.UnitOfWork.SeedTenant.SeedRequest;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
@@ -21,13 +22,13 @@ public interface ITenantSeedService
 }
 
 /// <summary>
-/// Automatic tenant onboarding seed (automation-first). Delegates to ISeedMasterService
-/// which follows the catalog-based pattern from enricher-ai-extension.
+/// Automatic tenant onboarding seed (automation-first). Delegates to ISeedTenantService
+/// which follows the catalog-based pattern from enricher-ai-extension's UnitOfWork/Seeder.
 /// </summary>
 public sealed class TenantSeedService(
     AppDbContext db,
     IConfiguration configuration,
-    ISeedMasterService seedMasterService,
+    ISeedTenantService seedTenantService,
     ILogger<TenantSeedService> logger) : ITenantSeedService
 {
     public async Task SeedBranchAsync(SeedReq req, CancellationToken ct = default)
@@ -52,7 +53,7 @@ public sealed class TenantSeedService(
             var currencyCode = GetCurrencyCode(countryId);
             var timeZoneId = GetTimeZoneId(countryId);
 
-            var request = new SeedMasterReq
+            var request = new SeedTenantReq
             {
                 OrgId = req.OrgId,
                 OrgBranchId = req.OrgBranchId,
@@ -63,7 +64,7 @@ public sealed class TenantSeedService(
                 EnableDemo = configuration.GetValue("Seed__DemoEnabled", false),
             };
 
-            await seedMasterService.SeedAllAsync(request, ct);
+            await seedTenantService.SeedTenantAsync(request, ct);
 
             branch.SeedApplied = true;
             branch.SeedAppliedAt = DateTimeOffset.UtcNow;
