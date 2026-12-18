@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Shared.Infra.Messaging;
@@ -6,7 +7,8 @@ using Shared.Infra.Messaging.Handlers;
 namespace Shared.Worker;
 
 /// <summary>
-/// Extension to register the outbox processor and its hosted worker.
+/// Extension to register the outbox processor as a hosted service.
+/// Options are bound from configuration section "OutboxProcessor".
 /// </summary>
 public static class OutboxProcessorExtensions
 {
@@ -23,43 +25,37 @@ public static class OutboxProcessorExtensions
         return services;
     }
 
-    /// <summary>Starts the outbox drain loop (<see cref="OutboxPublisherWorker"/> → <see cref="IOutboxProcessor"/>).</summary>
+    /// <summary>Starts the outbox drain loop (<see cref="OutboxProcessor"/> as a hosted service).</summary>
+    /// <exception cref="InvalidOperationException">Thrown if the outbox processor is already registered.</exception>
     public static IServiceCollection AddOutboxProcessor(
-        this IServiceCollection services, Action<OutboxProcessorOptions>? configure = null)
+        this IServiceCollection services, IConfiguration configuration, Action<OutboxProcessorOptions>? configure = null)
     {
+        var alreadyRegistered = services.Any(sd =>
+            sd.ServiceType == typeof(IHostedService) &&
+            sd.ImplementationType?.Name == nameof(OutboxProcessor));
+
+        if (alreadyRegistered)
+        {
+            throw new InvalidOperationException(
+                "OutboxProcessor is already registered. Call AddOutboxProcessor only once per application. " +
+                "Multiple outbox processors would conflict on the same OutboxMessages table.");
+        }
+
         var options = new OutboxProcessorOptions();
+        configuration.GetSection("OutboxProcessor").Bind(options);
         configure?.Invoke(options);
 
         services.AddSingleton(options);
-        services.AddSingleton<IOutboxProcessor>(sp =>
-        {
-            var scopeFactory = sp.GetRequiredService<IServiceScopeFactory>();
-            var logger = sp.GetRequiredService<ILogger<OutboxProcessor>>();
-            var handlers = sp.GetServices<IOutboxHandler>();
-            var publishers = sp.GetServices<IMessagePublisherProvider>();
-            var workerIdentity = sp.GetRequiredService<WorkerIdentity>();
-            return new OutboxProcessor(scopeFactory, logger, handlers, publishers, workerIdentity)
-            {
-                PollInterval = options.PollInterval,
-                BatchSize = options.BatchSize,
-                MaxRetries = options.MaxRetries,
-                LeaseDuration = options.LeaseDuration,
-                MaxConcurrency = options.MaxConcurrency,
-                BaseRetryDelayMinutes = options.BaseRetryDelayMinutes
-            };
-        });
-        services.AddHostedService<OutboxPublisherWorker>();
+
+        services.AddHostedService(sp => new OutboxProcessor(
+            sp.GetRequiredService<IServiceScopeFactory>(),
+            sp.GetRequiredService<ILogger<OutboxProcessor>>(),
+            sp.GetServices<IOutboxHandler>(),
+            sp.GetServices<IMessagePublisherProvider>(),
+            sp.GetRequiredService<WorkerIdentity>(),
+            options,
+            sp.GetService<WorkerOptions>()));
 
         return services;
     }
-}
-
-public class OutboxProcessorOptions
-{
-    public TimeSpan PollInterval { get; set; } = TimeSpan.FromSeconds(10);
-    public int BatchSize { get; set; } = 20;
-    public int MaxRetries { get; set; } = 5;
-    public TimeSpan LeaseDuration { get; set; } = TimeSpan.FromMinutes(2);
-    public int MaxConcurrency { get; set; } = 4;
-    public int BaseRetryDelayMinutes { get; set; } = 1;
 }

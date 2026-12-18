@@ -1,6 +1,8 @@
 using Shared.Worker;
 using Shared.Infra;
 using Shared.Infra.EnricherAi;
+using Shared.Infra.Services;
+
 namespace Microsoft.Extensions.DependencyInjection
 {
     public static partial class DependencyInjection
@@ -14,7 +16,11 @@ namespace Microsoft.Extensions.DependencyInjection
 
             services.AddSingleton(new WorkerIdentity(workerName));
             services.RegisterSharedInfraServices(configuration);
-            services.AddOutboxProcessor();
+            services.AddOutboxProcessor(configuration);
+
+            // Dynamic channel reconfiguration (shared across all apps)
+            // Registers ReconfigureConsumerHandler outbox handler + IMessageConsumerReconfigurer singleton
+            services.AddDynamicChannelReconfiguration(configuration);
 
             services.AddHealthChecks().AddCheck<WorkerHealthCheck>("worker");
             return services;

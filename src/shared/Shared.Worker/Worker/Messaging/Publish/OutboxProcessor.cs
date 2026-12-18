@@ -4,9 +4,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra.Messaging;
+using Shared.Infra.Messaging.Handlers;
 using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Services;
-using Shared.Infra.Messaging.Handlers;
 
 namespace Shared.Worker;
 
@@ -23,114 +23,49 @@ namespace Shared.Worker;
 ///   <see cref="IMessagePublisherProvider"/>; the broker consumer side feeds the inbox
 ///   pipeline on the receiving end.
 ///
-/// All persistence goes through <see cref="IOutboxStore"/>: each claim batch gets a
-/// unique lease id, a heartbeat renews <see cref="OutboxMessage.LockedUntil"/> while
-/// the handler runs and cancels it if the lease is lost, and every state transition
-/// is fenced on the lease id so a stale worker can never overwrite a new owner's
-/// claim. Claimed messages are processed with bounded parallelism
-/// (<see cref="MaxConcurrency"/>).
-///
-/// Poison messages (undeserializable payloads, missing handlers/providers) are
-/// dead-lettered immediately instead of burning retries; transient failures back off
-/// exponentially and dead-letter after <see cref="OutboxMessage.MaxAttempts"/>.
-/// Hosted by the thin <see cref="OutboxPublisherWorker"/> shell.
+/// Hosted as an <see cref="IHostedService"/> via <see cref="ResilientWorker"/>, which
+/// provides the infinite loop, exponential backoff with jitter, per-cycle DI scoping,
+/// and failure tracking.
 /// </summary>
-public interface IOutboxProcessor
-{
-    Task RunAsync(CancellationToken ct);
-}
-
-public class OutboxProcessor(
+public sealed class OutboxProcessor(
     IServiceScopeFactory scopeFactory,
     ILogger<OutboxProcessor> logger,
     IEnumerable<IOutboxHandler> handlers,
     IEnumerable<IMessagePublisherProvider> publisherProviders,
-    WorkerIdentity workerIdentity)
-    : IOutboxProcessor
+    WorkerIdentity workerIdentity,
+    OutboxProcessorOptions options,
+    WorkerOptions? workerOptions = null)
+    : ResilientWorker(scopeFactory, logger, workerOptions)
 {
     private readonly IReadOnlyDictionary<Type, IOutboxHandler> _handlersByPayloadType =
         handlers.GroupBy(h => h.PayloadType).ToDictionary(g => g.Key, g => g.First());
     private readonly IReadOnlyDictionary<MessageProvider, IMessagePublisherProvider> _publishers =
         publisherProviders.GroupBy(p => p.Provider).ToDictionary(g => g.Key, g => g.First());
-    private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
-    private readonly ILogger<OutboxProcessor> _logger = logger;
     private readonly string _workerId = workerIdentity.OwnerId;
+    private readonly ILogger<OutboxProcessor> _logger = logger;
+    private readonly OutboxProcessorOptions _options = options;
 
-    /// <summary>Poll interval for checking the outbox.</summary>
-    public TimeSpan PollInterval { get; init; } = TimeSpan.FromSeconds(10);
+    protected override string WorkerName => "OutboxProcessor";
+    protected override TimeSpan PollInterval => _options.PollInterval;
+    protected override int BatchSize => _options.BatchSize;
 
-    /// <summary>Max messages to claim per cycle.</summary>
-    public int BatchSize { get; init; } = 20;
-
-    /// <summary>Max retry attempts before dead-lettering (fallback when a row has no MaxAttempts).</summary>
-    public int MaxRetries { get; init; } = 5;
-
-    /// <summary>Initial lease window for a claimed row; renewed while processing.</summary>
-    public TimeSpan LeaseDuration { get; init; } = TimeSpan.FromMinutes(2);
-
-    /// <summary>Max messages processed concurrently within one claim batch.</summary>
-    public int MaxConcurrency { get; init; } = 4;
-
-    /// <summary>Base delay for exponential backoff (minutes).</summary>
-    public int BaseRetryDelayMinutes { get; init; } = 1;
-
-    public Task RunAsync(CancellationToken stoppingToken)
+    protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
-        _logger.LogInformation(
-            "OutboxProcessor started: {Handlers} payload handlers, {Providers} relay providers (worker {WorkerId})",
-            _handlersByPayloadType.Count, _publishers.Count, _workerId);
+        var store = services.GetRequiredService<IOutboxStore>();
+        var timeService = services.GetRequiredService<ITimeZoneService>();
+        var now = timeService.UtcNow;
+        var leaseId = $"{_workerId}:{Guid.NewGuid():N}";
 
-        return ExecuteInternalAsync(stoppingToken);
+        var ids = await store.TryClaimBatchAsync(BatchSize, leaseId, _options.LeaseDuration, now, ct);
+        if (ids.Count == 0)
+            return;
+
+        using var throttle = new SemaphoreSlim(Math.Max(1, _options.MaxConcurrency));
+        var tasks = ids.Select(id => ProcessOneAsync(id, leaseId, throttle, services, ct)).ToList();
+        await Task.WhenAll(tasks);
     }
 
-    private async Task ExecuteInternalAsync(CancellationToken stoppingToken)
-    {
-        while (!stoppingToken.IsCancellationRequested)
-        {
-            IReadOnlyList<Guid> claimed;
-            string leaseId;
-            try
-            {
-                (claimed, leaseId) = await ClaimBatchAsync(stoppingToken);
-            }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                break;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "OutboxProcessor claim cycle failed");
-                await Task.Delay(PollInterval, stoppingToken);
-                continue;
-            }
-
-            if (claimed.Count == 0)
-            {
-                await Task.Delay(PollInterval, stoppingToken);
-                continue;
-            }
-
-            using var throttle = new SemaphoreSlim(Math.Max(1, MaxConcurrency));
-            var tasks = new List<Task>(claimed.Count);
-            foreach (var id in claimed)
-                tasks.Add(ProcessClaimedAsync(id, leaseId, throttle, stoppingToken));
-
-            try
-            {
-                await Task.WhenAll(tasks);
-            }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                break;
-            }
-
-            await Task.Delay(PollInterval, stoppingToken);
-        }
-
-        _logger.LogInformation("OutboxProcessor stopped");
-    }
-
-    private async Task ProcessClaimedAsync(Guid messageId, string leaseId, SemaphoreSlim throttle, CancellationToken ct)
+    private async Task ProcessOneAsync(Guid messageId, string leaseId, SemaphoreSlim throttle, IServiceProvider services, CancellationToken ct)
     {
         try
         {
@@ -143,7 +78,7 @@ public class OutboxProcessor(
 
         try
         {
-            await ProcessOneAsync(messageId, leaseId, ct);
+            await ProcessOneUnthrottled(messageId, leaseId, services, ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
@@ -151,7 +86,7 @@ public class OutboxProcessor(
         }
         catch (Exception ex)
         {
-            // Last-resort guard — ProcessOneAsync handles its own failures; this covers
+            // Last-resort guard — ProcessOneUnthrottled handles its own failures; this covers
             // unexpected errors (e.g. DB down mid-flight).
             _logger.LogError(ex, "OutboxProcessor failed to process message {MessageId}", messageId);
         }
@@ -161,26 +96,8 @@ public class OutboxProcessor(
         }
     }
 
-    /// <summary>
-    /// Claims a batch under a unique per-batch lease id, so a later re-claim of an
-    /// expired row is always a new lease generation and stale writers can't match it.
-    /// </summary>
-    private async Task<(IReadOnlyList<Guid> Ids, string LeaseId)> ClaimBatchAsync(CancellationToken ct)
+    private async Task ProcessOneUnthrottled(Guid messageId, string leaseId, IServiceProvider services, CancellationToken ct)
     {
-        await using var scope = _scopeFactory.CreateAsyncScope();
-        var store = scope.ServiceProvider.GetRequiredService<IOutboxStore>();
-        var timeService = scope.ServiceProvider.GetRequiredService<ITimeZoneService>();
-        var now = timeService.UtcNow;
-        var leaseId = $"{_workerId}:{Guid.NewGuid():N}";
-
-        var ids = await store.TryClaimBatchAsync(BatchSize, leaseId, LeaseDuration, now, ct);
-        return (ids, leaseId);
-    }
-
-    private async Task ProcessOneAsync(Guid messageId, string leaseId, CancellationToken ct)
-    {
-        await using var scope = _scopeFactory.CreateAsyncScope();
-        var services = scope.ServiceProvider;
         var db = services.GetRequiredService<IAppDbContext>();
         var store = services.GetRequiredService<IOutboxStore>();
 
@@ -188,10 +105,10 @@ public class OutboxProcessor(
         if (message is null || message.LeaseId != leaseId)
             return; // deleted or lease lost — another replica owns it now
 
-        using var correlationScope = logger.BeginScope(new Dictionary<string, object>
+        using var correlationScope = _logger.BeginScope(new Dictionary<string, object>
         {
             ["CorrelationId"] = message.CorrelationId ?? message.MessageId.ToString(),
-            ["CausationId"] = message.CausationId,
+            ["CausationId"] = message.CausationId ?? string.Empty,
             ["OutboxMessageId"] = message.Id,
             ["MessageType"] = message.MessageType,
         });
@@ -308,7 +225,7 @@ public class OutboxProcessor(
 
         var inboxProcessor = services.GetRequiredService<IInboxProcessor>();
         var consumerName = $"outbox:{message.Destination}:{handler.GetType().Name}";
-        var maxAttempts = message.MaxAttempts > 0 ? message.MaxAttempts : MaxRetries;
+        var maxAttempts = message.MaxAttempts > 0 ? message.MaxAttempts : _options.MaxRetries;
 
         InboxProcessingResult result;
         try
@@ -364,7 +281,7 @@ public class OutboxProcessor(
     private async Task FailAsync(IOutboxStore store, OutboxMessage message, string leaseId, string error, bool deadLetter, CancellationToken ct)
     {
         var retryCount = message.RetryCount + 1;
-        var maxAttempts = message.MaxAttempts > 0 ? message.MaxAttempts : MaxRetries;
+        var maxAttempts = message.MaxAttempts > 0 ? message.MaxAttempts : _options.MaxRetries;
         var isDeadLetter = deadLetter || retryCount >= maxAttempts;
 
         OutboxStatus status;
@@ -376,7 +293,7 @@ public class OutboxProcessor(
         else
         {
             status = OutboxStatus.Failed;
-            var delayMinutes = BaseRetryDelayMinutes * (int)Math.Pow(2, retryCount - 1);
+            var delayMinutes = _options.BaseRetryDelayMinutes * (int)Math.Pow(2, retryCount - 1);
             delayMinutes = Math.Min(delayMinutes, 60);
             // Jitter prevents a fleet of replicas from retrying in lockstep after an outage.
             delayMinutes += Random.Shared.Next(0, Math.Max(1, delayMinutes / 4));
@@ -405,7 +322,7 @@ public class OutboxProcessor(
     /// </summary>
     private async Task RenewLeaseAsync(Guid messageId, string leaseId, CancellationTokenSource leaseLost, CancellationToken ct)
     {
-        var interval = TimeSpan.FromTicks(LeaseDuration.Ticks / 3);
+        var interval = TimeSpan.FromTicks(_options.LeaseDuration.Ticks / 3);
         while (!ct.IsCancellationRequested)
         {
             try
@@ -415,7 +332,7 @@ public class OutboxProcessor(
                 await using var scope = _scopeFactory.CreateAsyncScope();
                 var store = scope.ServiceProvider.GetRequiredService<IOutboxStore>();
                 var timeService = scope.ServiceProvider.GetRequiredService<ITimeZoneService>();
-                var lockedUntil = timeService.UtcNow.Add(LeaseDuration);
+                var lockedUntil = timeService.UtcNow.Add(_options.LeaseDuration);
 
                 if (!await store.RenewLeaseAsync(messageId, leaseId, lockedUntil, ct))
                 {
