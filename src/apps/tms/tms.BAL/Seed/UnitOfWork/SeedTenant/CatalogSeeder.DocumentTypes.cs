@@ -16,12 +16,13 @@ public sealed partial class CatalogSeeder
         var byCode = (await db.Set<DocumentType>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => x.Code, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in catalog.Documents)
         {
             if (byCode.TryGetValue(def.Code, out var entity))
             {
+                entity.Code = def.Code;
                 entity.Name = def.Name;
                 entity.Category = def.Category;
                 entity.IsRequired = def.Required;

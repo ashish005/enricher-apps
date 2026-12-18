@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TMS.BAL.Seed.UnitOfWork.SeedTenantDemo.Demo;
 using TMS.DomainEntities.Rental;
-using TMS.DomainEntities;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
 public sealed partial class CatalogSeeder
@@ -14,13 +13,15 @@ public sealed partial class CatalogSeeder
         var byKey = (await db.Set<ServiceLocation>()
             .Where(x => x.OrgUnitId == orgId && x.OrgBranchId == orgBranchId)
             .ToListAsync(ct))
-            .ToDictionary(x => $"{x.Name}|{x.OrgBranchId}", StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => $"{x.Code}|{x.OrgBranchId}", StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in DemoCatalog.ServiceLocations_IN)
         {
-            var key = $"{def.Name}|{orgBranchId}";
+            var key = $"{def.Code}|{orgBranchId}";
             if (byKey.TryGetValue(key, out var entity))
             {
+                entity.Code = def.Code;
+                entity.Name = def.Name;
                 entity.Address = def.Address;
                 entity.City = def.City;
                 entity.Phone = def.Phone;
@@ -35,6 +36,7 @@ public sealed partial class CatalogSeeder
             {
                 OrgUnitId = orgId,
                 OrgBranchId = orgBranchId,
+                Code = def.Code,
                 Name = def.Name,
                 Address = def.Address,
                 City = def.City,

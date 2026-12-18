@@ -15,6 +15,9 @@ public class VehicleInspectionHead : OrgEntityAudit
     [StringLength(50)]
     public string Name { get; set; } = null!;
 
+    [StringLength(50)]
+    public string Code { get; set; } = null!;
+
     public bool CertificateRequired { get; set; }
 
     /// <summary>Recurrence interval in months; null = one-off/manual schedule only.</summary>

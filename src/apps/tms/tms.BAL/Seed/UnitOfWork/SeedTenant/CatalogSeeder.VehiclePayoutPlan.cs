@@ -11,13 +11,15 @@ public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, VehiclePayoutPlan>> SeedVehiclePayoutPlanAsync(Guid orgId, CancellationToken ct = default)
     {
-        var byName = (await db.Set<VehiclePayoutPlan>()
+        var byCode = (await db.Set<VehiclePayoutPlan>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
-        if (byName.TryGetValue("Default Vehicle Plan", out var plan))
+        if (byCode.TryGetValue("DEFAULT_VEHICLE_PLAN", out var plan))
         {
+            plan.Code = "DEFAULT_VEHICLE_PLAN";
+            plan.Name = "Default Vehicle Plan";
             plan.IsDefault = true;
         }
         else
@@ -26,10 +28,11 @@ public sealed partial class CatalogSeeder
             {
                 OrgUnitId = orgId,
                 Name = "Default Vehicle Plan",
+                Code = "DEFAULT_VEHICLE_PLAN",
                 IsDefault = true
             };
             db.Set<VehiclePayoutPlan>().Add(plan);
-            byName[plan.Name] = plan;
+            byCode[plan.Code] = plan;
         }
 
         var headDict = (await db.Set<VehiclePayoutHead>()
@@ -74,7 +77,7 @@ public sealed partial class CatalogSeeder
             });
         }
 
-        byName[plan.Name] = plan;
-        return byName;
+        byCode[plan.Code] = plan;
+        return byCode;
     }
 }

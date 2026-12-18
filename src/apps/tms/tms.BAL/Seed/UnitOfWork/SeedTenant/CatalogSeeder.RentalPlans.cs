@@ -13,10 +13,10 @@ public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, RentalPlan>> SeedRentalPlansAsync(Guid orgId, CancellationToken ct = default)
     {
-        var byKey = (await db.Set<RentalPlan>()
+        var byCode = (await db.Set<RentalPlan>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => $"{x.VehicleModelId}|{x.PlanType}", StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         var modelDict = (await db.Set<VehicleModel>()
             .Where(x => x.OrgUnitId == orgId)
@@ -39,10 +39,13 @@ public sealed partial class CatalogSeeder
             {
                 var rate = def.BaseRate * def.RateMultiplier;
                 var deposit = def.SecurityDeposit * def.RateMultiplier;
-                var key = $"{model.Id}|{def.PlanType}";
 
-                if (byKey.TryGetValue(key, out var entity))
+                if (byCode.TryGetValue(def.Code, out var entity))
                 {
+                    entity.Code = def.Code;
+                    entity.VehicleModelId = model.Id;
+                    entity.PlanType = def.PlanType;
+                    entity.Duration = def.Duration;
                     entity.Rate = rate;
                     entity.SecurityDeposit = deposit;
                     entity.CurrencyCode = def.CurrencyCode;
@@ -60,6 +63,7 @@ public sealed partial class CatalogSeeder
                 entity = new RentalPlan
                 {
                     OrgUnitId = orgId,
+                    Code = def.Code,
                     VehicleModelId = model.Id,
                     PlanType = def.PlanType,
                     Duration = def.Duration,
@@ -76,10 +80,10 @@ public sealed partial class CatalogSeeder
                     LateFeeGraceDays = def.PlanType == RentalPlanType.Lease ? 2 : 0
                 };
                 db.Set<RentalPlan>().Add(entity);
-                byKey[key] = entity;
+                byCode[entity.Code] = entity;
             }
         }
 
-        return byKey;
+        return byCode;
     }
 }

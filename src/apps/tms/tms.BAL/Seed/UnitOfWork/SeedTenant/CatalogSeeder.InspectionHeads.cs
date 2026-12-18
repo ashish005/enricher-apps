@@ -13,13 +13,15 @@ public sealed partial class CatalogSeeder
         var byKey = (await db.Set<VehicleInspectionHead>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => $"{x.Name}|{x.CertificateRequired}", StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => $"{x.Code}|{x.CertificateRequired}", StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in InspectionCatalog.Heads.Where(h => !h.CertificateRequired))
         {
-            var key = $"{def.Name}|False";
+            var key = $"{def.Code}|False";
             if (byKey.TryGetValue(key, out var entity))
             {
+                entity.Code = def.Code;
+                entity.Name = def.Name;
                 entity.RecurringMonths = def.RecurringMonths;
                 continue;
             }
@@ -28,6 +30,7 @@ public sealed partial class CatalogSeeder
             {
                 OrgUnitId = orgId,
                 Name = def.Name,
+                Code = def.Code,
                 CertificateRequired = false,
                 RecurringMonths = def.RecurringMonths
             };

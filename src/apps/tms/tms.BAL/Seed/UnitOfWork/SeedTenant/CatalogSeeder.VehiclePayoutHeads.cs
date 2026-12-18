@@ -11,24 +11,25 @@ public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, VehiclePayoutHead>> SeedVehiclePayoutHeadsAsync(Guid orgId, CancellationToken ct = default)
     {
-        var byName = (await db.Set<VehiclePayoutHead>()
+        var byCode = (await db.Set<VehiclePayoutHead>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in PayoutCatalog.VehiclePayoutHeads)
         {
-            if (byName.TryGetValue(def.Name, out var entity))
+            if (byCode.TryGetValue(def.Code, out var entity))
             {
+                entity.Code = def.Code;
                 entity.Name = def.Name;
                 continue;
             }
 
-            entity = new VehiclePayoutHead { OrgUnitId = orgId, Name = def.Name };
+            entity = new VehiclePayoutHead { OrgUnitId = orgId, Name = def.Name, Code = def.Code };
             db.Set<VehiclePayoutHead>().Add(entity);
-            byName[entity.Name] = entity;
+            byCode[entity.Code] = entity;
         }
 
-        return byName;
+        return byCode;
     }
 }

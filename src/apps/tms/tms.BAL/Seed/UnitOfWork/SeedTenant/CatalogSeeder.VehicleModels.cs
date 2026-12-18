@@ -11,23 +11,23 @@ public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, VehicleModel>> SeedVehicleModelsAsync(Guid orgId, CancellationToken ct = default)
     {
-        var byKey = (await db.Set<VehicleModel>()
+        var byCode = (await db.Set<VehicleModel>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => $"{x.Name}|{x.ManufactureId}", StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         var manufacturerDict = (await db.Set<VehicleManufacturer>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
         var vehicleTypeDict = (await db.Set<VehicleType>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => $"{x.Name}|{x.MasterType}", StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
         var fuelTypeDict = (await db.Set<FuelType>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in VehicleCatalog.Models)
         {
@@ -47,9 +47,10 @@ public sealed partial class CatalogSeeder
                 continue;
             }
 
-            var key = $"{def.Name}|{mfr.Id}";
-            if (byKey.TryGetValue(key, out var entity))
+            if (byCode.TryGetValue(def.Code, out var entity))
             {
+                entity.Code = def.Code;
+                entity.Name = def.Name;
                 entity.VehicleTypeId = vt.Id;
                 entity.FuelTypeId = ft.Id;
                 entity.Mileage = def.Mileage;
@@ -60,15 +61,16 @@ public sealed partial class CatalogSeeder
             {
                 OrgUnitId = orgId,
                 Name = def.Name,
+                Code = def.Code,
                 ManufactureId = mfr.Id,
                 VehicleTypeId = vt.Id,
                 FuelTypeId = ft.Id,
                 Mileage = def.Mileage
             };
             db.Set<VehicleModel>().Add(entity);
-            byKey[key] = entity;
+            byCode[entity.Code] = entity;
         }
 
-        return byKey;
+        return byCode;
     }
 }

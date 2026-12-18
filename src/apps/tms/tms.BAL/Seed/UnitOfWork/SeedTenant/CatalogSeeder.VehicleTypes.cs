@@ -4,23 +4,23 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TMS.BAL.Seed.UnitOfWork.SeedTenant.Org.Catalogs;
 using TMS.DomainEntities;
-using TMS.Enums;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
 public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, VehicleType>> SeedVehicleTypesAsync(Guid orgId, CancellationToken ct = default)
     {
-        var byName = (await db.Set<VehicleType>()
+        var byCode = (await db.Set<VehicleType>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => $"{x.Name}|{x.MasterType}", StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in VehicleCatalog.VehicleTypes)
         {
-            var key = $"{def.Name}|{def.MasterType}";
-            if (byName.TryGetValue(key, out var entity))
+            if (byCode.TryGetValue(def.Code, out var entity))
             {
+                entity.Code = def.Code;
+                entity.Name = def.Name;
                 entity.MasterType = def.MasterType;
                 entity.IsForGoods = def.IsForGoods;
                 continue;
@@ -30,13 +30,14 @@ public sealed partial class CatalogSeeder
             {
                 OrgUnitId = orgId,
                 Name = def.Name,
+                Code = def.Code,
                 MasterType = def.MasterType,
                 IsForGoods = def.IsForGoods
             };
             db.Set<VehicleType>().Add(entity);
-            byName[key] = entity;
+            byCode[entity.Code] = entity;
         }
 
-        return byName;
+        return byCode;
     }
 }

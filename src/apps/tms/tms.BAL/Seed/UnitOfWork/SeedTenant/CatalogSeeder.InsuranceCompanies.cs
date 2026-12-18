@@ -14,18 +14,19 @@ public sealed partial class CatalogSeeder
         var byKey = (await db.Set<InsuranceCompany>()
             .Where(x => x.OrgUnitId == orgId && x.CountryId == countryId)
             .ToListAsync(ct))
-            .ToDictionary(x => $"{x.Name}|{x.CountryId}", StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => $"{x.Code}|{x.CountryId}", StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in catalog.Insurers)
         {
-            var key = $"{def.Name}|{countryId}";
+            var key = $"{def.Code}|{countryId}";
             if (byKey.TryGetValue(key, out var entity))
             {
+                entity.Code = def.Code;
                 entity.Name = def.Name;
                 continue;
             }
 
-            entity = new InsuranceCompany { OrgUnitId = orgId, CountryId = countryId, Name = def.Name };
+            entity = new InsuranceCompany { OrgUnitId = orgId, CountryId = countryId, Name = def.Name, Code = def.Code };
             db.Set<InsuranceCompany>().Add(entity);
             byKey[key] = entity;
         }

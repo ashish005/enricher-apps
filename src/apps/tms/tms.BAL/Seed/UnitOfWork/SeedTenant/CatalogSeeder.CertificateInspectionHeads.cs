@@ -15,24 +15,26 @@ public sealed partial class CatalogSeeder
         var certTypeDict = (await db.Set<VehicleCertificateType>()
             .Where(x => x.OrgUnitId == orgId && x.CountryId == countryId)
             .ToListAsync(ct))
-            .ToDictionary(x => $"{x.Name}|{x.CountryId}", StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => $"{x.Code}|{x.CountryId}", StringComparer.OrdinalIgnoreCase);
 
         var byKey = (await db.Set<VehicleInspectionHead>()
             .Where(x => x.OrgUnitId == orgId && x.CertificateRequired)
             .ToListAsync(ct))
-            .ToDictionary(x => $"{x.Name}|{x.CertificateTypeId}", StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => $"{x.Code}|{x.CertificateTypeId}", StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in catalog.Certificates)
         {
-            if (!certTypeDict.TryGetValue($"{def.CertName}|{countryId}", out var certType))
+            if (!certTypeDict.TryGetValue($"{def.Code}|{countryId}", out var certType))
             {
-                logger.LogWarning("Certificate type {CertName} not found for head {HeadName}", def.CertName, def.HeadName);
+                logger.LogWarning("Certificate type {CertCode} not found for head {HeadName}", def.Code, def.HeadName);
                 continue;
             }
 
-            var key = $"{def.HeadName}|{certType.Id}";
+            var key = $"{def.Code}|{certType.Id}";
             if (byKey.TryGetValue(key, out var entity))
             {
+                entity.Code = def.Code;
+                entity.Name = def.HeadName;
                 entity.RecurringMonths = def.Months;
                 entity.CertificateTypeId = certType.Id;
                 continue;
@@ -42,6 +44,7 @@ public sealed partial class CatalogSeeder
             {
                 OrgUnitId = orgId,
                 Name = def.HeadName,
+                Code = def.Code,
                 CertificateRequired = true,
                 RecurringMonths = def.Months,
                 CertificateTypeId = certType.Id

@@ -4,31 +4,31 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TMS.BAL.Seed.UnitOfWork.SeedTenant.Org.Catalogs;
 using TMS.DomainEntities;
-using TMS.Enums;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
 public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, FuelType>> SeedFuelTypesAsync(Guid orgId, CancellationToken ct = default)
     {
-        var byName = (await db.Set<FuelType>()
+        var byCode = (await db.Set<FuelType>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in FuelCatalog.Fuels)
         {
-            if (byName.TryGetValue(def.Name, out var entity))
+            if (byCode.TryGetValue(def.Code, out var entity))
             {
+                entity.Code = def.Code;
                 entity.Name = def.Name;
                 continue;
             }
 
-            entity = new FuelType { OrgUnitId = orgId, Name = def.Name };
+            entity = new FuelType { OrgUnitId = orgId, Name = def.Name, Code = def.Code };
             db.Set<FuelType>().Add(entity);
-            byName[entity.Name] = entity;
+            byCode[entity.Code] = entity;
         }
 
-        return byName;
+        return byCode;
     }
 }

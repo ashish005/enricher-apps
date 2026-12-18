@@ -10,24 +10,25 @@ public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, RideBookingType>> SeedRideBookingTypesAsync(Guid orgId, CancellationToken ct = default)
     {
-        var byName = (await db.Set<RideBookingType>()
+        var byCode = (await db.Set<RideBookingType>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in RideBookingCatalog.Types)
         {
-            if (byName.TryGetValue(def.Name, out var entity))
+            if (byCode.TryGetValue(def.Code, out var entity))
             {
+                entity.Code = def.Code;
                 entity.Name = def.Name;
                 continue;
             }
 
-            entity = new RideBookingType { OrgUnitId = orgId, Name = def.Name };
+            entity = new RideBookingType { OrgUnitId = orgId, Name = def.Name, Code = def.Code };
             db.Set<RideBookingType>().Add(entity);
-            byName[entity.Name] = entity;
+            byCode[entity.Code] = entity;
         }
 
-        return byName;
+        return byCode;
     }
 }

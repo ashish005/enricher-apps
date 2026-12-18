@@ -15,6 +15,8 @@ namespace TMS.DomainEntities.Rental
     {
         public int Id { get; set; }
 
+        [StringLength(50)] public string? Code { get; set; }
+
         public int VehicleModelId { get; set; }
 
         /// <summary>Plan type (Daily, Weekly, Monthly, Lease, etc.).</summary>

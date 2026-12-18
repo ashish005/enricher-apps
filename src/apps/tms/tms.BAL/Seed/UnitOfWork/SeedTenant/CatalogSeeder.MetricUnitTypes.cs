@@ -10,24 +10,26 @@ public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, MetricUnitType>> SeedMetricUnitTypesAsync(Guid orgId, CancellationToken ct = default)
     {
-        var byName = (await db.Set<MetricUnitType>()
+        var byCode = (await db.Set<MetricUnitType>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in MetricUnitCatalog.Units)
         {
-            if (byName.TryGetValue(def.Name, out var entity))
+            if (byCode.TryGetValue(def.Code, out var entity))
             {
+                entity.Code = def.Code;
+                entity.Name = def.Name;
                 entity.SortName = def.SortName;
                 continue;
             }
 
-            entity = new MetricUnitType { OrgUnitId = orgId, Name = def.Name, SortName = def.SortName };
+            entity = new MetricUnitType { OrgUnitId = orgId, Name = def.Name, Code = def.Code, SortName = def.SortName };
             db.Set<MetricUnitType>().Add(entity);
-            byName[entity.Name] = entity;
+            byCode[entity.Code] = entity;
         }
 
-        return byName;
+        return byCode;
     }
 }

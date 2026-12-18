@@ -14,13 +14,15 @@ public sealed partial class CatalogSeeder
         var byKey = (await db.Set<VehicleCertificateType>()
             .Where(x => x.OrgUnitId == orgId && x.CountryId == countryId)
             .ToListAsync(ct))
-            .ToDictionary(x => $"{x.Name}|{x.CountryId}", StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => $"{x.Code}|{x.CountryId}", StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in catalog.Certificates)
         {
-            var key = $"{def.CertName}|{countryId}";
+            var key = $"{def.Code}|{countryId}";
             if (byKey.TryGetValue(key, out var entity))
             {
+                entity.Code = def.Code;
+                entity.Name = def.CertName;
                 entity.AuthorityName = def.Authority;
                 entity.IsDocumentRequired = def.IsDocumentRequired;
                 continue;
@@ -31,6 +33,7 @@ public sealed partial class CatalogSeeder
                 OrgUnitId = orgId,
                 CountryId = countryId,
                 Name = def.CertName,
+                Code = def.Code,
                 AuthorityName = def.Authority,
                 IsDocumentRequired = def.IsDocumentRequired
             };

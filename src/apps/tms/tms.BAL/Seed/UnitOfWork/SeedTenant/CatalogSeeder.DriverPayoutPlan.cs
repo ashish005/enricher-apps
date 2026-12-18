@@ -11,13 +11,15 @@ public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, DriverPayoutPlan>> SeedDriverPayoutPlanAsync(Guid orgId, CancellationToken ct = default)
     {
-        var byName = (await db.Set<DriverPayoutPlan>()
+        var byCode = (await db.Set<DriverPayoutPlan>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
-        if (byName.TryGetValue("Default Driver Plan", out var plan))
+        if (byCode.TryGetValue("DEFAULT_DRIVER_PLAN", out var plan))
         {
+            plan.Code = "DEFAULT_DRIVER_PLAN";
+            plan.Name = "Default Driver Plan";
             plan.IsDefault = true;
             plan.PayoutFrequency = PayoutFrequencyEnum.Monthly;
             plan.PayoutDay = 1;
@@ -28,12 +30,13 @@ public sealed partial class CatalogSeeder
             {
                 OrgUnitId = orgId,
                 Name = "Default Driver Plan",
+                Code = "DEFAULT_DRIVER_PLAN",
                 IsDefault = true,
                 PayoutFrequency = PayoutFrequencyEnum.Monthly,
                 PayoutDay = 1
             };
             db.Set<DriverPayoutPlan>().Add(plan);
-            byName[plan.Name] = plan;
+            byCode[plan.Code] = plan;
         }
 
         var headDict = (await db.Set<DriverPayoutHead>()
@@ -77,7 +80,7 @@ public sealed partial class CatalogSeeder
             });
         }
 
-        byName[plan.Name] = plan;
-        return byName;
+        byCode[plan.Code] = plan;
+        return byCode;
     }
 }

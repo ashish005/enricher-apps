@@ -3,17 +3,18 @@ using Shared.Core;
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant.Org.Catalogs;
 
 internal sealed record ContractCatalogItem(
-    string Name
+    string Name,
+    string Code
 );
 
 internal static class ContractCatalog
 {
     internal static readonly ContractCatalogItem[] Types =
     [
-        new("Owned"),
-        new("Leased"),
-        new("Rented"),
-        new("Contractor Owned"),
-        new("Financed"),
+        new("Owned", "OWNED"),
+        new("Leased", "LEASED"),
+        new("Rented", "RENTED"),
+        new("Contractor Owned", "CONTRACTOR_OWNED"),
+        new("Financed", "FINANCED"),
     ];
 }

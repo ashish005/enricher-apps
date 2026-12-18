@@ -16,19 +16,20 @@ public sealed partial class CatalogSeeder
         var lineTypeDict = (await db.Set<TripSheetLineType>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in TripSheetCatalog.LineTypes)
         {
-            if (lineTypeDict.TryGetValue(def.Name, out var entity))
+            if (lineTypeDict.TryGetValue(def.Code, out var entity))
             {
+                entity.Code = def.Code;
                 entity.Name = def.Name;
                 continue;
             }
 
-            entity = new TripSheetLineType { OrgUnitId = orgId, Name = def.Name };
+            entity = new TripSheetLineType { OrgUnitId = orgId, Name = def.Name, Code = def.Code };
             db.Set<TripSheetLineType>().Add(entity);
-            lineTypeDict[entity.Name] = entity;
+            lineTypeDict[entity.Code] = entity;
         }
 
         var metricUnitDict = (await db.Set<MetricUnitType>()
@@ -39,7 +40,7 @@ public sealed partial class CatalogSeeder
         var lineHeadDict = (await db.Set<TripSheetLineHead>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
-            .ToDictionary(x => $"{x.Name}|{x.TripSheetLineTypeId}", StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => $"{x.Code}|{x.TripSheetLineTypeId}", StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in TripSheetCatalog.LineHeads)
         {
@@ -55,9 +56,11 @@ public sealed partial class CatalogSeeder
                 metricUnitId = mu.Id;
             }
 
-            var key = $"{def.Name}|{lineType.Id}";
+            var key = $"{def.Code}|{lineType.Id}";
             if (lineHeadDict.TryGetValue(key, out var head))
             {
+                head.Code = def.Code;
+                head.Name = def.Name;
                 head.TripSheetLineTypeId = lineType.Id;
                 head.MetricUnitTypeId = metricUnitId;
                 head.IsBookingReceipt = def.IsBookingReceipt;
@@ -74,6 +77,7 @@ public sealed partial class CatalogSeeder
             {
                 OrgUnitId = orgId,
                 Name = def.Name,
+                Code = def.Code,
                 TripSheetLineTypeId = lineType.Id,
                 MetricUnitTypeId = metricUnitId,
                 IsBookingReceipt = def.IsBookingReceipt,

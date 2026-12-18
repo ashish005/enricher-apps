@@ -17,6 +17,9 @@ public class TripSheetLineHead : OrgEntityAudit
     [StringLength(50)]
     public string Name { get; set; } = null!;
 
+    [StringLength(50)]
+    public string Code { get; set; } = null!;
+
     /// <summary>Enricher-ai-extension chart-of-accounts id for ledger posting.</summary>
     [StringLength(100)]
     public string? ExternalAccountRef { get; set; }

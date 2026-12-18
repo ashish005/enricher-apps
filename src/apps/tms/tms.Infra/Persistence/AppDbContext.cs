@@ -207,6 +207,30 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         builder.Entity<StaffAccount>()
             .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.ExternalSubject }).IsUnique();
 
+        // Unique indexes on Code for all demo master data entities
+        builder.Entity<FuelType>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<VehicleType>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<VehicleManufacturer>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<VehicleModel>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<MetricUnitType>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<ContractType>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<InsuranceType>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<RideBookingType>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<TransportShift>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<TripSheetLineType>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<TripSheetLineHead>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<VehicleInspectionHead>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<LicenseType>().HasIndex(x => new { x.OrgUnitId, x.Code, x.CountryId }).IsUnique();
+        builder.Entity<VehicleCertificateType>().HasIndex(x => new { x.OrgUnitId, x.Code, x.CountryId }).IsUnique();
+        builder.Entity<InsuranceCompany>().HasIndex(x => new { x.OrgUnitId, x.Code, x.CountryId }).IsUnique();
+        builder.Entity<DriverPayoutHead>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<VehiclePayoutHead>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<DriverPayoutPlan>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<VehiclePayoutPlan>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<RentalPlan>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<RideServiceProvider>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<ServiceLocation>().HasIndex(x => new { x.OrgUnitId, x.Code, x.OrgBranchId }).IsUnique();
+
         base.OnModelCreating(builder);
     }
 }
