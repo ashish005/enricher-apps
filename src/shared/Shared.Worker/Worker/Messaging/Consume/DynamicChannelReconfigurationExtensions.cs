@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Core;
+using Shared.Infra.Services;
 
 namespace Shared.Worker;
 
