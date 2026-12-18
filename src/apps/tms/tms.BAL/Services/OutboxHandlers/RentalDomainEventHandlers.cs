@@ -26,7 +26,7 @@ public sealed class RentalAgreementStatusChangedHandler(
         using var _ = logger.BeginScope(new Dictionary<string, object>
         {
             ["CorrelationId"] = message.CorrelationId ?? message.MessageId.ToString(),
-            ["CausationId"] = message.CausationId,
+            ["CausationId"] = message.CausationId ?? string.Empty,
             ["MessageType"] = message.MessageType,
             ["OutboxMessageId"] = message.Id,
         });
@@ -78,7 +78,7 @@ public sealed class LeaseInstallmentGeneratedHandler(
         using var _ = logger.BeginScope(new Dictionary<string, object>
         {
             ["CorrelationId"] = message.CorrelationId ?? message.MessageId.ToString(),
-            ["CausationId"] = message.CausationId,
+            ["CausationId"] = message.CausationId ?? string.Empty,
             ["MessageType"] = message.MessageType,
             ["OutboxMessageId"] = message.Id,
         });
@@ -128,7 +128,7 @@ public sealed class DepositRefundQueuedHandler(
         using var _ = logger.BeginScope(new Dictionary<string, object>
         {
             ["CorrelationId"] = message.CorrelationId ?? message.MessageId.ToString(),
-            ["CausationId"] = message.CausationId,
+            ["CausationId"] = message.CausationId ?? string.Empty,
             ["MessageType"] = message.MessageType,
             ["OutboxMessageId"] = message.Id,
         });

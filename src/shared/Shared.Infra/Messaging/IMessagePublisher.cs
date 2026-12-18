@@ -16,6 +16,13 @@ public interface IMessagePublisher
 {
     /// <summary>Enqueues an envelope for delivery. No SaveChanges — atomic with the caller's unit of work.</summary>
     Task PublishAsync<T>(MessageEnvelope<T> envelope, CancellationToken ct = default);
+
+    /// <summary>
+    /// Publishes a payload to the outbox. The envelope (MessageId, MessageType,
+    /// OrgId, OrgBranchId, UserId, etc.) is created internally from the ambient
+    /// <see cref="ITenantContext"/>.
+    /// </summary>
+    Task PublishAsync<T>(T payload, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -26,6 +33,7 @@ public interface IMessagePublisher
 /// </summary>
 public sealed class OutboxMessagePublisher(
     IAppDbContext db,
+    ITenantContext tenantContext,
     IMessageRouteResolver routeResolver,
     IOptions<MessagingOptions> options,
     ILogger<OutboxMessagePublisher> logger) : IMessagePublisher
@@ -61,6 +69,12 @@ public sealed class OutboxMessagePublisher(
 
         logger.LogDebug("Enqueued outbox message {MessageId} ({MessageType}) via {Provider} to {Destination}",
             envelope.MessageId, envelope.MessageType, route.Provider, route.Destination);
+    }
+
+    public async Task PublishAsync<T>(T payload, CancellationToken ct = default)
+    {
+        var envelope = MessageEnvelopeFactory.Create(payload, tenantContext);
+        await PublishAsync(envelope, ct);
     }
 
     private static string? Truncate(string? value, int max) =>

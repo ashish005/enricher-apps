@@ -35,19 +35,7 @@ public sealed class ConsumerReconfigController(IMessagePublisher publisher) : Co
         [FromBody] ReconfigureConsumerReq req,
         CancellationToken ct)
     {
-        var envelope = new MessageEnvelope<ReconfigureConsumerReq>(
-            MessageId: Guid.NewGuid(),
-            MessageType: nameof(ReconfigureConsumerReq),
-            OrgId: Guid.Empty,
-            OrgBranchId: Guid.Empty,
-            Priority: MessagePriority.Normal,
-            Payload: req with { ConsumerName = consumerName },
-            ActorType: MessageActorType.System,
-            UserId: null,
-            CorrelationId: null,
-            CausationId: null);
-
-        await publisher.PublishAsync(envelope, ct);
+        await publisher.PublishAsync(req with { ConsumerName = consumerName }, ct);
 
         return Accepted(new
         {

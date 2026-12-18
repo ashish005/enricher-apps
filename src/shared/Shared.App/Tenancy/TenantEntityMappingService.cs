@@ -412,24 +412,12 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
 
         try
         {
-            var envelope = new MessageEnvelope<SeedReq>(
-                MessageId: Guid.NewGuid(),
-                MessageType: nameof(SeedReq),
-                OrgId: orgId,
-                OrgBranchId: branchId,
-                Priority: MessagePriority.Normal,
-                Payload: new SeedReq
-                {
-                    OrgId = orgId,
-                    OrgBranchId = branchId,
-                    ApplyDemoSeed = false
-                },
-                ActorType: MessageActorType.System,
-                UserId: null,
-                CorrelationId: null,
-                CausationId: null);
-
-            await _publisher.PublishAsync(envelope, ct);
+            await _publisher.PublishAsync(new SeedReq
+            {
+                OrgId = orgId,
+                OrgBranchId = branchId,
+                ApplyDemoSeed = false
+            }, ct);
             await db.SaveChangesAsync(ct);
             _logger.LogInformation("Published seed request for branch {BranchId} (org {OrgId})", branchId, orgId);
         }
