@@ -5,7 +5,6 @@ using System.Diagnostics;
 using System.Linq.Expressions;
 using System.Reflection;
 using Shared.Core;
-using Shared.Core.Domains;
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Storage;
 
