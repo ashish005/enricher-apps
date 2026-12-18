@@ -30,7 +30,6 @@ public sealed partial class CatalogSeeder
 
             entity = new VehicleCertificateType
             {
-                OrgUnitId = orgId,
                 CountryId = countryId,
                 Name = def.CertName,
                 Code = def.Code,

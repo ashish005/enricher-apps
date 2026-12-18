@@ -34,8 +34,6 @@ public sealed partial class CatalogSeeder
 
             entity = new ServiceLocation
             {
-                OrgUnitId = orgId,
-                OrgBranchId = orgBranchId,
                 Code = def.Code,
                 Name = def.Name,
                 Address = def.Address,

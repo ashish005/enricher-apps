@@ -27,7 +27,7 @@ public sealed partial class CatalogSeeder
                 continue;
             }
 
-            entity = new LicenseType { OrgUnitId = orgId, CountryId = countryId, Name = def.Name, Code = def.Code };
+            entity = new LicenseType { CountryId = countryId, Name = def.Name, Code = def.Code };
             db.Set<LicenseType>().Add(entity);
             byKey[key] = entity;
         }

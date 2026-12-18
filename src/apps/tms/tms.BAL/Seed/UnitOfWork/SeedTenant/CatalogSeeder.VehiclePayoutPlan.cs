@@ -26,7 +26,6 @@ public sealed partial class CatalogSeeder
         {
             plan = new VehiclePayoutPlan
             {
-                OrgUnitId = orgId,
                 Name = "Default Vehicle Plan",
                 Code = "DEFAULT_VEHICLE_PLAN",
                 IsDefault = true
@@ -69,7 +68,6 @@ public sealed partial class CatalogSeeder
 
             db.Set<VehiclePayoutPlanHead>().Add(new VehiclePayoutPlanHead
             {
-                OrgUnitId = orgId,
                 PlanId = plan.Id,
                 HeadId = head.Id,
                 BasedOn = basis,

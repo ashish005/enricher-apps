@@ -24,7 +24,7 @@ public sealed partial class CatalogSeeder
                 continue;
             }
 
-            entity = new RideServiceProvider { OrgUnitId = orgId, Name = def.Name, Code = def.Code };
+            entity = new RideServiceProvider { Name = def.Name, Code = def.Code };
             db.Set<RideServiceProvider>().Add(entity);
             byCode[entity.Code] = entity;
         }

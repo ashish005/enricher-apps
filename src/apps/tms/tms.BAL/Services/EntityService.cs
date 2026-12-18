@@ -43,7 +43,6 @@ public class EntityService<T>(AppDbContext db, ITenantContext tenant) : IEntityS
 
     public virtual async Task<T> CreateAsync(T entity, CancellationToken ct = default)
     {
-        StampTenant(entity);
         Db.Add(entity);
         await Db.SaveChangesAsync(ct);
         return entity;
@@ -83,17 +82,6 @@ public class EntityService<T>(AppDbContext db, ITenantContext tenant) : IEntityS
             && Tenant.OrgBranchId is { } branchId && branchId != Guid.Empty
             && branch.OrgBranchId != branchId) return false;
         return true;
-    }
-
-    protected void StampTenant(T entity)
-    {
-        if (Tenant.OrgId is { } orgId && orgId != Guid.Empty)
-            entity.OrgUnitId = orgId;
-        if (entity is OrgBranchEntityAudit branch
-            && Tenant.OrgBranchId is { } branchId && branchId != Guid.Empty)
-            branch.OrgBranchId = branchId;
-        // Org-level context (branch empty): the service/controller must have set
-        // OrgBranchId explicitly from the payload's branch — interceptor enforces non-empty.
     }
 }
 

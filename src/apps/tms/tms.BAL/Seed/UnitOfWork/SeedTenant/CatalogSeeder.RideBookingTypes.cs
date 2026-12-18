@@ -24,7 +24,7 @@ public sealed partial class CatalogSeeder
                 continue;
             }
 
-            entity = new RideBookingType { OrgUnitId = orgId, Name = def.Name, Code = def.Code };
+            entity = new RideBookingType { Name = def.Name, Code = def.Code };
             db.Set<RideBookingType>().Add(entity);
             byCode[entity.Code] = entity;
         }

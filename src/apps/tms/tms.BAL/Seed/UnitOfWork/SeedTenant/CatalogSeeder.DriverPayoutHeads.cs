@@ -25,7 +25,7 @@ public sealed partial class CatalogSeeder
                 continue;
             }
 
-            entity = new DriverPayoutHead { OrgUnitId = orgId, Name = def.Name, Code = def.Code };
+            entity = new DriverPayoutHead { Name = def.Name, Code = def.Code };
             db.Set<DriverPayoutHead>().Add(entity);
             byCode[entity.Code] = entity;
         }

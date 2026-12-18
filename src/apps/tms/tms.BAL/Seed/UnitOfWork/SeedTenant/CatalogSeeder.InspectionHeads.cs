@@ -28,7 +28,6 @@ public sealed partial class CatalogSeeder
 
             entity = new VehicleInspectionHead
             {
-                OrgUnitId = orgId,
                 Name = def.Name,
                 Code = def.Code,
                 CertificateRequired = false,

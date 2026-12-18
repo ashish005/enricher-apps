@@ -25,7 +25,7 @@ public sealed partial class CatalogSeeder
                 continue;
             }
 
-            entity = new MetricUnitType { OrgUnitId = orgId, Name = def.Name, Code = def.Code, SortName = def.SortName };
+            entity = new MetricUnitType { Name = def.Name, Code = def.Code, SortName = def.SortName };
             db.Set<MetricUnitType>().Add(entity);
             byCode[entity.Code] = entity;
         }

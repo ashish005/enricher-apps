@@ -24,7 +24,7 @@ public sealed partial class CatalogSeeder
                 continue;
             }
 
-            entity = new FuelType { OrgUnitId = orgId, Name = def.Name, Code = def.Code };
+            entity = new FuelType { Name = def.Name, Code = def.Code };
             db.Set<FuelType>().Add(entity);
             byCode[entity.Code] = entity;
         }

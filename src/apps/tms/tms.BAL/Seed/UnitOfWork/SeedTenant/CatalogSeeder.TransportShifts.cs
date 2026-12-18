@@ -28,7 +28,6 @@ public sealed partial class CatalogSeeder
 
             entity = new TransportShift
             {
-                OrgUnitId = orgId,
                 Name = def.Name,
                 Code = def.Code,
                 StartFrom = def.StartFrom,

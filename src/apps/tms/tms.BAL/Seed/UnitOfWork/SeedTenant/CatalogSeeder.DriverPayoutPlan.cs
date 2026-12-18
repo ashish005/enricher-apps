@@ -28,7 +28,6 @@ public sealed partial class CatalogSeeder
         {
             plan = new DriverPayoutPlan
             {
-                OrgUnitId = orgId,
                 Name = "Default Driver Plan",
                 Code = "DEFAULT_DRIVER_PLAN",
                 IsDefault = true,
@@ -72,7 +71,6 @@ public sealed partial class CatalogSeeder
 
             db.Set<DriverPayoutPlanHead>().Add(new DriverPayoutPlanHead
             {
-                OrgUnitId = orgId,
                 PlanId = plan.Id,
                 HeadId = head.Id,
                 BasedOn = basis,

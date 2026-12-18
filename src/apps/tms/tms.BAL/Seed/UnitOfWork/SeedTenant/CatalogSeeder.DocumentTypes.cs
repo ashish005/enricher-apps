@@ -35,7 +35,6 @@ public sealed partial class CatalogSeeder
 
             entity = new DocumentType
             {
-                OrgUnitId = orgId,
                 Code = def.Code,
                 Name = def.Name,
                 Category = def.Category,

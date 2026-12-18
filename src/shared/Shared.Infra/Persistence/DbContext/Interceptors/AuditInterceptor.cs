@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
 using DbCtx = Microsoft.EntityFrameworkCore.DbContext;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Shared.Core;
+
 namespace Shared.Infra.Persistence.DbContext.Interceptors;
 
 public sealed class AuditInterceptor(ITenantContext tenantContext) : SaveChangesInterceptor
@@ -31,43 +33,61 @@ public sealed class AuditInterceptor(ITenantContext tenantContext) : SaveChanges
             switch (entry.State)
             {
                 case EntityState.Added:
-                    if (entry.Entity is BaseEntityAudit baseAudit)
-                    {
-                        baseAudit.CreatedDate = now;
-                        baseAudit.CreatedBy = userId;
-                    }
-                    if (entry.Entity is OrgEntityAudit orgAudit)
-                    {
-                        if (orgId is not null && orgId != Guid.Empty) orgAudit.OrgUnitId = orgId.Value;
-                        else if (orgAudit.OrgUnitId == Guid.Empty)
-                            throw new InvalidOperationException($"OrgId cannot be empty when creating {entry.Entity.GetType().Name}.");
-                    }
-                    if (entry.Entity is OrgBranchEntityAudit orgBranchAudit)
-                    {
-                        if (orgBranchId is not null && orgBranchId != Guid.Empty)
-                            orgBranchAudit.OrgBranchId = orgBranchId.Value;
-                        else if (orgBranchAudit.OrgBranchId == Guid.Empty)
-                            // Org-level context: service layer must assign the branch explicitly.
-                            throw new InvalidOperationException($"OrgBranchId cannot be empty when creating {entry.Entity.GetType().Name}.");
-                    }
+                    SetCreatedAuditFields(entry, now, userId);
+                    SetOrgFieldsOnAdd(entry, orgId, orgBranchId);
                     break;
+
                 case EntityState.Modified:
                     if (entry.Entity is EntityAudit entityAudit)
                     {
                         entityAudit.ModifiedDate = now;
                         entityAudit.ModifiedBy = userId;
                     }
-                    if (entry.Entity is BaseEntityAudit baseEntityAudit)
-                    {
-                        entry.Property(nameof(BaseEntityAudit.CreatedDate)).IsModified = false;
-                        entry.Property(nameof(BaseEntityAudit.CreatedBy)).IsModified = false;
-                    }
-                    if (entry.Entity is OrgBranchEntityAudit orgBranchEntityAudit)
-                        entry.Property(nameof(OrgBranchEntityAudit.OrgBranchId)).IsModified = false;
-                    if (entry.Entity is OrgEntityAudit orgEntityAudit)
-                        entry.Property(nameof(OrgEntityAudit.OrgUnitId)).IsModified = false;
+                    ProtectOriginalAuditFields(entry);
                     break;
             }
         }
+    }
+
+    private static void SetCreatedAuditFields(EntityEntry entry, DateTimeOffset now, Guid userId)
+    {
+        if (entry.Entity is BaseEntityAudit baseAudit)
+        {
+            baseAudit.CreatedDate = now;
+            baseAudit.CreatedBy = userId;
+        }
+    }
+
+    private void SetOrgFieldsOnAdd(EntityEntry entry, Guid? orgId, Guid? orgBranchId)
+    {
+        // OrgUnitId for OrgEntityAudit types
+        if (entry.Entity is OrgEntityAudit orgAudit)
+        {
+            if (orgId is not null && orgId != Guid.Empty)
+                orgAudit.OrgUnitId = orgId.Value;
+            else if (orgAudit.OrgUnitId == Guid.Empty)
+                throw new InvalidOperationException($"OrgId cannot be empty when creating {entry.Entity.GetType().Name}.");
+        }
+        // OrgBranchId for OrgBranchEntityAudit types
+        if (entry.Entity is OrgBranchEntityAudit orgBranchAudit)
+        {
+            if (orgBranchId is not null && orgBranchId != Guid.Empty)
+                orgBranchAudit.OrgBranchId = orgBranchId.Value;
+            else if (orgBranchAudit.OrgBranchId == Guid.Empty)
+                throw new InvalidOperationException($"OrgBranchId cannot be empty when creating {entry.Entity.GetType().Name}.");
+        }
+    }
+
+    private static void ProtectOriginalAuditFields(EntityEntry entry)
+    {
+        if (entry.Entity is BaseEntityAudit baseEntityAudit)
+        {
+            entry.Property(nameof(BaseEntityAudit.CreatedDate)).IsModified = false;
+            entry.Property(nameof(BaseEntityAudit.CreatedBy)).IsModified = false;
+        }
+        if (entry.Entity is OrgBranchEntityAudit orgBranchEntityAudit)
+            entry.Property(nameof(OrgBranchEntityAudit.OrgBranchId)).IsModified = false;
+        if (entry.Entity is OrgEntityAudit orgEntityAudit)
+            entry.Property(nameof(OrgEntityAudit.OrgUnitId)).IsModified = false;
     }
 }

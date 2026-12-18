@@ -26,7 +26,7 @@ public sealed partial class CatalogSeeder
                 continue;
             }
 
-            entity = new InsuranceCompany { OrgUnitId = orgId, CountryId = countryId, Name = def.Name, Code = def.Code };
+            entity = new InsuranceCompany { CountryId = countryId, Name = def.Name, Code = def.Code };
             db.Set<InsuranceCompany>().Add(entity);
             byKey[key] = entity;
         }

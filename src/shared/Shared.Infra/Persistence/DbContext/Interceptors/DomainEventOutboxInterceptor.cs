@@ -52,7 +52,6 @@ public sealed class DomainEventOutboxInterceptor(ITenantContext tenantContext, I
 
         var orgId = tenantContext.OrgId ?? Guid.Empty;
         var orgBranchId = tenantContext.OrgBranchId ?? Guid.Empty;
-        var now = DateTimeOffset.UtcNow;
 
         foreach (var (payloadType, evt) in events)
         {
@@ -88,8 +87,6 @@ public sealed class DomainEventOutboxInterceptor(ITenantContext tenantContext, I
                 MessageId = evt.Id,
                 MessageType = messageType,
                 Destination = $"tms:{messageType}",
-                OrgUnitId = orgId,
-                OrgBranchId = orgBranchId,
                 CorrelationId = correlationId,
                 CausationId = null,
                 IdempotencyKey = evt.Id.ToString(),
@@ -98,7 +95,6 @@ public sealed class DomainEventOutboxInterceptor(ITenantContext tenantContext, I
                 Priority = MessagePriority.Normal,
                 Status = OutboxStatus.Pending,
                 MaxAttempts = 5,
-                CreatedAt = now,
             });
 
             logger.LogDebug("Domain event {EventType} enqueued to outbox (CorrelationId={CorrelationId})", messageType, correlationId);

@@ -27,7 +27,7 @@ public sealed partial class CatalogSeeder
                 continue;
             }
 
-            entity = new TripSheetLineType { OrgUnitId = orgId, Name = def.Name, Code = def.Code };
+            entity = new TripSheetLineType { Name = def.Name, Code = def.Code };
             db.Set<TripSheetLineType>().Add(entity);
             lineTypeDict[entity.Code] = entity;
         }
@@ -75,7 +75,6 @@ public sealed partial class CatalogSeeder
 
             head = new TripSheetLineHead
             {
-                OrgUnitId = orgId,
                 Name = def.Name,
                 Code = def.Code,
                 TripSheetLineTypeId = lineType.Id,

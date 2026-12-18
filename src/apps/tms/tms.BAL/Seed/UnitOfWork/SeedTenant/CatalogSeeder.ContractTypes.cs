@@ -24,7 +24,7 @@ public sealed partial class CatalogSeeder
                 continue;
             }
 
-            entity = new ContractType { OrgUnitId = orgId, Name = def.Name, Code = def.Code };
+            entity = new ContractType { Name = def.Name, Code = def.Code };
             db.Set<ContractType>().Add(entity);
             byCode[entity.Code] = entity;
         }

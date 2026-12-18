@@ -62,7 +62,6 @@ public sealed partial class CatalogSeeder
 
                 entity = new RentalPlan
                 {
-                    OrgUnitId = orgId,
                     Code = def.Code,
                     VehicleModelId = model.Id,
                     PlanType = def.PlanType,

@@ -59,7 +59,6 @@ public sealed partial class CatalogSeeder
 
             entity = new VehicleModel
             {
-                OrgUnitId = orgId,
                 Name = def.Name,
                 Code = def.Code,
                 ManufactureId = mfr.Id,

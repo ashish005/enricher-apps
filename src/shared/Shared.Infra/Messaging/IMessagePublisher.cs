@@ -46,8 +46,6 @@ public sealed class OutboxMessagePublisher(
             MessageType = string.IsNullOrWhiteSpace(envelope.MessageType) ? payloadTypeName : envelope.MessageType,
             Destination = route.Destination ?? payloadTypeName,
             Provider = route.Provider,
-            OrgUnitId = envelope.OrgId,
-            OrgBranchId = envelope.OrgBranchId,
             CorrelationId = Truncate(envelope.CorrelationId, 100),
             CausationId = Truncate(envelope.CausationId, 100),
             IdempotencyKey = $"outbox:{envelope.MessageId}",

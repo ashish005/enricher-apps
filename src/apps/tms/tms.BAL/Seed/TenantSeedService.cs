@@ -66,18 +66,14 @@ public sealed class TenantSeedService(
 
             await seedTenantService.SeedTenantAsync(request, ct);
 
-            branch.SeedApplied = true;
-            branch.SeedAppliedAt = DateTimeOffset.UtcNow;
-            branch.Status = "Seeded";
-            branch.SeedStatusEnum = Shared.Core.SeedStatus.Seeded;
+            branch.MarkSeeded(DateTimeOffset.UtcNow);
             await db.SaveChangesAsync(ct);
             logger.LogInformation("Seeded branch {BranchId} (country {CountryCode})", branch.Id, countryCode);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Seed failed for branch {BranchId}; will retry next cycle", branch.Id);
-            branch.Status = "SeedFailed";
-            branch.SeedStatusEnum = Shared.Core.SeedStatus.SeedFailed;
+            branch.MarkSeedFailed(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(2));
             await db.SaveChangesAsync(ct);
             throw;
         }

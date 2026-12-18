@@ -24,7 +24,7 @@ public sealed partial class CatalogSeeder
                 continue;
             }
 
-            entity = new VehicleManufacturer { OrgUnitId = orgId, Name = def.Name, Code = def.Code };
+            entity = new VehicleManufacturer { Name = def.Name, Code = def.Code };
             db.Set<VehicleManufacturer>().Add(entity);
             byCode[entity.Code] = entity;
         }
