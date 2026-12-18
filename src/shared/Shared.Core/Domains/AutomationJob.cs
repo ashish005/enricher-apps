@@ -1,9 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core;
-using TMS.Enums;
 
-namespace TMS.DomainEntities.Automation;
+namespace Shared.Core.Domains;
 
 /// <summary>
 /// Audit trail of automated worker job executions. One row per job run so
@@ -26,7 +25,9 @@ public class AutomationJob : OrgBranchEntityAudit
     [StringLength(50)]
     public string TriggerType { get; set; } = null!;
 
-    public AutomationJobStatus Status { get; set; } = AutomationJobStatus.Queued;
+    /// <summary>Status of the job execution (Queued, Running, Completed, Failed, Retrying, Cancelled).</summary>
+    [StringLength(50)]
+    public string Status { get; set; } = "Queued";
 
     /// <summary>Branch the job ran against.</summary>
     public Guid BranchId { get; set; }

@@ -1,9 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core;
-using TMS.Enums;
 
-namespace TMS.DomainEntities.Admin;
+namespace Shared.Core.Domains;
 
 /// <summary>
 /// Immutable audit trail of create/update/delete/execute actions on domain
@@ -21,7 +20,9 @@ public class AuditLog : OrgBranchEntityAudit
     [StringLength(100)]
     public string EntityId { get; set; } = null!;
 
-    public AuditAction Action { get; set; }
+    /// <summary>Audited change action (Create, Update, Delete, Approve, Reject, Execute).</summary>
+    [StringLength(50)]
+    public string Action { get; set; } = null!;
 
     /// <summary>Serialised previous state (null for creates).</summary>
     public string? OldValues { get; set; }
