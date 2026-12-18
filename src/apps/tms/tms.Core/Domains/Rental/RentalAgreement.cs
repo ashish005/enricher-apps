@@ -81,7 +81,22 @@ public class RentalAgreement : OrgBranchEntityAudit
     public string? IotEvents { get; set; }
 
     /// <summary>Early termination details (JSON).</summary>
+    [Column(TypeName = "jsonb")]
     public string? TerminationDetails { get; set; }
+
+    public decimal? EarlyTerminationFeePct { get; set; }
+
+    [StringLength(500)]
+    public string? TerminationReason { get; set; }
+
+    public decimal? TerminationFeeAmount { get; set; }
+    public DateTimeOffset? TerminatedAt { get; set; }
+
+    /// <summary>Late fees accrued by LateFeeAccrual automation worker.</summary>
+    public decimal LateFeeAccrued { get; set; }
+
+    [StringLength(20)]
+    public string DepositRefundStatus { get; set; } = "None";
 
     public int? IncludedMileageKm { get; set; }
     public decimal? ExcessMileageRate { get; set; }

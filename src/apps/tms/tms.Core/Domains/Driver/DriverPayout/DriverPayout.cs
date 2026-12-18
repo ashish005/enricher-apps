@@ -21,9 +21,21 @@ public class DriverPayout : OrgEntityAudit
     /// <summary>Amount confirmed paid by enricher-ai-extension (worker-synced ordinal).</summary>
     public decimal ConfirmedPaidAmount { get; set; }
     public PaymentMethod Mode { get; set; }
+
+    /// <summary>Draft, Calculated, ConfirmedPaid, or Failed.</summary>
+    [StringLength(30)]
+    public string PayoutStatus { get; set; } = "Calculated";
+
+    /// <summary>Unique guard key ({Year}:{Month}:{DriverId}).</summary>
+    [StringLength(120)]
+    public string IdempotencyKey { get; set; } = null!;
+
     [StringLength(100)] public string? ExternalPaymentRef { get; set; }
     [StringLength(100)] public string? ExternalVoucherRef { get; set; }
     [StringLength(100)] public string? ExternalPayslipRef { get; set; }
+
+    [Timestamp]
+    public uint Version { get; set; }
 
     [StringLength(300)] public string? Remark { get; set; }
     public virtual Driver Driver { get; set; } = null!;

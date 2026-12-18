@@ -24,6 +24,14 @@ public class VehiclePayout : OrgEntityAudit
 
     public PaymentMethod Mode { get; set; }
 
+    /// <summary>Draft, Calculated, ConfirmedPaid, or Failed.</summary>
+    [StringLength(30)]
+    public string PayoutStatus { get; set; } = "Calculated";
+
+    /// <summary>Unique guard key ({Year}:{Month}:{VehicleId}).</summary>
+    [StringLength(120)]
+    public string IdempotencyKey { get; set; } = null!;
+
     [StringLength(100)]
     public string? ExternalPaymentRef { get; set; }
 
@@ -32,6 +40,9 @@ public class VehiclePayout : OrgEntityAudit
 
     [StringLength(100)]
     public string? ExternalPayslipRef { get; set; }
+
+    [Timestamp]
+    public uint Version { get; set; }
 
     [StringLength(300)]
     public string? Remark { get; set; }
