@@ -7,9 +7,12 @@ using Microsoft.EntityFrameworkCore.Storage;
 using Shared.Infra.Persistence.DbContext;
 namespace Shared.Infra.Persistence.DbContext;
 
+using Microsoft.EntityFrameworkCore.Metadata;
+
 public interface IAppDbContext
 {
     string Schema { get; }
+    IModel Model { get; }
 
     Task<int> SaveChangesAsync(CancellationToken ct);
 

@@ -7,6 +7,7 @@ using Shared.Core;
 using Shared.Infra;
 using Shared.Infra.EnricherAi;
 using Shared.Infra.Messaging;
+using Shared.Infra.Persistence.DbContext;
 
 namespace Shared.App.Tenancy;
 
@@ -55,10 +56,10 @@ public sealed record InternalTenantIds(Guid OrgId, Guid? BranchId, int? CountryI
 /// </summary>
 public interface ITenantEntityMappingService
 {
-    Task<TenantMappingResult> MapAsync(DbContext db, TenantMappingInput input, CancellationToken ct = default);
+    Task<TenantMappingResult> MapAsync(IAppDbContext db, TenantMappingInput input, CancellationToken ct = default);
 
     /// <summary>Resolves internal org/branch ids for workers and system paths (no user/membership).</summary>
-    Task<InternalTenantIds> MapTenantAsync(DbContext db, Guid orgIdRef, Guid? externalBranchIdRef, CancellationToken ct = default);
+    Task<InternalTenantIds> MapTenantAsync(IAppDbContext db, Guid orgIdRef, Guid? externalBranchIdRef, CancellationToken ct = default);
 }
 
 public sealed class TenantEntityMappingService : ITenantEntityMappingService
@@ -93,7 +94,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
         _branchTtl = TimeSpan.FromMinutes(Math.Max(1, configuration?.GetValue("Tenancy:BranchCacheMinutes", 30) ?? 30));
     }
 
-    public async Task<TenantMappingResult> MapAsync(DbContext db, TenantMappingInput input, CancellationToken ct = default)
+    public async Task<TenantMappingResult> MapAsync(IAppDbContext db, TenantMappingInput input, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(db);
         ArgumentNullException.ThrowIfNull(input);
@@ -108,7 +109,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
         return result;
     }
 
-    public async Task<InternalTenantIds> MapTenantAsync(DbContext db, Guid orgIdRef, Guid? externalBranchIdRef, CancellationToken ct = default)
+    public async Task<InternalTenantIds> MapTenantAsync(IAppDbContext db, Guid orgIdRef, Guid? externalBranchIdRef, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(db);
 
@@ -125,7 +126,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
     private static string CacheKey(TenantMappingInput input) =>
         $"{input.OrgId:N}:{input.ExternalBranchId?.ToString("N") ?? "-"}:{input.ExternalUserId:N}";
 
-    private async Task<TenantMappingResult> MapUncachedAsync(DbContext db, TenantMappingInput input, CancellationToken ct)
+    private async Task<TenantMappingResult> MapUncachedAsync(IAppDbContext db, TenantMappingInput input, CancellationToken ct)
     {
         var supportsOrgUnit = db.Model.FindEntityType(typeof(OrgUnit)) is not null;
         var supportsUser = db.Model.FindEntityType(typeof(OrgUser)) is not null;
@@ -157,7 +158,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
         return new TenantMappingResult(internalOrgId, internalUserId, internalBranchId, countryId, timeZoneId);
     }
 
-    private async Task<InternalTenantIds> MapTenantUncachedAsync(DbContext db, Guid orgIdRef, Guid? externalBranchIdRef, CancellationToken ct)
+    private async Task<InternalTenantIds> MapTenantUncachedAsync(IAppDbContext db, Guid orgIdRef, Guid? externalBranchIdRef, CancellationToken ct)
     {
         var supportsOrgUnit = db.Model.FindEntityType(typeof(OrgUnit)) is not null;
         var supportsBranch = db.Model.FindEntityType(typeof(OrgBranch)) is not null;
@@ -176,7 +177,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
     }
 
     /// <summary>external org claim → internal OrgUnit.Id (find-or-create by OrgIdRef).</summary>
-    private async Task<Guid> MapOrgUnitAsync(DbContext db, Guid orgIdRef, CancellationToken ct)
+    private async Task<Guid> MapOrgUnitAsync(IAppDbContext db, Guid orgIdRef, CancellationToken ct)
     {
         var unit = await db.Set<OrgUnit>().FirstOrDefaultAsync(u => u.OrgIdRef == orgIdRef, ct);
         if (unit is not null) return unit.Id;
@@ -200,7 +201,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
     /// INTERNAL org id. An existing inactive or soft-deleted membership denies access —
     /// local revocation point.
     /// </summary>
-    private async Task VerifyMembershipAsync(DbContext db, TenantMappingInput input, Guid internalOrgId, Guid? internalBranchId, Guid internalUserId, CancellationToken ct)
+    private async Task VerifyMembershipAsync(IAppDbContext db, TenantMappingInput input, Guid internalOrgId, Guid? internalBranchId, Guid internalUserId, CancellationToken ct)
     {
         var member = await db.Set<OrgMember>().FirstOrDefaultAsync(
             m => m.OrgUserId == internalUserId && m.OrgUnitId == internalOrgId, ct);
@@ -248,7 +249,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
 
     /// <summary>external branch ref → internal OrgBranch.Id, scoped by internal OrgUnitId.</summary>
     private async Task<(Guid? InternalBranchId, int? CountryId, string? TimeZoneId)> MapBranchAsync(
-        DbContext db, Guid internalOrgId, TenantMappingInput input, CancellationToken ct)
+        IAppDbContext db, Guid internalOrgId, TenantMappingInput input, CancellationToken ct)
     {
         if (input.ExternalBranchId is not { } externalBranchId || externalBranchId == Guid.Empty)
             return (null, input.CountryId, input.TimeZoneId);
@@ -308,7 +309,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
         return (branch.Id, branch.CountryId == 0 ? null : branch.CountryId, branch.TimeZoneId);
     }
 
-    private async Task<Guid> MapUserAsync(DbContext db, TenantMappingInput input, CancellationToken ct)
+    private async Task<Guid> MapUserAsync(IAppDbContext db, TenantMappingInput input, CancellationToken ct)
     {
         var user = await db.Set<OrgUser>().FirstOrDefaultAsync(
             u => u.ExternalUserRef == input.ExternalUserId, ct);
@@ -383,7 +384,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
     }
 
     /// <summary>Insert; on unique-index race (concurrent first login), detach the loser. Returns false when the race was lost.</summary>
-    private static async Task<bool> SaveWithRaceRecoveryAsync(DbContext db, CancellationToken ct)
+    private static async Task<bool> SaveWithRaceRecoveryAsync(IAppDbContext db, CancellationToken ct)
     {
         try
         {
@@ -392,7 +393,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
         }
         catch (DbUpdateException)
         {
-            db.ChangeTracker.Clear();
+            db.ClearTracked();
             return false;
         }
     }
@@ -402,7 +403,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
     /// The worker's outbox processor drains it and <see cref="TMS.Worker.Handlers.TenantSeedHandler"/>
     /// runs the seed (Tier G → Tier C → Tier O) inside one transaction.
     /// </summary>
-    private async Task PublishSeedReqAsync(DbContext db, Guid orgId, Guid branchId, CancellationToken ct)
+    private async Task PublishSeedReqAsync(IAppDbContext db, Guid orgId, Guid branchId, CancellationToken ct)
     {
         if (_publisher is null)
         {

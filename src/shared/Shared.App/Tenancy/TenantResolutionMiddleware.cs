@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.App.Identity;
 using Shared.Infra;
+using Shared.Infra.Persistence.DbContext;
 
 namespace Shared.App.Tenancy;
 
@@ -176,7 +177,7 @@ public sealed class TenantResolutionMiddleware
         var countryId = identity.CountryId;
         var timeZoneId = identity.TimeZoneId;
 
-        var db = context.RequestServices.GetService<DbContext>();
+        var db = context.RequestServices.GetService<IAppDbContext>();
         var mapping = context.RequestServices.GetService<ITenantEntityMappingService>();
         if (db is null || mapping is null)
         {
@@ -232,7 +233,7 @@ public sealed class TenantResolutionMiddleware
             }
             finally
             {
-                db.ChangeTracker.Clear();
+                db.ClearTracked();
                 tenantContext.Clear();
             }
         }
