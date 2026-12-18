@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core;
 
-namespace Shared.Core.Domains;
+namespace Shared.Core;
 
 /// <summary>
 /// Immutable audit trail of create/update/delete/execute actions on domain

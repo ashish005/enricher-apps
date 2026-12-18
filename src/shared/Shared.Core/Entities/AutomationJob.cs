@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core;
 
-namespace Shared.Core.Domains;
+namespace Shared.Core;
 
 /// <summary>
 /// Audit trail of automated worker job executions. One row per job run so

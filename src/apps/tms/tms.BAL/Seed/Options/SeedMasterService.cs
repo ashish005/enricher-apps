@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
@@ -27,6 +28,7 @@ public sealed partial class SeedMasterService(
         logger.LogInformation("Starting master seeding for org {OrgId}, branch {BranchId}, country {CountryCode}",
             request.OrgId, request.OrgBranchId, request.CountryCode);
 
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         try
         {
             // Tier G: Global masters (once per org)
@@ -38,11 +40,14 @@ public sealed partial class SeedMasterService(
             // Tier O: Demo data (env-gated)
             await SeedDemoMastersAsync(request, ct);
 
+            await transaction.CommitAsync(ct);
+
             logger.LogInformation("Completed master seeding for org {OrgId}, branch {BranchId}, country {CountryCode}",
                 request.OrgId, request.OrgBranchId, request.CountryCode);
         }
         catch (Exception ex)
         {
+            await transaction.RollbackAsync(ct);
             logger.LogError(ex, "Master seeding failed for org {OrgId}, branch {BranchId}", request.OrgId, request.OrgBranchId);
             throw;
         }

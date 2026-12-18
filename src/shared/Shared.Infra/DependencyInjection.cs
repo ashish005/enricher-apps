@@ -20,7 +20,6 @@ public static partial class DependencyInjection
 {
     public static IServiceCollection RegisterSharedInfraServices(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddScoped<ITimeZoneService, TimeZoneService>();
         services.AddScoped<IEnricherAiClient, EnricherAiClient>();
 
         // Circuit breaker shared across all EnricherAiClient calls; trips when the
@@ -65,6 +64,7 @@ public static partial class DependencyInjection
         // Distributed lock service used by workers to serialize per-resource work
         // across replicas. Resolves IAppDbContext from the app's DI container.
         services.AddScoped<IDistributedLockService, DbDistributedLockService>();
+        services.AddScoped<ITimeZoneService, TimeZoneService>();
 
         // ---------- Messaging ----------
         return services;

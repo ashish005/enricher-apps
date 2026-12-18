@@ -21,9 +21,6 @@ internal static class SeedHelper
         if (existing is not null) return existing;
         var entity = create();
         db.Add(entity);
-        // Save immediately so callers composing rows from returned entities use real
-        // FK ids (plan heads, trip-sheet heads, availability overlays) instead of 0.
-        await db.SaveChangesAsync(ct);
         return entity;
     }
 

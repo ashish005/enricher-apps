@@ -5,7 +5,6 @@ using Shared.Infra;
 using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Admin;
-using TMS.DomainEntities.Automation;
 using TMS.DomainEntities.Rental;
 using TMS.DomainEntities.Tracker;
 
@@ -93,11 +92,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     public DbSet<VehicleExchange> VehicleExchanges => Set<VehicleExchange>();
 
     // Automation + IoT
-    public DbSet<AutomationJob> AutomationJobs => Set<AutomationJob>();
     public DbSet<IoTEvent> IoTEvents => Set<IoTEvent>();
 
     // Admin / audit
-    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<StaffAccount> StaffAccounts => Set<StaffAccount>();
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -200,22 +197,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         builder.Entity<VehicleExchange>()
             .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.AgreementId });
 
-        builder.Entity<AutomationJob>()
-            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.WorkerName, x.Status });
-        builder.Entity<AutomationJob>()
-            .HasIndex(x => new { x.BusinessDate, x.Status });
-
         builder.Entity<IoTEvent>()
             .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.EventType, x.ReceivedAt });
         builder.Entity<IoTEvent>()
             .HasIndex(x => x.EventRef).IsUnique();
         builder.Entity<IoTEvent>()
             .HasIndex(x => new { x.VehicleId, x.IsProcessed });
-
-        builder.Entity<AuditLog>()
-            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.EntityType, x.EntityId });
-        builder.Entity<AuditLog>()
-            .HasIndex(x => x.ChangedAt);
 
         builder.Entity<StaffAccount>()
             .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.ExternalSubject }).IsUnique();

@@ -21,33 +21,36 @@ public sealed partial class CatalogSeeder(
     {
         foreach (var fuel in FuelCatalog.Fuels)
         {
-            await EnsureAsync<FuelType>(
+            await EnsureAsync<FuelType>(orgId, 
                 q => q.Where(x => x.Name == fuel.Name),
                 () => new FuelType { OrgUnitId = orgId, Name = fuel.Name }, ct);
         }
         logger.LogDebug("Seeded {Count} fuel types for org {OrgId}", FuelCatalog.Fuels.Length, orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedVehicleTypesAsync(Guid orgId, CancellationToken ct = default)
     {
         foreach (var vt in VehicleCatalog.VehicleTypes)
         {
-            await EnsureAsync<VehicleType>(
+            await EnsureAsync<VehicleType>(orgId, 
                 q => q.Where(x => x.Name == vt.Name && x.MasterType == vt.MasterType),
                 () => new VehicleType { OrgUnitId = orgId, Name = vt.Name, MasterType = vt.MasterType, IsForGoods = vt.IsForGoods }, ct);
         }
         logger.LogDebug("Seeded {Count} vehicle types for org {OrgId}", VehicleCatalog.VehicleTypes.Length, orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedVehicleManufacturersAsync(Guid orgId, CancellationToken ct = default)
     {
         foreach (var mfr in VehicleCatalog.Manufacturers)
         {
-            await EnsureAsync<VehicleManufacturer>(
+            await EnsureAsync<VehicleManufacturer>(orgId, 
                 q => q.Where(x => x.Name == mfr.Name),
                 () => new VehicleManufacturer { OrgUnitId = orgId, Name = mfr.Name }, ct);
         }
         logger.LogDebug("Seeded {Count} vehicle manufacturers for org {OrgId}", VehicleCatalog.Manufacturers.Length, orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedVehicleModelsAsync(Guid orgId, CancellationToken ct = default)
@@ -80,7 +83,7 @@ public sealed partial class CatalogSeeder(
                 continue;
             }
 
-            await EnsureAsync<VehicleModel>(
+            await EnsureAsync<VehicleModel>(orgId, 
                 q => q.Where(x => x.Name == model.Name && x.ManufactureId == mfrId),
                 () => new VehicleModel
                 {
@@ -93,68 +96,74 @@ public sealed partial class CatalogSeeder(
                 }, ct);
         }
         logger.LogDebug("Seeded vehicle models for org {OrgId}", orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedMetricUnitTypesAsync(Guid orgId, CancellationToken ct = default)
     {
         foreach (var unit in MetricUnitCatalog.Units)
         {
-            await EnsureAsync<MetricUnitType>(
+            await EnsureAsync<MetricUnitType>(orgId, 
                 q => q.Where(x => x.Name == unit.Name),
                 () => new MetricUnitType { OrgUnitId = orgId, Name = unit.Name, SortName = unit.SortName }, ct);
         }
         logger.LogDebug("Seeded {Count} metric unit types for org {OrgId}", MetricUnitCatalog.Units.Length, orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedContractTypesAsync(Guid orgId, CancellationToken ct = default)
     {
         foreach (var ctItem in ContractCatalog.Types)
         {
-            await EnsureAsync<ContractType>(
+            await EnsureAsync<ContractType>(orgId, 
                 q => q.Where(x => x.Name == ctItem.Name),
                 () => new ContractType { OrgUnitId = orgId, Name = ctItem.Name }, ct);
         }
         logger.LogDebug("Seeded {Count} contract types for org {OrgId}", ContractCatalog.Types.Length, orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedInsuranceTypesAsync(Guid orgId, CancellationToken ct = default)
     {
         foreach (var insType in InsuranceCatalog.Types)
         {
-            await EnsureAsync<InsuranceType>(
+            await EnsureAsync<InsuranceType>(orgId, 
                 q => q.Where(x => x.Name == insType.Name),
                 () => new InsuranceType { OrgUnitId = orgId, Name = insType.Name }, ct);
         }
         logger.LogDebug("Seeded {Count} insurance types for org {OrgId}", InsuranceCatalog.Types.Length, orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedRideBookingTypesAsync(Guid orgId, CancellationToken ct = default)
     {
         foreach (var bt in RideBookingCatalog.Types)
         {
-            await EnsureAsync<RideBookingType>(
+            await EnsureAsync<RideBookingType>(orgId, 
                 q => q.Where(x => x.Name == bt.Name),
                 () => new RideBookingType { OrgUnitId = orgId, Name = bt.Name }, ct);
         }
         logger.LogDebug("Seeded {Count} ride booking types for org {OrgId}", RideBookingCatalog.Types.Length, orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedTransportShiftsAsync(Guid orgId, CancellationToken ct = default)
     {
         foreach (var shift in TransportShiftCatalog.Shifts)
         {
-            await EnsureAsync<TransportShift>(
+            await EnsureAsync<TransportShift>(orgId, 
                 q => q.Where(x => x.Name == shift.Name),
                 () => new TransportShift { OrgUnitId = orgId, Name = shift.Name, StartFrom = shift.StartFrom, EndTime = shift.EndTime }, ct);
         }
         logger.LogDebug("Seeded {Count} transport shifts for org {OrgId}", TransportShiftCatalog.Shifts.Length, orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedTripSheetLineTypesAsync(Guid orgId, CancellationToken ct = default)
     {
         foreach (var lst in TripSheetCatalog.LineTypes)
         {
-            await EnsureAsync<TripSheetLineType>(
+            await EnsureAsync<TripSheetLineType>(orgId, 
                 q => q.Where(x => x.Name == lst.Name),
                 () => new TripSheetLineType { OrgUnitId = orgId, Name = lst.Name }, ct);
         }
@@ -180,7 +189,7 @@ public sealed partial class CatalogSeeder(
                 metricUnitId = muId;
             }
 
-            await EnsureAsync<TripSheetLineHead>(
+            await EnsureAsync<TripSheetLineHead>(orgId, 
                 q => q.Where(x => x.Name == head.Name && x.TripSheetLineTypeId == lineTypeId),
                 () => new TripSheetLineHead
                 {
@@ -199,13 +208,14 @@ public sealed partial class CatalogSeeder(
         }
 
         logger.LogDebug("Seeded trip sheet line types and heads for org {OrgId}", orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedInspectionHeadsAsync(Guid orgId, CancellationToken ct = default)
     {
         foreach (var head in InspectionCatalog.Heads.Where(h => !h.CertificateRequired))
         {
-            await EnsureAsync<VehicleInspectionHead>(
+            await EnsureAsync<VehicleInspectionHead>(orgId, 
                 q => q.Where(x => x.Name == head.Name && !x.CertificateRequired),
                 () => new VehicleInspectionHead
                 {
@@ -216,6 +226,7 @@ public sealed partial class CatalogSeeder(
                 }, ct);
         }
         logger.LogDebug("Seeded inspection heads for org {OrgId}", orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedLicenseTypesAsync(Guid orgId, int countryId, string countryCode, CancellationToken ct = default)
@@ -223,11 +234,12 @@ public sealed partial class CatalogSeeder(
         var catalog = CountryCatalog.GetByCode(countryCode);
         foreach (var license in catalog.LicenseTypes)
         {
-            await EnsureAsync<LicenseType>(
+            await EnsureAsync<LicenseType>(orgId, 
                 q => q.Where(x => x.Name == license.Name && x.CountryId == countryId),
                 () => new LicenseType { OrgUnitId = orgId, CountryId = countryId, Name = license.Name }, ct);
         }
         logger.LogDebug("Seeded {Count} license types for country {CountryCode}", catalog.LicenseTypes.Length, countryCode);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedDocumentTypesAsync(Guid orgId, string countryCode, CancellationToken ct = default)
@@ -235,7 +247,7 @@ public sealed partial class CatalogSeeder(
         var catalog = CountryCatalog.GetByCode(countryCode);
         foreach (var doc in catalog.Documents)
         {
-            await EnsureAsync<DocumentType>(
+            await EnsureAsync<DocumentType>(orgId, 
                 q => q.Where(x => x.Code == doc.Code),
                 () => new DocumentType
                 {
@@ -251,6 +263,7 @@ public sealed partial class CatalogSeeder(
                 }, ct);
         }
         logger.LogDebug("Seeded {Count} document types for country {CountryCode}", catalog.Documents.Length, countryCode);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedVehicleCertificateTypesAsync(Guid orgId, int countryId, string countryCode, CancellationToken ct = default)
@@ -258,7 +271,7 @@ public sealed partial class CatalogSeeder(
         var catalog = CountryCatalog.GetByCode(countryCode);
         foreach (var cert in catalog.Certificates)
         {
-            await EnsureAsync<VehicleCertificateType>(
+            await EnsureAsync<VehicleCertificateType>(orgId, 
                 q => q.Where(x => x.Name == cert.CertName && x.CountryId == countryId),
                 () => new VehicleCertificateType
                 {
@@ -270,6 +283,7 @@ public sealed partial class CatalogSeeder(
                 }, ct);
         }
         logger.LogDebug("Seeded {Count} certificate types for country {CountryCode}", catalog.Certificates.Length, countryCode);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedCertificateInspectionHeadsAsync(Guid orgId, int countryId, string countryCode, CancellationToken ct = default)
@@ -287,7 +301,7 @@ public sealed partial class CatalogSeeder(
                 continue;
             }
 
-            await EnsureAsync<VehicleInspectionHead>(
+            await EnsureAsync<VehicleInspectionHead>(orgId, 
                 q => q.Where(x => x.Name == cert.HeadName && x.CertificateRequired && x.CertificateTypeId == certTypeId),
                 () => new VehicleInspectionHead
                 {
@@ -299,6 +313,7 @@ public sealed partial class CatalogSeeder(
                 }, ct);
         }
         logger.LogDebug("Seeded certificate inspection heads for country {CountryCode}", countryCode);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedInsuranceCompaniesAsync(Guid orgId, int countryId, string countryCode, CancellationToken ct = default)
@@ -306,38 +321,41 @@ public sealed partial class CatalogSeeder(
         var catalog = CountryCatalog.GetByCode(countryCode);
         foreach (var insurer in catalog.Insurers)
         {
-            await EnsureAsync<InsuranceCompany>(
+            await EnsureAsync<InsuranceCompany>(orgId, 
                 q => q.Where(x => x.Name == insurer.Name && x.CountryId == countryId),
                 () => new InsuranceCompany { OrgUnitId = orgId, CountryId = countryId, Name = insurer.Name }, ct);
         }
         logger.LogDebug("Seeded {Count} insurance companies for country {CountryCode}", catalog.Insurers.Length, countryCode);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedDriverPayoutHeadsAsync(Guid orgId, CancellationToken ct = default)
     {
         foreach (var head in PayoutCatalog.DriverPayoutHeads)
         {
-            await EnsureAsync<DriverPayoutHead>(
+            await EnsureAsync<DriverPayoutHead>(orgId, 
                 q => q.Where(x => x.Name == head.Name),
                 () => new DriverPayoutHead { OrgUnitId = orgId, Name = head.Name }, ct);
         }
         logger.LogDebug("Seeded {Count} driver payout heads for org {OrgId}", PayoutCatalog.DriverPayoutHeads.Length, orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedVehiclePayoutHeadsAsync(Guid orgId, CancellationToken ct = default)
     {
         foreach (var head in PayoutCatalog.VehiclePayoutHeads)
         {
-            await EnsureAsync<VehiclePayoutHead>(
+            await EnsureAsync<VehiclePayoutHead>(orgId, 
                 q => q.Where(x => x.Name == head.Name),
                 () => new VehiclePayoutHead { OrgUnitId = orgId, Name = head.Name }, ct);
         }
         logger.LogDebug("Seeded {Count} vehicle payout heads for org {OrgId}", PayoutCatalog.VehiclePayoutHeads.Length, orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedDriverPayoutPlanAsync(Guid orgId, CancellationToken ct = default)
     {
-        var driverPlan = await EnsureAsync<DriverPayoutPlan>(
+        var driverPlan = await EnsureAsync<DriverPayoutPlan>(orgId, 
             q => q.Where(x => x.Name == "Default Driver Plan"),
             () => new DriverPayoutPlan
             {
@@ -359,17 +377,21 @@ public sealed partial class CatalogSeeder(
 
         foreach (var (headName, basis, frequency) in planHeadMap)
         {
-            var headId = await GetPayoutHeadIdAsync<DriverPayoutHead>(orgId, headName, ct);
+            var headId = await db.DriverPayoutHeads
+                .Where(x => x.OrgUnitId == orgId && x.Name == headName)
+                .Select(x => (int?)x.Id)
+                .FirstOrDefaultAsync(ct);
             if (!headId.HasValue) continue;
             await EnsureDriverPayoutPlanHeadAsync(orgId, driverPlan.Id, headId.Value, basis, frequency, ct);
         }
 
         logger.LogDebug("Seeded driver payout plan for org {OrgId}", orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedVehiclePayoutPlanAsync(Guid orgId, CancellationToken ct = default)
     {
-        var vehiclePlan = await EnsureAsync<VehiclePayoutPlan>(
+        var vehiclePlan = await EnsureAsync<VehiclePayoutPlan>(orgId, 
             q => q.Where(x => x.Name == "Default Vehicle Plan"),
             () => new VehiclePayoutPlan { OrgUnitId = orgId, Name = "Default Vehicle Plan", IsDefault = true }, ct);
 
@@ -385,12 +407,16 @@ public sealed partial class CatalogSeeder(
 
         foreach (var (headName, basis, frequency) in planHeadMap)
         {
-            var headId = await GetPayoutHeadIdAsync<VehiclePayoutHead>(orgId, headName, ct);
+            var headId = await db.VehiclePayoutHeads
+                .Where(x => x.OrgUnitId == orgId && x.Name == headName)
+                .Select(x => (int?)x.Id)
+                .FirstOrDefaultAsync(ct);
             if (!headId.HasValue) continue;
             await EnsureVehiclePayoutPlanHeadAsync(orgId, vehiclePlan.Id, headId.Value, basis, frequency, ct);
         }
 
         logger.LogDebug("Seeded vehicle payout plan for org {OrgId}", orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedRentalPlansAsync(Guid orgId, CancellationToken ct = default)
@@ -413,7 +439,7 @@ public sealed partial class CatalogSeeder(
                 var rate = plan.BaseRate * plan.RateMultiplier;
                 var deposit = plan.SecurityDeposit * plan.RateMultiplier;
 
-                await EnsureAsync<RentalPlan>(
+                await EnsureAsync<RentalPlan>(orgId, 
                     q => q.Where(x => x.VehicleModelId == model.Id && x.PlanType == plan.PlanType),
                     () => new RentalPlan
                     {
@@ -436,24 +462,26 @@ public sealed partial class CatalogSeeder(
             }
         }
         logger.LogDebug("Seeded rental plans for org {OrgId}", orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedRideServiceProvidersAsync(Guid orgId, CancellationToken ct = default)
     {
         foreach (var rsp in DemoCatalog.RideServiceProviders)
         {
-            await EnsureAsync<RideServiceProvider>(
+            await EnsureAsync<RideServiceProvider>(orgId, 
                 q => q.Where(x => x.Name == rsp.Name),
                 () => new RideServiceProvider { OrgUnitId = orgId, Name = rsp.Name }, ct);
         }
         logger.LogDebug("Seeded {Count} ride service providers for org {OrgId}", DemoCatalog.RideServiceProviders.Length, orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     public async Task SeedServiceLocationsAsync(Guid orgId, Guid orgBranchId, CancellationToken ct = default)
     {
         foreach (var loc in DemoCatalog.ServiceLocations_IN)
         {
-            await EnsureAsync<ServiceLocation>(
+            await EnsureAsync<ServiceLocation>(orgId, 
                 q => q.Where(x => x.Name == loc.Name && x.OrgBranchId == orgBranchId),
                 () => new ServiceLocation
                 {
@@ -470,24 +498,17 @@ public sealed partial class CatalogSeeder(
                 }, ct);
         }
         logger.LogDebug("Seeded {Count} service locations for org {OrgId}", DemoCatalog.ServiceLocations_IN.Length, orgId);
+        await db.SaveChangesAsync(ct);
     }
 
     // ---------- helpers ----------
 
     private async Task<T> EnsureAsync<T>(
+        Guid orgId,
         Func<IQueryable<T>, IQueryable<T>> scopedQuery,
         Func<T> create,
         CancellationToken ct) where T : OrgEntityAudit
         => await SeedHelper.EnsureAsync(db, scopedQuery(SeedHelper.ForOrg<T>(db, orgId)), create, ct);
-
-    private async Task<int?> GetPayoutHeadIdAsync<T>(Guid orgId, string name, CancellationToken ct) where T : OrgEntityAudit
-    {
-        var head = await db.Set<T>()
-            .Where(x => x.OrgUnitId == orgId)
-            .Select(x => new { Id = x.Id, Name = x.Name })
-            .FirstOrDefaultAsync(x => x.Name == name, ct);
-        return head?.Id;
-    }
 
     private async Task EnsureDriverPayoutPlanHeadAsync(Guid orgId, int planId, int headId, PayoutBasisEnum basis, PayoutFrequencyEnum frequency, CancellationToken ct)
     {

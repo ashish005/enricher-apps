@@ -5,6 +5,7 @@ using System.Diagnostics;
 using System.Linq.Expressions;
 using System.Reflection;
 using Shared.Core;
+using Shared.Core.Domains;
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -32,6 +33,10 @@ public class CoreDbContext : DbCtx
 
     // Distributed coordination — DB-lease mutual exclusion for worker replicas
     public DbSet<DistributedLock> DistributedLocks => Set<DistributedLock>();
+
+    // Admin / audit
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<AutomationJob> AutomationJobs => Set<AutomationJob>();
 
     /// <summary>
     /// Exposes the tenant context for the model cache key factory.
@@ -167,6 +172,16 @@ public class CoreDbContext : DbCtx
             e.HasIndex(x => x.Resource).IsUnique();
             e.HasIndex(x => x.LockedUntil);
         });
+
+        builder.Entity<AutomationJob>()
+            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.WorkerName, x.Status });
+        builder.Entity<AutomationJob>()
+            .HasIndex(x => new { x.BusinessDate, x.Status });
+
+        builder.Entity<AuditLog>()
+            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchId, x.EntityType, x.EntityId });
+        builder.Entity<AuditLog>()
+            .HasIndex(x => x.ChangedAt);
     }
 
     /// <summary>
