@@ -2,11 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
+using Shared.Infra.Persistence.DbContext;
 using TMS.BAL.Seed.UnitOfWork.SeedTenant;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
-using TMS.Infra.Persistence;
 using Shared.Infra.Services;
 
 namespace TMS.BAL.Services;
@@ -26,7 +26,7 @@ public interface ITenantSeedService
 /// which follows the catalog-based pattern from enricher-ai-extension's UnitOfWork/Seeder.
 /// </summary>
 public sealed class TenantSeedService(
-    AppDbContext db,
+    IAppDbContext db,
     IConfiguration configuration,
     ISeedTenantService seedTenantService,
     ITimeZoneService clock,
@@ -40,7 +40,7 @@ public sealed class TenantSeedService(
             return;
         }
 
-        var branch = await db.OrgBranches.FirstOrDefaultAsync(b => b.Id == req.OrgBranchId, ct);
+        var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.Id == req.OrgBranchId, ct);
         if (branch is null)
         {
             logger.LogWarning("Seed skipped: branch {BranchId} not found", req.OrgBranchId);

@@ -61,7 +61,9 @@ public sealed partial class CatalogSeeder
             {
                 head.Code = def.Code;
                 head.Name = def.Name;
+                head.TripSheetLineType = lineType;
                 head.TripSheetLineTypeId = lineType.Id;
+                head.MetricUnitType = metricUnitId is { } muId ? db.Set<MetricUnitType>().Find(muId) : null;
                 head.MetricUnitTypeId = metricUnitId;
                 head.IsBookingReceipt = def.IsBookingReceipt;
                 head.NeedApproval = def.NeedApproval;
@@ -77,6 +79,7 @@ public sealed partial class CatalogSeeder
             {
                 Name = def.Name,
                 Code = def.Code,
+                TripSheetLineType = lineType,
                 TripSheetLineTypeId = lineType.Id,
                 MetricUnitTypeId = metricUnitId,
                 IsBookingReceipt = def.IsBookingReceipt,

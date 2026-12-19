@@ -4,10 +4,10 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
+using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
-using TMS.Infra.Persistence;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
 
@@ -46,7 +46,7 @@ public interface ICatalogSeeder
 }
 
 public sealed partial class CatalogSeeder(
-    AppDbContext db,
+    IAppDbContext db,
     ILogger<CatalogSeeder> logger) : ICatalogSeeder
 {
 }
