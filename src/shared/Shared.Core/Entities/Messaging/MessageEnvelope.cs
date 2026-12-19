@@ -1,6 +1,4 @@
-using Shared.Core;
-
-namespace Shared.Infra.Messaging;
+namespace Shared.Core;
 
 public enum MessageActorType
 {
@@ -11,7 +9,7 @@ public enum MessageActorType
 public abstract record MessageEnvelopeBase(
     Guid MessageId,
     string MessageType,
-    Guid OrgId,
+    Guid OrgUnitId,
     Guid OrgBranchId,
     MessagePriority Priority,
     MessageActorType ActorType,
@@ -22,7 +20,7 @@ public abstract record MessageEnvelopeBase(
 public sealed record MessageEnvelope<T>(
     Guid MessageId,
     string MessageType,
-    Guid OrgId,
+    Guid OrgUnitId,
     Guid OrgBranchId,
     MessagePriority Priority,
     T Payload,
@@ -30,4 +28,4 @@ public sealed record MessageEnvelope<T>(
     Guid? UserId,
     string? CorrelationId,
     string? CausationId
-) : MessageEnvelopeBase(MessageId, MessageType, OrgId, OrgBranchId, Priority, ActorType, UserId, CorrelationId, CausationId);
+) : MessageEnvelopeBase(MessageId, MessageType, OrgUnitId, OrgBranchId, Priority, ActorType, UserId, CorrelationId, CausationId);

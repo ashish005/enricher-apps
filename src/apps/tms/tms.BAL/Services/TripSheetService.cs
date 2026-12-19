@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Infra;
+using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
 using TMS.Infra.Persistence;
 
@@ -32,7 +33,7 @@ public interface ITripSheetService
     Task<TripSheetLine> RejectLineAsync(int lineId, CancellationToken ct = default);
 }
 
-public sealed class TripSheetService(AppDbContext db, ITenantContext tenant) : ITripSheetService
+public sealed class TripSheetService(IAppDbContext db, ITenantContext tenant) : ITripSheetService
 {
     public async Task<TripSheet> StartAsync(StartTripRequest request, CancellationToken ct = default)
     {
@@ -41,12 +42,12 @@ public sealed class TripSheetService(AppDbContext db, ITenantContext tenant) : I
 
         if (request.BookingId is { } bookingId)
         {
-            var booking = await db.RideBookings.FirstOrDefaultAsync(b => b.Id == bookingId, ct)
+            var booking = await db.Set<RideBooking>().FirstOrDefaultAsync(b => b.Id == bookingId, ct)
                 ?? throw new InvalidOperationException($"Ride booking {bookingId} not found.");
             if (booking.TripSheetId is not null)
                 throw new InvalidOperationException($"Booking {bookingId} already has trip sheet {booking.TripSheetId}.");
             var travelDate = BranchCalendar.ZonedDate(booking.TravelDateFrom, tenant.TimeZoneId);
-            var assignment = await db.VehicleAssignments.AsNoTracking()
+            var assignment = await db.Set<VehicleAssignment>().AsNoTracking()
                 .Where(a => a.ValidFrom <= travelDate && a.ValidTill >= travelDate)
                 .OrderByDescending(a => a.ValidFrom)
                 .FirstOrDefaultAsync(ct)
@@ -72,14 +73,14 @@ public sealed class TripSheetService(AppDbContext db, ITenantContext tenant) : I
             TravelDistance = 0,
             TravelCharges = 0,
         };
-        db.TripSheets.Add(sheet);
+        db.Set<TripSheet>().Add(sheet);
         await db.SaveChangesAsync(ct);
         sheet.TrackerNo = $"TS-{DateTimeOffset.UtcNow.Year}-{sheet.Id}";
         await db.SaveChangesAsync(ct);
 
         if (request.BookingId is { } linkedBookingId)
         {
-            var booking = await db.RideBookings.FirstOrDefaultAsync(b => b.Id == linkedBookingId, ct);
+            var booking = await db.Set<RideBooking>().FirstOrDefaultAsync(b => b.Id == linkedBookingId, ct);
             if (booking is not null) booking.TripSheetId = sheet.Id;
             await db.SaveChangesAsync(ct);
         }
@@ -89,7 +90,7 @@ public sealed class TripSheetService(AppDbContext db, ITenantContext tenant) : I
 
     public async Task<TripSheet> CompleteAsync(int tripSheetId, CompleteTripRequest request, CancellationToken ct = default)
     {
-        var sheet = await db.TripSheets.Include(s => s.Lines).FirstOrDefaultAsync(s => s.Id == tripSheetId, ct)
+        var sheet = await db.Set<TripSheet>().Include(s => s.Lines).FirstOrDefaultAsync(s => s.Id == tripSheetId, ct)
             ?? throw new InvalidOperationException($"Trip sheet {tripSheetId} not found.");
         if (request.TillMeterReading < sheet.FromMeterReading)
             throw new InvalidOperationException("Till meter reading cannot be less than from meter reading.");
@@ -101,11 +102,11 @@ public sealed class TripSheetService(AppDbContext db, ITenantContext tenant) : I
         sheet.TravelDistance = request.TillMeterReading - sheet.FromMeterReading;
 
         // Completion replaces entered lines wholesale (re-completion before approval is allowed).
-        db.TripSheetLines.RemoveRange(sheet.Lines);
+        db.Set<TripSheetLine>().RemoveRange(sheet.Lines);
         sheet.Lines.Clear();
         foreach (var input in request.Lines)
         {
-            var head = await db.TripSheetLineHeads.AsNoTracking()
+            var head = await db.Set<TripSheetLineHead>().AsNoTracking()
                 .FirstOrDefaultAsync(h => h.Id == input.TripSheetLineHeadId, ct)
                 ?? throw new InvalidOperationException($"Trip sheet line head {input.TripSheetLineHeadId} not found.");
             sheet.Lines.Add(new TripSheetLine
@@ -132,13 +133,13 @@ public sealed class TripSheetService(AppDbContext db, ITenantContext tenant) : I
 
     private async Task<TripSheetLine> SetLineApprovalAsync(int lineId, string status, CancellationToken ct)
     {
-        var line = await db.TripSheetLines.FirstOrDefaultAsync(l => l.Id == lineId, ct)
+        var line = await db.Set<TripSheetLine>().FirstOrDefaultAsync(l => l.Id == lineId, ct)
             ?? throw new InvalidOperationException($"Trip sheet line {lineId} not found.");
         line.ApprovalStatus = status;
         line.ApprovalDate = DateOnly.FromDateTime(DateTimeOffset.UtcNow.DateTime);
         await db.SaveChangesAsync(ct);
 
-        var sheet = await db.TripSheets.Include(s => s.Lines).ThenInclude(l => l.TripSheetLineHead)
+        var sheet = await db.Set<TripSheet>().Include(s => s.Lines).ThenInclude(l => l.TripSheetLineHead)
             .FirstOrDefaultAsync(s => s.Id == line.TripSheetId, ct);
         if (sheet is not null) await RecomputeTravelChargesAsync(sheet, ct);
         return line;
@@ -146,7 +147,7 @@ public sealed class TripSheetService(AppDbContext db, ITenantContext tenant) : I
 
     private async Task RecomputeTravelChargesAsync(TripSheet sheet, CancellationToken ct)
     {
-        var lines = await db.TripSheetLines.AsNoTracking()
+        var lines = await db.Set<TripSheetLine>().AsNoTracking()
             .Include(l => l.TripSheetLineHead)
             .Where(l => l.TripSheetId == sheet.Id && l.ApprovalStatus == ITripSheetService.Approved)
             .ToListAsync(ct);

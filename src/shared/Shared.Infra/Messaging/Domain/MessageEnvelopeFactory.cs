@@ -29,7 +29,7 @@ public static class MessageEnvelopeFactory
         return new MessageEnvelope<T>(
             MessageId: Guid.NewGuid(),
             MessageType: messageType ?? typeof(T).FullName ?? typeof(T).Name,
-            OrgId: resolvedOrg.Value,
+            OrgUnitId: resolvedOrg.Value,
             OrgBranchId: resolvedBranch ?? Guid.Empty,
             Priority: priority,
             Payload: payload,

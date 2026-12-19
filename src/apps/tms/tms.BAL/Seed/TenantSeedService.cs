@@ -3,11 +3,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using TMS.BAL.Seed.UnitOfWork.SeedTenant;
-using TMS.BAL.Seed.UnitOfWork.SeedTenant.SeedRequest;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
 using TMS.Infra.Persistence;
+using Shared.Infra.Services;
 
 namespace TMS.BAL.Services;
 
@@ -29,6 +29,7 @@ public sealed class TenantSeedService(
     AppDbContext db,
     IConfiguration configuration,
     ISeedTenantService seedTenantService,
+    ITimeZoneService clock,
     ILogger<TenantSeedService> logger) : ITenantSeedService
 {
     public async Task SeedBranchAsync(SeedReq req, CancellationToken ct = default)
@@ -48,64 +49,32 @@ public sealed class TenantSeedService(
 
         try
         {
-            var countryId = branch.CountryId;
-            var countryCode = GetCountryCode(countryId);
-            var currencyCode = GetCurrencyCode(countryId);
-            var timeZoneId = GetTimeZoneId(countryId);
+            branch.MarkSeedPending(clock.UtcNow);
+            await db.SaveChangesAsync(ct);
 
             var request = new SeedTenantReq
             {
                 OrgId = req.OrgId,
                 OrgBranchId = req.OrgBranchId,
-                CountryId = countryId,
-                CountryCode = countryCode,
-                CurrencyCode = currencyCode,
-                TimeZoneId = timeZoneId,
-                EnableDemo = configuration.GetValue("Seed__DemoEnabled", false),
+                //CountryId = countryId,
+                CountryCode = "IN",
+                CurrencyCode = "INR",
+                TimeZoneId = "Asia/Kolkata",
+                EnableDemo = req.ApplyDemoSeed,
             };
 
             await seedTenantService.SeedTenantAsync(request, ct);
 
-            branch.MarkSeeded(DateTimeOffset.UtcNow);
+            branch.MarkSeeded(clock.UtcNow);
             await db.SaveChangesAsync(ct);
-            logger.LogInformation("Seeded branch {BranchId} (country {CountryCode})", branch.Id, countryCode);
+            logger.LogInformation("Seeded branch {BranchId} (country {CountryCode})", branch.Id, request.CountryCode);
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Seed failed for branch {BranchId}; will retry next cycle", branch.Id);
-            branch.MarkSeedFailed(DateTimeOffset.UtcNow, TimeSpan.FromMinutes(2));
+            branch.MarkSeedFailed(clock.UtcNow, TimeSpan.FromMinutes(2));
             await db.SaveChangesAsync(ct);
             throw;
         }
     }
-
-    private static string GetCountryCode(int countryId) => countryId switch
-    {
-        1 => "IN",
-        2 => "US",
-        3 => "GB",
-        4 => "DE",
-        5 => "FR",
-        _ => "IN",
-    };
-
-    private static string GetCurrencyCode(int countryId) => countryId switch
-    {
-        1 => "INR",
-        2 => "USD",
-        3 => "GBP",
-        4 => "EUR",
-        5 => "EUR",
-        _ => "INR",
-    };
-
-    private static string GetTimeZoneId(int countryId) => countryId switch
-    {
-        1 => "Asia/Kolkata",
-        2 => "America/New_York",
-        3 => "Europe/London",
-        4 => "Europe/Berlin",
-        5 => "Europe/Paris",
-        _ => "Asia/Kolkata",
-    };
 }

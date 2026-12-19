@@ -23,13 +23,13 @@ public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantConte
 
         if (envelope.MessageId == Guid.Empty)
             throw SecurityErrors.InvalidMessage();
-        if (envelope.OrgId == Guid.Empty)
+        if (envelope.OrgUnitId == Guid.Empty)
             throw SecurityErrors.InvalidTenant();
 
         // Already initialized (e.g. API intake inside a request): only allow the same tenant.
         if (tenantContext.IsInitialized)
         {
-            if (tenantContext.OrgId != envelope.OrgId ||
+            if (tenantContext.OrgId != envelope.OrgUnitId ||
                 (envelope.OrgBranchId != Guid.Empty && tenantContext.OrgBranchId != envelope.OrgBranchId))
                 throw SecurityErrors.TenantAccessDenied();
             return;
@@ -52,13 +52,13 @@ public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantConte
         if (envelope.OrgBranchId != Guid.Empty)
         {
             var branchActive = await db.Set<OrgBranch>().AsNoTracking().AnyAsync(b =>
-                b.Id == envelope.OrgBranchId && b.OrgUnitId == envelope.OrgId &&
+                b.Id == envelope.OrgBranchId && b.OrgUnitId == envelope.OrgUnitId &&
                 b.IsActive && !b.IsDeleted, ct);
             if (!branchActive)
                 throw SecurityErrors.InvalidBranch();
         }
 
-        tenantContext.SetSystemForTenantContext(envelope.OrgId, envelope.OrgBranchId, RoboUser.UserId);
+        tenantContext.SetSystemForTenantContext(envelope.OrgUnitId, envelope.OrgBranchId, RoboUser.UserId);
     }
 
     private async Task InitializeUserAsync(MessageEnvelopeBase envelope, CancellationToken ct)
@@ -72,7 +72,7 @@ public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantConte
 
         // OrgMember is the orgId verification record; IsActive=false / IsDeleted denies.
         var member = await db.Set<OrgMember>().AsNoTracking()
-            .Where(m => m.OrgUserId == userId && m.OrgUnitId == envelope.OrgId && m.IsActive && !m.IsDeleted)
+            .Where(m => m.OrgUserId == userId && m.OrgUnitId == envelope.OrgUnitId && m.IsActive && !m.IsDeleted)
             .OrderByDescending(m => m.OrgBranchId == envelope.OrgBranchId)
             .FirstOrDefaultAsync(ct)
             ?? throw SecurityErrors.TenantAccessDenied();
@@ -87,7 +87,7 @@ public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantConte
         if (envelope.OrgBranchId != Guid.Empty)
         {
             var branch = await db.Set<OrgBranch>().AsNoTracking()
-                .Where(b => b.Id == envelope.OrgBranchId && b.OrgUnitId == envelope.OrgId)
+                .Where(b => b.Id == envelope.OrgBranchId && b.OrgUnitId == envelope.OrgUnitId)
                 .Select(b => new { b.CountryId, b.TimeZoneId })
                 .SingleOrDefaultAsync(ct);
             countryId = branch?.CountryId;
@@ -99,7 +99,7 @@ public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantConte
         tenantContext.SetUserContext(
             userId,
             user.Email ?? user.ExternalUserRef.ToString(),
-            envelope.OrgId,
+            envelope.OrgUnitId,
             envelope.OrgBranchId,
             new HashSet<Guid>(),
             new HashSet<string>(StringComparer.OrdinalIgnoreCase),

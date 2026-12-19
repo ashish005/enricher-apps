@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Core;
 using Shared.Infra;
+using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
 using TMS.Enums;
-using TMS.Infra.Persistence;
 
 namespace TMS.BAL.Services.Frontend;
 
@@ -38,23 +38,23 @@ public interface ITmsFrontendReadService
     Task<RequestResponse?> GetScheduleInspectionFormAsync(int vehicleId, CancellationToken ct = default);
 }
 
-public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadService
+public sealed class TmsFrontendReadService(IAppDbContext db) : ITmsFrontendReadService
 {
     // ==================== Lookups ====================
 
     public async Task<RequestResponse> GetVehicleLookupAsync(CancellationToken ct = default)
     {
-        var contractors = await db.VehicleContractors.AsNoTracking()
+        var contractors = await db.Set<VehicleContractor>().AsNoTracking()
             .Where(c => !c.IsDeleted)
             .OrderBy(c => c.Name)
             .Select(c => new { id = c.Id.ToString(), name = c.Name })
             .ToListAsync(ct);
-        var contractTypes = await db.ContractTypes.AsNoTracking()
+        var contractTypes = await db.Set<ContractType>().AsNoTracking()
             .Where(c => !c.IsDeleted)
             .OrderBy(c => c.Name)
             .Select(c => new { id = c.Id.ToString(), name = c.Name })
             .ToListAsync(ct);
-        var models = await db.VehicleModels.AsNoTracking()
+        var models = await db.Set<VehicleModel>().AsNoTracking()
             .Where(m => !m.IsDeleted)
             .Include(m => m.Manufacture).Include(m => m.VehicleType).Include(m => m.FuelType)
             .OrderBy(m => m.Name)
@@ -71,11 +71,11 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
                 vehicleTypeName = m.VehicleType.Name,
             })
             .ToListAsync(ct);
-        var fuelTypes = await NamesAsync(db.FuelTypes, ct);
-        var plans = await NamesAsync(db.VehiclePayoutPlans, ct);
-        var reportTypes = await NamesAsync(db.TripSheetLineTypes, ct);
-        var insuranceCompanies = await NamesAsync(db.InsuranceCompanies, ct);
-        var insuranceTypes = await NamesAsync(db.InsuranceTypes, ct);
+        var fuelTypes = await NamesAsync(db.Set<FuelType>(), ct);
+        var plans = await NamesAsync(db.Set<VehiclePayoutPlan>(), ct);
+        var reportTypes = await NamesAsync(db.Set<TripSheetLineType>(), ct);
+        var insuranceCompanies = await NamesAsync(db.Set<InsuranceCompany>(), ct);
+        var insuranceTypes = await NamesAsync(db.Set<InsuranceType>(), ct);
         var mileageTypes = Enum.GetValues<MileageTypeEnum>().Select(e => new { id = (int)e, name = e.ToString() });
         var inspectionFrequencies = Enum.GetValues<InspectionFrequencyEnum>().Select(e => new { id = (int)e, name = e.ToString() });
         var inspectionStatuses = Enum.GetValues<InspectionStatusEnum>().Select(e => new { id = e.ToString(), name = e.ToString() });
@@ -100,9 +100,9 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<RequestResponse> GetDriverLookupAsync(CancellationToken ct = default)
     {
-        var licenseTypes = await NamesAsync(db.LicenseTypes, ct);
-        var plans = await NamesAsync(db.DriverPayoutPlans, ct);
-        var shifts = await db.TransportShifts.AsNoTracking()
+        var licenseTypes = await NamesAsync(db.Set<LicenseType>(), ct);
+        var plans = await NamesAsync(db.Set<DriverPayoutPlan>(), ct);
+        var shifts = await db.Set<TransportShift>().AsNoTracking()
             .Where(s => !s.IsDeleted)
             .OrderBy(s => s.Name)
             .Select(s => new { id = s.Id.ToString(), name = s.Name })
@@ -117,8 +117,8 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
     {
         var payoutBasis = Enum.GetValues<PayoutBasisEnum>().Select(e => new { id = (int)e, name = e.ToString() });
         var payoutFrequencies = Enum.GetValues<PayoutFrequencyEnum>().Select(e => new { id = (int)e, name = e.ToString() });
-        var vehiclePayoutHeads = await NamesAsync(db.VehiclePayoutHeads, ct);
-        var driverPayoutHeads = await NamesAsync(db.DriverPayoutHeads, ct);
+        var vehiclePayoutHeads = await NamesAsync(db.Set<VehiclePayoutHead>(), ct);
+        var driverPayoutHeads = await NamesAsync(db.Set<DriverPayoutHead>(), ct);
         return RequestResponse.Ok(data: new { payoutBasis, payoutFrequencies, vehiclePayoutHeads, driverPayoutHeads });
     }
 
@@ -141,7 +141,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<PagedGridResult<object>> GetVehiclesAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.Vehicles.AsNoTracking()
+        var query = db.Set<Vehicle>().AsNoTracking()
             .Include(v => v.Contractor).Include(v => v.ContractType)
             .Include(v => v.Model).ThenInclude(m => m.Manufacture)
             .Include(v => v.Model).ThenInclude(m => m.VehicleType)
@@ -206,7 +206,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<PagedGridResult<object>> GetDriversAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.Drivers.AsNoTracking()
+        var query = db.Set<Driver>().AsNoTracking()
             .Include(d => d.Plan).Include(d => d.LicenseType).Include(d => d.Shift)
             .Where(d => !d.IsDeleted);
         if (q.Search is { } s)
@@ -243,7 +243,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<PagedGridResult<object>> GetContractorsAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.VehicleContractors.AsNoTracking().Where(c => !c.IsDeleted);
+        var query = db.Set<VehicleContractor>().AsNoTracking().Where(c => !c.IsDeleted);
         if (q.Search is { } s)
             query = query.Where(c => (c.Name != null && c.Name.Contains(s))
                 || (c.EmailId != null && c.EmailId.Contains(s)) || (c.MobileNo != null && c.MobileNo.Contains(s)));
@@ -257,14 +257,14 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
                 name = c.Name,
                 email = c.EmailId,
                 phone = c.MobileNo,
-                ownedVehicles = db.Vehicles.Count(v => v.ContractorId == c.Id && !v.IsDeleted),
+                ownedVehicles = db.Set<Vehicle>().Count(v => v.ContractorId == c.Id && !v.IsDeleted),
             }), q, ct);
         return rows;
     }
 
     public async Task<PagedGridResult<object>> GetContractorPaymentsAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.VehiclePayouts.AsNoTracking()
+        var query = db.Set<VehiclePayout>().AsNoTracking()
             .Include(p => p.Vehicle).ThenInclude(v => v.Contractor)
             .Where(p => !p.IsDeleted && p.PaidDate != null);
         if (q.Search is { } s)
@@ -295,7 +295,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<PagedGridResult<object>> GetDriverPaymentsAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.DriverPayouts.AsNoTracking()
+        var query = db.Set<DriverPayout>().AsNoTracking()
             .Include(p => p.Driver)
             .Where(p => !p.IsDeleted && p.PaidDate != null);
         if (q.Search is { } s)
@@ -325,7 +325,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<PagedGridResult<object>> GetDriverPayoutsAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.DriverPayouts.AsNoTracking()
+        var query = db.Set<DriverPayout>().AsNoTracking()
             .Include(p => p.Driver)
             .Include(p => p.PayoutDetails).ThenInclude(d => d.PayoutHead)
             .Where(p => !p.IsDeleted);
@@ -354,7 +354,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<PagedGridResult<object>> GetVehiclePayoutsAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.VehiclePayouts.AsNoTracking()
+        var query = db.Set<VehiclePayout>().AsNoTracking()
             .Include(p => p.Vehicle)
             .Include(p => p.PayoutDetails).ThenInclude(d => d.PayoutHead)
             .Where(p => !p.IsDeleted);
@@ -393,7 +393,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<PagedGridResult<object>> GetDriverPayoutPlansAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.DriverPayoutPlans.AsNoTracking()
+        var query = db.Set<DriverPayoutPlan>().AsNoTracking()
             .Include(p => p.PlanHeads).ThenInclude(h => h.Head)
             .Where(p => !p.IsDeleted);
         if (q.Search is { } s)
@@ -427,7 +427,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<PagedGridResult<object>> GetVehiclePayoutPlansAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.VehiclePayoutPlans.AsNoTracking()
+        var query = db.Set<VehiclePayoutPlan>().AsNoTracking()
             .Include(p => p.PlanHeads).ThenInclude(h => h.Head)
             .Where(p => !p.IsDeleted);
         if (q.Search is { } s)
@@ -457,7 +457,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<PagedGridResult<object>> GetTrackersAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.TripSheets.AsNoTracking()
+        var query = db.Set<TripSheet>().AsNoTracking()
             .Include(s => s.Driver)
             .Include(s => s.Vehicle).ThenInclude(v => v.Model).ThenInclude(m => m.VehicleType)
             .Include(s => s.Vehicle).ThenInclude(v => v.Model).ThenInclude(m => m.Manufacture)
@@ -495,7 +495,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<PagedGridResult<object>> GetBookingReceiptsAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.TripSheetLines.AsNoTracking()
+        var query = db.Set<TripSheetLine>().AsNoTracking()
             .Include(l => l.TripSheet).ThenInclude(s => s.Driver)
             .Include(l => l.TripSheet).ThenInclude(s => s.Vehicle).ThenInclude(v => v.Model).ThenInclude(m => m.VehicleType)
             .Include(l => l.TripSheet).ThenInclude(s => s.Vehicle).ThenInclude(v => v.Model).ThenInclude(m => m.Manufacture)
@@ -529,7 +529,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<PagedGridResult<object>> GetVehicleInspectionsAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.VehicleInspections.AsNoTracking()
+        var query = db.Set<VehicleInspection>().AsNoTracking()
             .Include(i => i.Vehicle)
             .Include(i => i.Details).ThenInclude(d => d.InspectionHead)
             .Where(i => !i.IsDeleted);
@@ -573,7 +573,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<PagedGridResult<object>> GetVehicleInspectionSchedulesAsync(SearchParams q, CancellationToken ct = default)
     {
-        var query = db.VehicleInspectionSchedules.AsNoTracking()
+        var query = db.Set<VehicleInspectionSchedule>().AsNoTracking()
             .Include(s => s.Vehicle)
             .Include(s => s.InspectionHead)
             .Where(s => !s.IsDeleted && s.ServiceStatus != ServiceStatusEnum.Cancelled);
@@ -623,7 +623,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<RequestResponse?> GetDriverPayoutAsync(int id, CancellationToken ct = default)
     {
-        var payout = await db.DriverPayouts.AsNoTracking()
+        var payout = await db.Set<DriverPayout>().AsNoTracking()
             .Include(p => p.Driver)
             .Include(p => p.PayoutDetails).ThenInclude(d => d.PayoutHead)
             .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted, ct);
@@ -661,7 +661,7 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
 
     public async Task<RequestResponse?> GetVehiclePayoutAsync(int id, CancellationToken ct = default)
     {
-        var payout = await db.VehiclePayouts.AsNoTracking()
+        var payout = await db.Set<VehiclePayout>().AsNoTracking()
             .Include(p => p.Vehicle)
             .Include(p => p.PayoutDetails).ThenInclude(d => d.PayoutHead)
             .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted, ct);
@@ -705,18 +705,18 @@ public sealed class TmsFrontendReadService(AppDbContext db) : ITmsFrontendReadSe
     /// </summary>
     public async Task<RequestResponse?> GetScheduleInspectionFormAsync(int vehicleId, CancellationToken ct = default)
     {
-        var vehicle = await db.Vehicles.AsNoTracking()
+        var vehicle = await db.Set<Vehicle>().AsNoTracking()
             .FirstOrDefaultAsync(v => v.Id == vehicleId && !v.IsDeleted, ct);
         if (vehicle is null) return null;
 
-        var heads = await db.VehicleInspectionHeads.AsNoTracking()
+        var heads = await db.Set<VehicleInspectionHead>().AsNoTracking()
             .Where(h => !h.IsDeleted && h.IsActive)
             .OrderBy(h => h.Name)
             .ToListAsync(ct);
-        var fuelMappings = await db.InspectionHeadFuelTypes.AsNoTracking()
+        var fuelMappings = await db.Set<InspectionHeadFuelType>().AsNoTracking()
             .Select(m => new { m.VehicleInspectionHeadId, m.FuelTypeId })
             .ToListAsync(ct);
-        var schedules = await db.VehicleInspectionSchedules.AsNoTracking()
+        var schedules = await db.Set<VehicleInspectionSchedule>().AsNoTracking()
             .Where(s => s.VehicleId == vehicleId && !s.IsDeleted
                 && s.ServiceStatus != ServiceStatusEnum.Cancelled
                 && s.ServiceStatus != ServiceStatusEnum.Completed)

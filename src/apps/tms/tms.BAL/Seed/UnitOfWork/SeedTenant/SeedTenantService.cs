@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using TMS.BAL.Seed.UnitOfWork.SeedTenant.SeedRequest;
 using TMS.Infra.Persistence;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
@@ -29,28 +28,34 @@ public sealed partial class SeedTenantService(
         logger.LogInformation("Starting master seeding for org {OrgId}, branch {BranchId}, country {CountryCode}",
             request.OrgId, request.OrgBranchId, request.CountryCode);
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        try
+        // Retry-enabled execution strategy does not support direct BeginTransaction;
+        // run the whole unit as a retriable operation.
+        var strategy = db.Database.CreateExecutionStrategy();
+        await strategy.ExecuteAsync(async () =>
         {
-            // Tier G: Global masters (once per org)
-            await SeedGlobalMastersAsync(request, cancellationToken);
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            try
+            {
+                // Tier G: Global masters (once per org)
+                await SeedGlobalMastersAsync(request, cancellationToken);
 
-            // Tier C: Country-specific masters (once per org+country)
-            await SeedCountryMastersAsync(request, cancellationToken);
+                // Tier C: Country-specific masters (once per org+country)
+                await SeedCountryMastersAsync(request, cancellationToken);
 
-            // Tier O: Demo data (env-gated)
-            await SeedDemoMastersAsync(request, cancellationToken);
+                // Tier O: Demo data (env-gated)
+                await SeedDemoMastersAsync(request, cancellationToken);
 
-            await transaction.CommitAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
 
-            logger.LogInformation("Completed master seeding for org {OrgId}, branch {BranchId}, country {CountryCode}",
-                request.OrgId, request.OrgBranchId, request.CountryCode);
-        }
-        catch (Exception ex)
-        {
-            await transaction.RollbackAsync(cancellationToken);
-            logger.LogError(ex, "Master seeding failed for org {OrgId}, branch {BranchId}", request.OrgId, request.OrgBranchId);
-            throw;
-        }
+                logger.LogInformation("Completed master seeding for org {OrgId}, branch {BranchId}, country {CountryCode}",
+                    request.OrgId, request.OrgBranchId, request.CountryCode);
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                logger.LogError(ex, "Master seeding failed for org {OrgId}, branch {BranchId}", request.OrgId, request.OrgBranchId);
+                throw;
+            }
+        });
     }
 }

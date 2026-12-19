@@ -38,10 +38,7 @@ public sealed class InboxStore(IAppDbContext db) : IInboxStore
 
         if (inbox is null)
         {
-            inbox = InboxMessage.Create(
-                envelope.MessageId, envelope.MessageType, envelope.OrgId, envelope.OrgBranchId,
-                envelope.CorrelationId, envelope.CausationId,
-                consumer, leaseId, now, leaseDuration);
+            inbox = InboxMessage.Create(envelope, consumer, leaseId, now, leaseDuration);
             db.Set<InboxMessage>().Add(inbox);
             try
             {
@@ -108,7 +105,7 @@ public sealed class InboxStore(IAppDbContext db) : IInboxStore
 
     private Task<InboxMessage?> FindAsync(MessageEnvelopeBase envelope, string consumer, CancellationToken ct) =>
         db.Set<InboxMessage>().SingleOrDefaultAsync(x =>
-            x.OrgUnitId == envelope.OrgId &&
+            x.OrgUnitId == envelope.OrgUnitId &&
             x.OrgBranchId == envelope.OrgBranchId &&
             x.MessageId == envelope.MessageId &&
             x.Consumer == consumer, ct);

@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Infra;
+using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
-using TMS.Infra.Persistence;
 
 namespace TMS.BAL.Services;
 
@@ -10,7 +10,7 @@ namespace TMS.BAL.Services;
 /// org's IsDefault driver plan is assigned (auto-seed guarantees one per org).
 /// Creation without any resolvable plan is rejected — payouts must never guess.
 /// </summary>
-public sealed class DriverEntityService(AppDbContext db, ITenantContext tenant)
+public sealed class DriverEntityService(IAppDbContext db, ITenantContext tenant)
     : EntityService<Driver>(db, tenant)
 {
     public override async Task<Driver> CreateAsync(Driver entity, CancellationToken ct = default)
@@ -18,7 +18,7 @@ public sealed class DriverEntityService(AppDbContext db, ITenantContext tenant)
         if (entity.PlanId == 0)
         {
             var orgId = Tenant.OrgId ?? entity.OrgUnitId;
-            var defaultPlan = await Db.DriverPayoutPlans.AsNoTracking()
+            var defaultPlan = await Db.Set<DriverPayoutPlan>().AsNoTracking()
                 .FirstOrDefaultAsync(p => p.OrgUnitId == orgId && p.IsDefault && p.IsActive && !p.IsDeleted, ct);
             entity.PlanId = defaultPlan?.Id
                 ?? throw new InvalidOperationException(
@@ -32,7 +32,7 @@ public sealed class DriverEntityService(AppDbContext db, ITenantContext tenant)
 /// VehicleAssignment overlap guard (Phase 6.2): a vehicle or a driver may not hold
 /// two assignments covering the same calendar date; adjacent ranges are allowed.
 /// </summary>
-public sealed class VehicleAssignmentEntityService(AppDbContext db, ITenantContext tenant)
+public sealed class VehicleAssignmentEntityService(IAppDbContext db, ITenantContext tenant)
     : EntityService<VehicleAssignment>(db, tenant)
 {
     public override async Task<VehicleAssignment> CreateAsync(VehicleAssignment entity, CancellationToken ct = default)
@@ -58,7 +58,7 @@ public sealed class VehicleAssignmentEntityService(AppDbContext db, ITenantConte
     {
         if (candidate.ValidTill < candidate.ValidFrom)
             throw new InvalidOperationException("ValidTill cannot be before ValidFrom.");
-        var overlap = await Db.VehicleAssignments.AsNoTracking()
+        var overlap = await Db.Set<VehicleAssignment>().AsNoTracking()
             .AnyAsync(a => !a.IsDeleted
                 && (excludeId == null || a.Id != excludeId.Value)
                 && (a.VehicleId == candidate.VehicleId || a.DriverId == candidate.DriverId)

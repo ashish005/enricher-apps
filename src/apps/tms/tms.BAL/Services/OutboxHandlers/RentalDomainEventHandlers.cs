@@ -4,11 +4,11 @@ using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra.EnricherAi;
 using Shared.Infra.Messaging.Handlers;
+using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.DomainEntities.Rental.Events;
 using TMS.Enums;
-using TMS.Infra.Persistence;
 
 namespace TMS.BAL.Services.OutboxHandlers;
 
@@ -31,10 +31,10 @@ public sealed class RentalAgreementStatusChangedHandler(
             ["OutboxMessageId"] = message.Id,
         });
 
-        var db = services.GetRequiredService<AppDbContext>();
+        var db = services.GetRequiredService<IAppDbContext>();
         var notifications = services.GetRequiredService<INotificationService>();
 
-        var agreement = await db.RentalAgreements
+        var agreement = await db.Set<RentalAgreement>()
             .AsNoTracking()
             .FirstOrDefaultAsync(a => a.Id == payload.AgreementId, ct);
         if (agreement is null)
@@ -83,11 +83,11 @@ public sealed class LeaseInstallmentGeneratedHandler(
             ["OutboxMessageId"] = message.Id,
         });
 
-        var db = services.GetRequiredService<AppDbContext>();
+        var db = services.GetRequiredService<IAppDbContext>();
         var aiClient = services.GetRequiredService<IEnricherAiClient>();
         var notifications = services.GetRequiredService<INotificationService>();
 
-        var agreement = await db.RentalAgreements
+        var agreement = await db.Set<RentalAgreement>()
             .AsNoTracking()
             .FirstOrDefaultAsync(a => a.Id == payload.AgreementId, ct);
         if (agreement is null)
@@ -133,10 +133,10 @@ public sealed class DepositRefundQueuedHandler(
             ["OutboxMessageId"] = message.Id,
         });
 
-        var db = services.GetRequiredService<AppDbContext>();
+        var db = services.GetRequiredService<IAppDbContext>();
         var notifications = services.GetRequiredService<INotificationService>();
 
-        var agreement = await db.RentalAgreements
+        var agreement = await db.Set<RentalAgreement>()
             .AsNoTracking()
             .FirstOrDefaultAsync(a => a.Id == payload.AgreementId, ct);
         if (agreement is null)

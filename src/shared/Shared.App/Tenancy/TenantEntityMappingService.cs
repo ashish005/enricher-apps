@@ -268,6 +268,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
                 CountryId = fetched?.CountryId ?? input.CountryId ?? 0,
                 TimeZoneId = fetched?.TimeZoneId ?? input.TimeZoneId,
                 IsActive = true,
+                SeedStatusEnum = SeedStatus.None
             };
             db.Set<OrgBranch>().Add(branch);
             var saved = await SaveWithRaceRecoveryAsync(db, ct);
@@ -282,9 +283,6 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
             {
                 _logger.LogInformation("Created OrgBranch mapping: external branch {ExternalBranchId} → internal {OrgBranchId} (org {OrgUnitId})",
                     externalBranchId, branch.Id, internalOrgId);
-
-                // Publish seed request to outbox so the worker seeds master data for the new branch
-                await PublishSeedReqAsync(db, internalOrgId, branch.Id, ct);
             }
         }
         else
@@ -395,36 +393,6 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
         {
             db.ClearTracked();
             return false;
-        }
-    }
-
-    /// <summary>
-    /// Publishes a <see cref="SeedReq"/> to the transactional outbox for a newly created branch.
-    /// The worker's outbox processor drains it and <see cref="TMS.Worker.Handlers.TenantSeedHandler"/>
-    /// runs the seed (Tier G → Tier C → Tier O) inside one transaction.
-    /// </summary>
-    private async Task PublishSeedReqAsync(IAppDbContext db, Guid orgId, Guid branchId, CancellationToken ct)
-    {
-        if (_publisher is null)
-        {
-            _logger.LogDebug("Seed request not published for branch {BranchId}: IMessagePublisher not configured", branchId);
-            return;
-        }
-
-        try
-        {
-            await _publisher.PublishAsync(new SeedReq
-            {
-                OrgId = orgId,
-                OrgBranchId = branchId,
-                ApplyDemoSeed = false
-            }, ct);
-            await db.SaveChangesAsync(ct);
-            _logger.LogInformation("Published seed request for branch {BranchId} (org {OrgId})", branchId, orgId);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Failed to publish seed request for branch {BranchId} (org {OrgId}); seed can be triggered later via API", branchId, orgId);
         }
     }
 }

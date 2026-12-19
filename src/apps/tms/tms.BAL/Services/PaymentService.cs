@@ -3,10 +3,10 @@ using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra;
 using Shared.Infra.EnricherAi;
+using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
-using TMS.Infra.Persistence;
 
 namespace TMS.BAL.Services;
 
@@ -33,7 +33,7 @@ public interface IPaymentService
 }
 
 public sealed class PaymentService(
-    AppDbContext db, ITenantContext tenant, IEnricherAiClient aiClient,
+    IAppDbContext db, ITenantContext tenant, IEnricherAiClient aiClient,
     INotificationService notifications, ILogger<PaymentService> logger) : IPaymentService
 {
     private static readonly string[] SuccessStatuses = ["Success", "Succeeded", "Completed", "Confirmed", "Paid"];
@@ -41,7 +41,7 @@ public sealed class PaymentService(
     public async Task<RentalPayment> CreatePaymentAsync(RentalAgreement agreement, PaymentType type, decimal amount,
         PaymentMethod mode, string? referenceId, string idempotencyKey, string? notes = null, CancellationToken ct = default)
     {
-        var existing = await db.RentalPayments.FirstOrDefaultAsync(p => p.IdempotencyKey == idempotencyKey, ct);
+        var existing = await db.Set<RentalPayment>().FirstOrDefaultAsync(p => p.IdempotencyKey == idempotencyKey, ct);
         if (existing is not null) return existing;
 
         var recordedCash = mode == PaymentMethod.Cash;
@@ -61,7 +61,7 @@ public sealed class PaymentService(
             VerifiedServerSide = recordedCash,
             ProcessedAt = recordedCash ? DateTimeOffset.UtcNow : null,
         };
-        db.RentalPayments.Add(payment);
+        db.Set<RentalPayment>().Add(payment);
         await db.SaveChangesAsync(ct);
         payment.TransactionId = $"TXN-{payment.Id}";
         await db.SaveChangesAsync(ct);
@@ -70,7 +70,7 @@ public sealed class PaymentService(
 
     public async Task<RentalPayment> RecordCashAsync(int paymentId, CancellationToken ct = default)
     {
-        var payment = await db.RentalPayments.FirstOrDefaultAsync(p => p.Id == paymentId, ct)
+        var payment = await db.Set<RentalPayment>().FirstOrDefaultAsync(p => p.Id == paymentId, ct)
             ?? throw new InvalidOperationException($"Rental payment {paymentId} not found.");
         if (payment.Status != PaymentStatus.Pending)
             throw new InvalidOperationException($"Payment {paymentId} is {payment.Status}; only Pending payments can be cash-recorded.");
@@ -89,7 +89,7 @@ public sealed class PaymentService(
 
     public async Task SyncBranchAsync(SeedReq req, CancellationToken ct = default)
     {
-        var payments = await db.RentalPayments
+        var payments = await db.Set<RentalPayment>()
             .Where(p => p.OrgUnitId == req.OrgId && p.OrgBranchId == req.OrgBranchId && !p.IsDeleted)
             .ToListAsync(ct);
 
@@ -125,7 +125,7 @@ public sealed class PaymentService(
                 if (payment.Status == PaymentStatus.Success && payment.Type == PaymentType.DamageRecovery
                     && int.TryParse(payment.ReferenceId, out var damageId))
                 {
-                    var damage = await db.RentalDamages.FirstOrDefaultAsync(d => d.Id == damageId, ct);
+                    var damage = await db.Set<RentalDamage>().FirstOrDefaultAsync(d => d.Id == damageId, ct);
                     if (damage is not null) await RecomputeDamageAsync(damage, ct);
                 }
 
@@ -153,7 +153,7 @@ public sealed class PaymentService(
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 logger.LogError(ex, "Payment sync failed for payment {PaymentId} ({Key})", payment.Id, payment.IdempotencyKey);
-                db.ChangeTracker.Clear();
+                db.ClearTracked();
             }
         }
     }
@@ -191,13 +191,13 @@ public sealed class PaymentService(
         var agreementId = await ResolveAgreementIdAsync(payment, ct);
         if (payment.Type == PaymentType.Recharge && int.TryParse(payment.ReferenceId, out var rechargeId))
         {
-            var recharge = await db.RentalRecharges.FirstOrDefaultAsync(r => r.Id == rechargeId, ct);
+            var recharge = await db.Set<RentalRecharge>().FirstOrDefaultAsync(r => r.Id == rechargeId, ct);
             if (recharge is not null)
             {
                 recharge.PaymentStatus = PaymentStatus.Success;
                 recharge.TransactionId = payment.TransactionId;
                 recharge.UnblockedVehicle = true;
-                var agreement = await db.RentalAgreements.FirstOrDefaultAsync(a => a.Id == recharge.AgreementId, ct);
+                var agreement = await db.Set<RentalAgreement>().FirstOrDefaultAsync(a => a.Id == recharge.AgreementId, ct);
                 if (agreement is not null)
                 {
                     agreement.ExpiryAt = recharge.NewExpiryAt;
@@ -211,7 +211,7 @@ public sealed class PaymentService(
         if (payment.Type == PaymentType.DamageRecovery
             && int.TryParse(payment.ReferenceId, out var damageId))
         {
-            var damage = await db.RentalDamages.FirstOrDefaultAsync(d => d.Id == damageId, ct);
+            var damage = await db.Set<RentalDamage>().FirstOrDefaultAsync(d => d.Id == damageId, ct);
             if (damage is not null)
             {
                 await RecomputeDamageAsync(damage, ct);
@@ -221,7 +221,7 @@ public sealed class PaymentService(
 
         if (agreementId is not null)
         {
-            var agreement = await db.RentalAgreements.FirstOrDefaultAsync(a => a.Id == agreementId.Value, ct);
+            var agreement = await db.Set<RentalAgreement>().FirstOrDefaultAsync(a => a.Id == agreementId.Value, ct);
             if (agreement is not null)
                 await RecomputeAgreementPaymentStatusAsync(agreement, ct);
         }
@@ -232,7 +232,7 @@ public sealed class PaymentService(
         if (damage.SettlementStatus == DamageSettlement.Waived) return;
 
         var damageRef = damage.Id.ToString();
-        var paid = await db.RentalPayments.AsNoTracking()
+        var paid = await db.Set<RentalPayment>().AsNoTracking()
             .Where(p => p.Type == PaymentType.DamageRecovery && p.ReferenceId == damageRef && p.Status == PaymentStatus.Success)
             .SumAsync(p => p.Amount, ct);
         damage.PaidAmount = paid;
@@ -247,7 +247,7 @@ public sealed class PaymentService(
     private async Task RecomputeAgreementPaymentStatusAsync(RentalAgreement agreement, CancellationToken ct)
     {
         var agreementRef = agreement.Id.ToString();
-        var payments = await db.RentalPayments.AsNoTracking()
+        var payments = await db.Set<RentalPayment>().AsNoTracking()
             .Where(p => p.ReferenceId == agreementRef && p.Type != PaymentType.Refund)
             .ToListAsync(ct);
         if (payments.Count == 0) return;
@@ -264,9 +264,9 @@ public sealed class PaymentService(
     private async Task<int?> ResolveAgreementIdAsync(RentalPayment payment, CancellationToken ct)
     {
         if (payment.Type == PaymentType.Recharge && int.TryParse(payment.ReferenceId, out var rechargeId))
-            return await db.RentalRecharges.AsNoTracking().Where(r => r.Id == rechargeId).Select(r => (int?)r.AgreementId).FirstOrDefaultAsync(ct);
+            return await db.Set<RentalRecharge>().AsNoTracking().Where(r => r.Id == rechargeId).Select(r => (int?)r.AgreementId).FirstOrDefaultAsync(ct);
         if (payment.Type == PaymentType.DamageRecovery && int.TryParse(payment.ReferenceId, out var damageId))
-            return await db.RentalDamages.AsNoTracking().Where(d => d.Id == damageId).Select(d => (int?)d.AgreementId).FirstOrDefaultAsync(ct);
+            return await db.Set<RentalDamage>().AsNoTracking().Where(d => d.Id == damageId).Select(d => (int?)d.AgreementId).FirstOrDefaultAsync(ct);
         return int.TryParse(payment.ReferenceId, out var agreementId) ? agreementId : null;
     }
 
@@ -274,7 +274,7 @@ public sealed class PaymentService(
     {
         var agreementId = await ResolveAgreementIdAsync(payment, ct);
         if (agreementId is null) return null;
-        return await db.RentalAgreements.AsNoTracking()
+        return await db.Set<RentalAgreement>().AsNoTracking()
             .Where(a => a.Id == agreementId.Value).Select(a => a.CurrencyCode).FirstOrDefaultAsync(ct);
     }
 }

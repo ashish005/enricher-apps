@@ -15,7 +15,7 @@ namespace Shared.Infra.Messaging;
 public interface IMessagePublisher
 {
     /// <summary>Enqueues an envelope for delivery. No SaveChanges — atomic with the caller's unit of work.</summary>
-    Task PublishAsync<T>(MessageEnvelope<T> envelope, CancellationToken ct = default);
+    //Task PublishAsync<T>(MessageEnvelope<T> envelope, CancellationToken ct = default);
 
     /// <summary>
     /// Publishes a payload to the outbox. The envelope (MessageId, MessageType,
@@ -38,7 +38,7 @@ public sealed class OutboxMessagePublisher(
     IOptions<MessagingOptions> options,
     ILogger<OutboxMessagePublisher> logger) : IMessagePublisher
 {
-    public async Task PublishAsync<T>(MessageEnvelope<T> envelope, CancellationToken ct = default)
+    private async Task PublishAsync<T>(MessageEnvelope<T> envelope, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         var route = await routeResolver.ResolveAsync(

@@ -13,7 +13,7 @@ namespace Shared.Core;
 /// OrgBranchId are plain columns (not the tenant-filtered base) so worker/system
 /// contexts can always see every row; access is scoped explicitly.
 /// </summary>
-public class OutboxMessage : BaseEntityAudit
+public class OutboxMessage : OrgBranchEntityAudit
 {
     public Guid Id { get; set; }
 
@@ -25,10 +25,6 @@ public class OutboxMessage : BaseEntityAudit
 
     [StringLength(200)]
     public string Destination { get; set; } = string.Empty;
-
-    /// <summary>Internal OrgUnit.Id / OrgBranch.Id carried by the envelope.</summary>
-    public Guid OrgUnitId { get; set; } = Guid.Empty;
-    public Guid OrgBranchId { get; set; } = Guid.Empty;
 
     [StringLength(100)]
     public string? CorrelationId { get; set; }

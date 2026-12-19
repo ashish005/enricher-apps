@@ -38,9 +38,7 @@ public sealed class PayoutWorker(
 
         foreach (var branch in branches)
         {
-            tenant.Clear();
-            tenant.SetSystemForTenantContext(branch.OrgUnitId, branch.Id, RoboUser.UserId);
-            tenant.SetLocationContext(branch.CountryId, branch.TimeZoneId);
+            tenant.SetSystemBranchContext(branch.OrgUnitId, branch.Id, branch.CountryId, branch.TimeZoneId);
 
             try
             {

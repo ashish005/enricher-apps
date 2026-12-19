@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Core;
 using Shared.Infra;
-using TMS.Infra.Persistence;
+using Shared.Infra.Persistence.DbContext;
 
 namespace TMS.BAL.Services;
 
@@ -21,9 +21,9 @@ public interface IEntityService<T> where T : OrgEntityAudit
     IQueryable<T> Query();
 }
 
-public class EntityService<T>(AppDbContext db, ITenantContext tenant) : IEntityService<T> where T : OrgEntityAudit
+public class EntityService<T>(IAppDbContext db, ITenantContext tenant) : IEntityService<T> where T : OrgEntityAudit
 {
-    protected AppDbContext Db { get; } = db;
+    protected IAppDbContext Db { get; } = db;
     protected ITenantContext Tenant { get; } = tenant;
 
     /// <summary>Base scoped query: excludes soft-deleted rows. EF applies org/branch filters on top.</summary>
@@ -43,7 +43,7 @@ public class EntityService<T>(AppDbContext db, ITenantContext tenant) : IEntityS
 
     public virtual async Task<T> CreateAsync(T entity, CancellationToken ct = default)
     {
-        Db.Add(entity);
+        Db.Set<T>().Add(entity);
         await Db.SaveChangesAsync(ct);
         return entity;
     }
@@ -86,7 +86,7 @@ public class EntityService<T>(AppDbContext db, ITenantContext tenant) : IEntityS
 }
 
 /// <summary>Country-filtered variant for Tier C masters (Phase 5): rows visible only in the caller's country.</summary>
-public sealed class CountryEntityService<T>(AppDbContext db, ITenantContext tenant)
+public sealed class CountryEntityService<T>(IAppDbContext db, ITenantContext tenant)
     : EntityService<T>(db, tenant) where T : OrgCountryEntityAudit
 {
     protected override IQueryable<T> ScopedQuery() =>

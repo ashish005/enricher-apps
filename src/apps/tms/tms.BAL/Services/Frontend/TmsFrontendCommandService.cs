@@ -3,11 +3,11 @@ using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra;
 using Shared.Infra.EnricherAi;
+using Shared.Infra.Persistence.DbContext;
 using System.Text.Json;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
-using TMS.Infra.Persistence;
 
 namespace TMS.BAL.Services.Frontend;
 
@@ -31,7 +31,7 @@ public interface ITmsFrontendCommandService
 }
 
 public sealed class TmsFrontendCommandService(
-    AppDbContext db,
+    IAppDbContext db,
     ITenantContext tenant,
     IInspectionService inspections,
     IEnricherAiClient aiClient) : ITmsFrontendCommandService
@@ -44,7 +44,7 @@ public sealed class TmsFrontendCommandService(
         if (req.ModelId <= 0 || req.FuelTypeId <= 0) return RequestResponse.Fail("Model and fuel type are required.");
 
         var vehicle = id.HasValue
-            ? await db.Vehicles.FirstOrDefaultAsync(v => v.Id == id.Value && !v.IsDeleted, ct)
+            ? await db.Set<Vehicle>().FirstOrDefaultAsync(v => v.Id == id.Value && !v.IsDeleted, ct)
             : new Vehicle { OrgUnitId = tenant.OrgId ?? Guid.Empty };
         if (vehicle is null) return RequestResponse.Fail("Vehicle not found.");
         var isNew = !id.HasValue;
@@ -75,19 +75,19 @@ public sealed class TmsFrontendCommandService(
         vehicle.RegistrationDocumentId = req.RegistrationDocumentId;
         vehicle.InsuranceDocumentId = req.InsuranceDocumentId;
 
-        if (isNew) db.Vehicles.Add(vehicle);
+        if (isNew) db.Set<Vehicle>().Add(vehicle);
         await db.SaveChangesAsync(ct);
         return RequestResponse.Ok(isNew ? "Vehicle created." : "Vehicle updated.", new { id = vehicle.Id });
     }
 
     public async Task<RequestResponse> SaveDriverAsync(Guid? id, DriverSaveReq req, CancellationToken ct = default)
     {
-        var licenseType = await db.LicenseTypes.AsNoTracking()
+        var licenseType = await db.Set<LicenseType>().AsNoTracking()
             .FirstOrDefaultAsync(l => l.Id == req.LicenseTypeId && !l.IsDeleted, ct);
         if (licenseType is null) return RequestResponse.Fail("License type is required.");
 
         var driver = id.HasValue
-            ? await db.Drivers.FirstOrDefaultAsync(d => d.Id == id.Value && !d.IsDeleted, ct)
+            ? await db.Set<Driver>().FirstOrDefaultAsync(d => d.Id == id.Value && !d.IsDeleted, ct)
             : new Driver { OrgUnitId = tenant.OrgId ?? Guid.Empty, Id = Guid.NewGuid() };
         if (driver is null) return RequestResponse.Fail("Driver not found.");
         var isNew = !id.HasValue;
@@ -118,13 +118,13 @@ public sealed class TmsFrontendCommandService(
             if (driver.PlanId == 0)
             {
                 var orgId = tenant.OrgId ?? driver.OrgUnitId;
-                var defaultPlan = await db.DriverPayoutPlans.AsNoTracking()
+                var defaultPlan = await db.Set<DriverPayoutPlan>().AsNoTracking()
                     .FirstOrDefaultAsync(p => p.OrgUnitId == orgId && p.IsDefault && p.IsActive && !p.IsDeleted, ct);
                 driver.PlanId = defaultPlan?.Id
                     ?? throw new InvalidOperationException(
                         "No default driver payout plan exists for this org; create/seed a default plan before adding drivers.");
             }
-            db.Drivers.Add(driver);
+            db.Set<Driver>().Add(driver);
         }
         else if (req.PlanId > 0)
         {
@@ -141,7 +141,7 @@ public sealed class TmsFrontendCommandService(
         if (string.IsNullOrWhiteSpace(req.Name)) return RequestResponse.Fail("Plan name is required.");
 
         var plan = id.HasValue
-            ? await db.DriverPayoutPlans.Include(p => p.PlanHeads)
+            ? await db.Set<DriverPayoutPlan>().Include(p => p.PlanHeads)
                 .FirstOrDefaultAsync(p => p.Id == id.Value && !p.IsDeleted, ct)
             : new DriverPayoutPlan { OrgUnitId = tenant.OrgId ?? Guid.Empty };
         if (plan is null) return RequestResponse.Fail("Plan not found.");
@@ -155,7 +155,7 @@ public sealed class TmsFrontendCommandService(
         plan.PayoutDay = req.PayoutDay;
         plan.WeekDay = req.WeekDay;
 
-        if (isNew) db.DriverPayoutPlans.Add(plan);
+        if (isNew) db.Set<DriverPayoutPlan>().Add(plan);
         await db.SaveChangesAsync(ct); // plan.Id needed for head rows
 
         await MergeDriverHeadsAsync(plan, req.PlanHeads, ct);
@@ -168,7 +168,7 @@ public sealed class TmsFrontendCommandService(
         if (string.IsNullOrWhiteSpace(req.Name)) return RequestResponse.Fail("Plan name is required.");
 
         var plan = id.HasValue
-            ? await db.VehiclePayoutPlans.Include(p => p.PlanHeads)
+            ? await db.Set<VehiclePayoutPlan>().Include(p => p.PlanHeads)
                 .FirstOrDefaultAsync(p => p.Id == id.Value && !p.IsDeleted, ct)
             : new VehiclePayoutPlan { OrgUnitId = tenant.OrgId ?? Guid.Empty };
         if (plan is null) return RequestResponse.Fail("Plan not found.");
@@ -177,7 +177,7 @@ public sealed class TmsFrontendCommandService(
         plan.Name = req.Name.Trim();
         plan.IsDefault = req.IsDefault;
 
-        if (isNew) db.VehiclePayoutPlans.Add(plan);
+        if (isNew) db.Set<VehiclePayoutPlan>().Add(plan);
         await db.SaveChangesAsync(ct);
 
         await MergeVehicleHeadsAsync(plan, req.PlanHeads, ct);
@@ -187,7 +187,7 @@ public sealed class TmsFrontendCommandService(
 
     private async Task MergeDriverHeadsAsync(DriverPayoutPlan plan, List<PlanHeadReq> heads, CancellationToken ct)
     {
-        var existing = await db.DriverPayoutPlanHeads
+        var existing = await db.Set<DriverPayoutPlanHead>()
             .Where(h => h.PlanId == plan.Id && !h.IsDeleted).ToListAsync(ct);
         var payloadIds = heads.Where(h => h.Id.HasValue).Select(h => h.Id!.Value).ToHashSet();
         var payloadHeadIds = heads.Select(h => h.HeadId).ToHashSet();
@@ -211,7 +211,7 @@ public sealed class TmsFrontendCommandService(
                     PlanId = plan.Id,
                     HeadId = req.HeadId,
                 };
-                db.DriverPayoutPlanHeads.Add(row);
+                db.Set<DriverPayoutPlanHead>().Add(row);
                 existing.Add(row);
             }
             row.Amount = req.Amount;
@@ -223,7 +223,7 @@ public sealed class TmsFrontendCommandService(
 
     private async Task MergeVehicleHeadsAsync(VehiclePayoutPlan plan, List<PlanHeadReq> heads, CancellationToken ct)
     {
-        var existing = await db.VehiclePayoutPlanHeads
+        var existing = await db.Set<VehiclePayoutPlanHead>()
             .Where(h => h.PlanId == plan.Id && !h.IsDeleted).ToListAsync(ct);
         var payloadHeadIds = heads.Select(h => h.HeadId).ToHashSet();
 
@@ -242,7 +242,7 @@ public sealed class TmsFrontendCommandService(
                     PlanId = plan.Id,
                     HeadId = req.HeadId,
                 };
-                db.VehiclePayoutPlanHeads.Add(row);
+                db.Set<VehiclePayoutPlanHead>().Add(row);
                 existing.Add(row);
             }
             row.Amount = req.Amount;
@@ -256,11 +256,11 @@ public sealed class TmsFrontendCommandService(
 
     public async Task<RequestResponse> SaveScheduleInspectionAsync(int vehicleId, ScheduleInspectionSaveReq req, CancellationToken ct = default)
     {
-        var vehicle = await db.Vehicles.FirstOrDefaultAsync(v => v.Id == vehicleId && !v.IsDeleted, ct);
+        var vehicle = await db.Set<Vehicle>().FirstOrDefaultAsync(v => v.Id == vehicleId && !v.IsDeleted, ct);
         if (vehicle is null) return RequestResponse.Fail("Vehicle not found.");
 
         var dueDate = ParseDate(req.DueDate) ?? Today();
-        var schedules = await db.VehicleInspectionSchedules
+        var schedules = await db.Set<VehicleInspectionSchedule>()
             .Where(s => s.VehicleId == vehicleId && !s.IsDeleted
                 && s.ServiceStatus != ServiceStatusEnum.Cancelled
                 && s.ServiceStatus != ServiceStatusEnum.Completed)
@@ -295,7 +295,7 @@ public sealed class TmsFrontendCommandService(
                     Mode = PaymentMethod.EnricherAiPay,
                     ServiceStatus = ServiceStatusEnum.Pending,
                 };
-                db.VehicleInspectionSchedules.Add(schedule);
+                db.Set<VehicleInspectionSchedule>().Add(schedule);
             }
             else
             {
@@ -333,7 +333,7 @@ public sealed class TmsFrontendCommandService(
             }
 
             if (req.VehicleId is not > 0) return RequestResponse.Fail("Vehicle is required.");
-            var vehicle = await db.Vehicles.AsNoTracking()
+            var vehicle = await db.Set<Vehicle>().AsNoTracking()
                 .FirstOrDefaultAsync(v => v.Id == req.VehicleId.Value && !v.IsDeleted, ct);
             if (vehicle is null) return RequestResponse.Fail("Vehicle not found.");
 
@@ -344,7 +344,7 @@ public sealed class TmsFrontendCommandService(
                 DueDate = ParseDate(req.DueDate) ?? Today(),
                 InspectionStatus = InspectionStatusEnum.Pending,
             };
-            db.VehicleInspections.Add(inspection);
+            db.Set<VehicleInspection>().Add(inspection);
             await db.SaveChangesAsync(ct);
 
             if (details.Count > 0)
@@ -369,7 +369,7 @@ public sealed class TmsFrontendCommandService(
         {
             if (isVehicle)
             {
-                var payout = await db.VehiclePayouts.Include(p => p.PayoutDetails)
+                var payout = await db.Set<VehiclePayout>().Include(p => p.PayoutDetails)
                     .FirstOrDefaultAsync(p => p.Id == payoutId && !p.IsDeleted, ct);
                 if (payout is null) return RequestResponse.Fail("Payout not found.");
                 if (!string.IsNullOrEmpty(payout.ExternalPayslipRef))
@@ -387,7 +387,7 @@ public sealed class TmsFrontendCommandService(
             }
             else
             {
-                var payout = await db.DriverPayouts.Include(p => p.PayoutDetails)
+                var payout = await db.Set<DriverPayout>().Include(p => p.PayoutDetails)
                     .FirstOrDefaultAsync(p => p.Id == payoutId && !p.IsDeleted, ct);
                 if (payout is null) return RequestResponse.Fail("Payout not found.");
                 if (!string.IsNullOrEmpty(payout.ExternalPayslipRef))
@@ -416,7 +416,7 @@ public sealed class TmsFrontendCommandService(
         {
             if (isVehicle)
             {
-                var payout = await db.VehiclePayouts.Include(p => p.PayoutDetails)
+                var payout = await db.Set<VehiclePayout>().Include(p => p.PayoutDetails)
                     .FirstOrDefaultAsync(p => p.Id == payoutId && !p.IsDeleted, ct);
                 if (payout is null) return RequestResponse.Fail("Payout not found.");
                 if (payout.PaidDate is not null) return RequestResponse.Ok("Payout already paid.");
@@ -449,7 +449,7 @@ public sealed class TmsFrontendCommandService(
             }
             else
             {
-                var payout = await db.DriverPayouts.Include(p => p.PayoutDetails)
+                var payout = await db.Set<DriverPayout>().Include(p => p.PayoutDetails)
                     .FirstOrDefaultAsync(p => p.Id == payoutId && !p.IsDeleted, ct);
                 if (payout is null) return RequestResponse.Fail("Payout not found.");
                 if (payout.PaidDate is not null) return RequestResponse.Ok("Payout already paid.");
@@ -491,7 +491,7 @@ public sealed class TmsFrontendCommandService(
 
     public async Task<bool> DeleteVehicleAsync(int id, CancellationToken ct = default)
     {
-        var vehicle = await db.Vehicles.FirstOrDefaultAsync(v => v.Id == id && !v.IsDeleted, ct);
+        var vehicle = await db.Set<Vehicle>().FirstOrDefaultAsync(v => v.Id == id && !v.IsDeleted, ct);
         if (vehicle is null) return false;
         vehicle.IsDeleted = true;
         vehicle.IsActive = false;
@@ -501,7 +501,7 @@ public sealed class TmsFrontendCommandService(
 
     public async Task<bool> DeleteDriverAsync(Guid id, CancellationToken ct = default)
     {
-        var driver = await db.Drivers.FirstOrDefaultAsync(d => d.Id == id && !d.IsDeleted, ct);
+        var driver = await db.Set<Driver>().FirstOrDefaultAsync(d => d.Id == id && !d.IsDeleted, ct);
         if (driver is null) return false;
         driver.IsDeleted = true;
         driver.IsActive = false;

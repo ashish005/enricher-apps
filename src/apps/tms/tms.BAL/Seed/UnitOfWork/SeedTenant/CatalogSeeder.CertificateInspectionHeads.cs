@@ -7,15 +7,18 @@ using TMS.BAL.Seed.UnitOfWork.SeedTenant.Org.Catalogs;
 using TMS.DomainEntities;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
+
 public sealed partial class CatalogSeeder
 {
-    public async Task<Dictionary<string, VehicleInspectionHead>> SeedCertificateInspectionHeadsAsync(Guid orgId, int countryId, string countryCode, CancellationToken ct = default)
+    public async Task<Dictionary<string, VehicleInspectionHead>> SeedCertificateInspectionHeadsAsync(SeedTenantReq request, CancellationToken ct = default)
     {
+        Guid orgId = request.OrgId;
+        string countryCode = request.CountryCode;
         var catalog = CountryCatalog.GetByCode(countryCode);
         var certTypeDict = (await db.Set<VehicleCertificateType>()
-            .Where(x => x.OrgUnitId == orgId && x.CountryId == countryId)
+            .Where(x => x.OrgUnitId == orgId && x.Code != null)
             .ToListAsync(ct))
-            .ToDictionary(x => $"{x.Code}|{x.CountryId}", StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => $"{x.Code}", StringComparer.OrdinalIgnoreCase);
 
         var byKey = (await db.Set<VehicleInspectionHead>()
             .Where(x => x.OrgUnitId == orgId && x.CertificateRequired)
@@ -24,7 +27,7 @@ public sealed partial class CatalogSeeder
 
         foreach (var def in catalog.Certificates)
         {
-            if (!certTypeDict.TryGetValue($"{def.Code}|{countryId}", out var certType))
+            if (!certTypeDict.TryGetValue($"{def.Code}", out var certType))
             {
                 logger.LogWarning("Certificate type {CertCode} not found for head {HeadName}", def.Code, def.HeadName);
                 continue;

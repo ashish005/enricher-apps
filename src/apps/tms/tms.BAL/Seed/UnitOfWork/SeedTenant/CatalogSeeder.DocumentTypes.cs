@@ -8,10 +8,14 @@ using TMS.DomainEntities;
 using TMS.Enums;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
+
 public sealed partial class CatalogSeeder
 {
-    public async Task<Dictionary<string, DocumentType>> SeedDocumentTypesAsync(Guid orgId, string countryCode, CancellationToken ct = default)
+    public async Task<Dictionary<string, DocumentType>> SeedDocumentTypesAsync(SeedTenantReq request, CancellationToken ct = default)
     {
+        Guid orgId = request.OrgId;
+        //int countryId = request.CountryId;
+        string countryCode = request.CountryCode;
         var catalog = CountryCatalog.GetByCode(countryCode);
         var byCode = (await db.Set<DocumentType>()
             .Where(x => x.OrgUnitId == orgId)

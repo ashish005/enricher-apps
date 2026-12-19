@@ -1,3 +1,5 @@
+using Shared.Core;
+
 namespace Shared.Infra.Messaging;
 
 public interface IMessageHandler<T>

@@ -2,7 +2,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System.Threading;
 using System.Threading.Tasks;
-using TMS.BAL.Seed.UnitOfWork.SeedTenant.SeedRequest;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
 

@@ -43,21 +43,19 @@ public class InboxMessage : BaseEntityAudit
     public string? CurrentLeaseId { get; private set; }
     public DateTimeOffset? LockedUntil { get; private set; }
 
-    public static InboxMessage Create(
-        Guid messageId, string messageType, Guid orgUnitId, Guid orgBranchId,
-        string? correlationId, string? causationId,
+    public static InboxMessage Create(MessageEnvelopeBase envelope,
         string consumer, string leaseId, DateTimeOffset now, TimeSpan leaseDuration)
     {
         return new InboxMessage
         {
             Id = Guid.NewGuid(),
-            OrgUnitId = orgUnitId,
-            OrgBranchId = orgBranchId,
-            MessageId = messageId,
-            MessageType = messageType,
+            OrgUnitId = envelope.OrgUnitId,
+            OrgBranchId = envelope.OrgBranchId,
+            MessageId = envelope.MessageId,
+            MessageType = envelope.MessageType,
             Consumer = consumer,
-            CorrelationId = correlationId,
-            CausationId = causationId,
+            CorrelationId = envelope.CorrelationId,
+            CausationId = envelope.CausationId,
             Status = InboxStatus.Processing,
             AttemptCount = 1,
             ReceivedAt = now,

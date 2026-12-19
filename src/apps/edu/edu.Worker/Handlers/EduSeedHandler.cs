@@ -1,6 +1,7 @@
 using Edu.BAL.Seed;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
+using Shared.Infra.Messaging.Handlers;
 using Shared.Worker;
 
 namespace Edu.Worker.Handlers;

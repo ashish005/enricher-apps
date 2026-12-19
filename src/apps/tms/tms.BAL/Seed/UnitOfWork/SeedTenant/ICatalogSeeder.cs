@@ -31,11 +31,11 @@ public interface ICatalogSeeder
     Task<Dictionary<string, TransportShift>> SeedTransportShiftsAsync(Guid orgId, CancellationToken ct = default);
     Task<Dictionary<string, TripSheetLineType>> SeedTripSheetLineTypesAsync(Guid orgId, CancellationToken ct = default);
     Task<Dictionary<string, VehicleInspectionHead>> SeedInspectionHeadsAsync(Guid orgId, CancellationToken ct = default);
-    Task<Dictionary<string, LicenseType>> SeedLicenseTypesAsync(Guid orgId, int countryId, string countryCode, CancellationToken ct = default);
-    Task<Dictionary<string, DocumentType>> SeedDocumentTypesAsync(Guid orgId, string countryCode, CancellationToken ct = default);
-    Task<Dictionary<string, VehicleCertificateType>> SeedVehicleCertificateTypesAsync(Guid orgId, int countryId, string countryCode, CancellationToken ct = default);
-    Task<Dictionary<string, VehicleInspectionHead>> SeedCertificateInspectionHeadsAsync(Guid orgId, int countryId, string countryCode, CancellationToken ct = default);
-    Task<Dictionary<string, InsuranceCompany>> SeedInsuranceCompaniesAsync(Guid orgId, int countryId, string countryCode, CancellationToken ct = default);
+    Task<Dictionary<string, LicenseType>> SeedLicenseTypesAsync(SeedTenantReq request, CancellationToken ct = default);
+    Task<Dictionary<string, DocumentType>> SeedDocumentTypesAsync(SeedTenantReq request, CancellationToken ct = default);
+    Task<Dictionary<string, VehicleCertificateType>> SeedVehicleCertificateTypesAsync(SeedTenantReq request, CancellationToken ct = default);
+    Task<Dictionary<string, VehicleInspectionHead>> SeedCertificateInspectionHeadsAsync(SeedTenantReq request, CancellationToken ct = default);
+    Task<Dictionary<string, InsuranceCompany>> SeedInsuranceCompaniesAsync(SeedTenantReq request, CancellationToken ct = default);
     Task<Dictionary<string, DriverPayoutHead>> SeedDriverPayoutHeadsAsync(Guid orgId, CancellationToken ct = default);
     Task<Dictionary<string, VehiclePayoutHead>> SeedVehiclePayoutHeadsAsync(Guid orgId, CancellationToken ct = default);
     Task<Dictionary<string, DriverPayoutPlan>> SeedDriverPayoutPlanAsync(Guid orgId, CancellationToken ct = default);
