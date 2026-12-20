@@ -37,7 +37,7 @@ public static partial class DependencyInjection
                     serviceProvider.GetRequiredService<AuditInterceptor>(),
                     serviceProvider.GetRequiredService<DomainEventOutboxInterceptor>())
                 .ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))
-                .EnableSensitiveDataLogging(true)
+                //.EnableSensitiveDataLogging(true)
                 .EnableDetailedErrors();
         });
         // Aliases so shared services (tenant mapping, messaging stores) can resolve the app DbContext.

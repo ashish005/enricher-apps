@@ -35,7 +35,7 @@ public static partial class DependencyInjection
                 })
                 .AddInterceptors(serviceProvider.GetRequiredService<AuditInterceptor>())
                 .ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))
-                .EnableSensitiveDataLogging(true)
+                //.EnableSensitiveDataLogging(true)
                 .EnableDetailedErrors();
         });
 
