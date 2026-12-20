@@ -6,12 +6,13 @@ using TMS.BAL.Seed.UnitOfWork.SeedTenantDemo.Demo;
 using TMS.DomainEntities.Rental;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
+
 public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, ServiceLocation>> SeedServiceLocationsAsync(Guid orgId, Guid orgBranchId, CancellationToken ct = default)
     {
         var byKey = (await db.Set<ServiceLocation>()
-            .Where(x => x.OrgUnitId == orgId && x.OrgBranchId == orgBranchId)
+            .Where(x => x.OrgUnitId == orgId && x.OrgBranchId == orgBranchId && x.Code != null)
             .ToListAsync(ct))
             .ToDictionary(x => $"{x.Code}|{x.OrgBranchId}", StringComparer.OrdinalIgnoreCase);
 

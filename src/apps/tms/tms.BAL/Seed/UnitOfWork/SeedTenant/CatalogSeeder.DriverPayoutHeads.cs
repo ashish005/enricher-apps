@@ -7,12 +7,13 @@ using TMS.DomainEntities;
 using TMS.Enums;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
+
 public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, DriverPayoutHead>> SeedDriverPayoutHeadsAsync(Guid orgId, CancellationToken ct = default)
     {
         var byCode = (await db.Set<DriverPayoutHead>()
-            .Where(x => x.OrgUnitId == orgId)
+            .Where(x => x.OrgUnitId == orgId && x.Code != null)
             .ToListAsync(ct))
             .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 

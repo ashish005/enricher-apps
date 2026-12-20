@@ -7,25 +7,28 @@ using TMS.BAL.Seed.UnitOfWork.SeedTenant.Org.Catalogs;
 using TMS.DomainEntities;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
+
 public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, VehicleModel>> SeedVehicleModelsAsync(Guid orgId, CancellationToken ct = default)
     {
         var byCode = (await db.Set<VehicleModel>()
-            .Where(x => x.OrgUnitId == orgId)
+            .Where(x => x.OrgUnitId == orgId && x.Code != null)
             .ToListAsync(ct))
             .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         var manufacturerDict = (await db.Set<VehicleManufacturer>()
-            .Where(x => x.OrgUnitId == orgId)
+            .Where(x => x.OrgUnitId == orgId && x.Code != null)
             .ToListAsync(ct))
             .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
+
         var vehicleTypeDict = (await db.Set<VehicleType>()
-            .Where(x => x.OrgUnitId == orgId)
+            .Where(x => x.OrgUnitId == orgId && x.Code != null)
             .ToListAsync(ct))
             .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
+
         var fuelTypeDict = (await db.Set<FuelType>()
-            .Where(x => x.OrgUnitId == orgId)
+            .Where(x => x.OrgUnitId == orgId && x.Code != null)
             .ToListAsync(ct))
             .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 

@@ -18,7 +18,7 @@ public sealed partial class CatalogSeeder
         string countryCode = request.CountryCode;
         var catalog = CountryCatalog.GetByCode(countryCode);
         var byCode = (await db.Set<DocumentType>()
-            .Where(x => x.OrgUnitId == orgId)
+            .Where(x => x.OrgUnitId == orgId && x.Code != null)
             .ToListAsync(ct))
             .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 

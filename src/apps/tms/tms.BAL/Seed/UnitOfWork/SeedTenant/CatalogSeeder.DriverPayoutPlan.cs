@@ -7,12 +7,13 @@ using TMS.DomainEntities;
 using TMS.Enums;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
+
 public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, DriverPayoutPlan>> SeedDriverPayoutPlanAsync(Guid orgId, CancellationToken ct = default)
     {
         var byCode = (await db.Set<DriverPayoutPlan>()
-            .Where(x => x.OrgUnitId == orgId)
+            .Where(x => x.OrgUnitId == orgId && x.Code != null)
             .ToListAsync(ct))
             .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
@@ -39,9 +40,9 @@ public sealed partial class CatalogSeeder
         }
 
         var headDict = (await db.Set<DriverPayoutHead>()
-            .Where(x => x.OrgUnitId == orgId)
+            .Where(x => x.OrgUnitId == orgId && x.Code != null)
             .ToListAsync(ct))
-            .ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         var planHeadMap = new (string HeadName, PayoutBasisEnum Basis, PayoutFrequencyEnum Frequency)[]
         {
@@ -69,13 +70,16 @@ public sealed partial class CatalogSeeder
                 continue;
             }
 
-            db.Set<DriverPayoutPlanHead>().Add(new DriverPayoutPlanHead
+            var headEntity = new DriverPayoutPlanHead
             {
                 PlanId = plan.Id,
                 HeadId = head.Id,
                 BasedOn = basis,
                 Frequency = frequency
-            });
+            };
+            headEntity.Plan = plan;
+            plan.PlanHeads.Add(headEntity);
+            db.Set<DriverPayoutPlanHead>().Add(headEntity);
         }
 
         byCode[plan.Code] = plan;

@@ -9,34 +9,40 @@ using TMS.DomainEntities.Rental;
 using TMS.Enums;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
+
 public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, RentalPlan>> SeedRentalPlansAsync(Guid orgId, CancellationToken ct = default)
     {
         var byCode = (await db.Set<RentalPlan>()
-            .Where(x => x.OrgUnitId == orgId)
+            .Where(x => x.OrgUnitId == orgId && x.Code != null)
             .ToListAsync(ct))
             .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         var modelDict = (await db.Set<VehicleModel>()
-            .Where(x => x.OrgUnitId == orgId)
+            .Where(x => x.OrgUnitId == orgId && null != x.Code)
             .ToListAsync(ct))
-            .ToDictionary(x => x.Name, StringComparer.OrdinalIgnoreCase);
+            .GroupBy(x => x.Code!, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+
+        var handledCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in RentalCatalog.Plans)
         {
             var matchingModels = modelDict.Values
-                .Where(m => m.Name.Contains(def.VehicleModelName))
+                .Where(m => m.Code == def.VehicleModelCode)
                 .ToList();
 
             if (!matchingModels.Any())
             {
-                logger.LogDebug("No matching vehicle model found for {ModelName}, skipping rental plan {PlanName}", def.VehicleModelName, def.Name);
+                logger.LogDebug("No matching vehicle model found for {ModelCode}, skipping rental plan {PlanName}", def.VehicleModelCode, def.Name);
                 continue;
             }
 
             foreach (var model in matchingModels)
             {
+                if (handledCodes.Contains(def.Code)) continue;
+
                 var rate = def.BaseRate * def.RateMultiplier;
                 var deposit = def.SecurityDeposit * def.RateMultiplier;
 
@@ -57,6 +63,7 @@ public sealed partial class CatalogSeeder
                     entity.InstallmentGenerationMode = def.PlanType == RentalPlanType.Lease ? InstallmentGenerationMode.Rolling : InstallmentGenerationMode.Rolling;
                     entity.LateFeeRatePerDay = def.PlanType == RentalPlanType.Lease ? rate * 0.05m : 0m;
                     entity.LateFeeGraceDays = def.PlanType == RentalPlanType.Lease ? 2 : 0;
+                    handledCodes.Add(def.Code);
                     continue;
                 }
 
@@ -80,6 +87,7 @@ public sealed partial class CatalogSeeder
                 };
                 db.Set<RentalPlan>().Add(entity);
                 byCode[entity.Code] = entity;
+                handledCodes.Add(def.Code);
             }
         }
 

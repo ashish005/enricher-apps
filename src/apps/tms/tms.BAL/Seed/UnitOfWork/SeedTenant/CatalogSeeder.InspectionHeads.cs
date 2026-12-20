@@ -6,12 +6,13 @@ using TMS.BAL.Seed.UnitOfWork.SeedTenant.Org.Catalogs;
 using TMS.DomainEntities;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
+
 public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, VehicleInspectionHead>> SeedInspectionHeadsAsync(Guid orgId, CancellationToken ct = default)
     {
         var byKey = (await db.Set<VehicleInspectionHead>()
-            .Where(x => x.OrgUnitId == orgId)
+            .Where(x => x.OrgUnitId == orgId && x.Code != null)
             .ToListAsync(ct))
             .ToDictionary(x => $"{x.Code}|{x.CertificateRequired}", StringComparer.OrdinalIgnoreCase);
 
