@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using DbCtx = Microsoft.EntityFrameworkCore.DbContext;
 using Microsoft.Extensions.Logging;
+using System.Data;
 using System.Diagnostics;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -98,6 +99,39 @@ public class CoreDbContext : DbCtx
     public void ClearTracked() => ChangeTracker.Clear();
     public Task<List<T>> SqlQueryAsync<T>(FormattableString sql, CancellationToken ct) => Database.SqlQuery<T>(sql).ToListAsync(ct);
     public Task ExecuteSqlRawAsync(string query, CancellationToken ct) => Database.ExecuteSqlRawAsync(query, ct);
+
+    /// <summary>
+    /// Runs a raw SQL statement with inline identifiers (e.g. schema/table names) and
+    /// parameterized values. <paramref name="sql"/> must use <c>@p0</c>…<c>@pN</c> markers
+    /// that align positionally with <paramref name="parameters"/>. Executes on the
+    /// context's connection, so it participates in any ambient transaction and stays
+    /// atomic with the surrounding unit of work.
+    /// </summary>
+    public async Task<int> ExecuteSqlRawAsync(string sql, object[] parameters, CancellationToken ct)
+    {
+        var connection = Database.GetDbConnection();
+        var ownsConnection = connection.State != ConnectionState.Open;
+        if (ownsConnection)
+            await connection.OpenAsync(ct);
+        try
+        {
+            await using var command = connection.CreateCommand();
+            command.CommandText = sql;
+            for (var i = 0; i < parameters.Length; i++)
+            {
+                var parameter = command.CreateParameter();
+                parameter.ParameterName = $"@p{i}";
+                parameter.Value = parameters[i] ?? DBNull.Value;
+                command.Parameters.Add(parameter);
+            }
+            return await command.ExecuteNonQueryAsync(ct);
+        }
+        finally
+        {
+            if (ownsConnection && connection.State == ConnectionState.Open)
+                await connection.CloseAsync();
+        }
+    }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder builder)
     {

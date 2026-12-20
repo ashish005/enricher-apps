@@ -32,12 +32,14 @@ public sealed class DbDistributedLockService(IAppDbContext db) : IDistributedLoc
 
         // Claim an expired (or never-created) row. UPDATE takes a row lock so
         // only one replica can succeed when a row is expired.
-        var claimed = await db.ExecuteSqlAsync(
-            $$"""
-            UPDATE {{schema}}."DistributedLocks"
-            SET "LockedUntil" = {0}, "LockedBy" = {1}, "UpdatedAt" = {2}
-            WHERE "Resource" = {3} AND ("LockedUntil" IS NULL OR "LockedUntil" < {4})
+        // Schema is inlined as an identifier; values are bound as @pN parameters.
+        var claimed = await db.ExecuteSqlRawAsync(
+            $"""
+            UPDATE {schema}."DistributedLocks"
+            SET "LockedUntil" = @p0, "LockedBy" = @p1, "UpdatedAt" = @p2
+            WHERE "Resource" = @p3 AND ("LockedUntil" IS NULL OR "LockedUntil" < @p4)
             """,
+            new object[] { until, holder, now, resource, until },
             ct);
 
         if (claimed > 0) return true;
@@ -47,12 +49,13 @@ public sealed class DbDistributedLockService(IAppDbContext db) : IDistributedLoc
         // the unique constraint on Resource and treat it as not acquired.
         try
         {
-            var inserted = await db.ExecuteSqlAsync(
-                $$"""
-                INSERT INTO {{schema}}."DistributedLocks" ("Resource", "LockedBy", "LockedUntil", "CreatedAt", "UpdatedAt")
-                VALUES ({0}, {1}, {2}, {3}, {3})
+            var inserted = await db.ExecuteSqlRawAsync(
+                $"""
+                INSERT INTO {schema}."DistributedLocks" ("Resource", "LockedBy", "LockedUntil", "CreatedAt", "UpdatedAt")
+                VALUES (@p0, @p1, @p2, @p3, @p3)
                 ON CONFLICT ("Resource") DO NOTHING
                 """,
+                new object[] { resource, holder, until, now },
                 ct);
             return inserted > 0;
         }
@@ -65,10 +68,12 @@ public sealed class DbDistributedLockService(IAppDbContext db) : IDistributedLoc
     public Task ReleaseAsync(string resource, string holder, CancellationToken ct = default)
     {
         var schema = db.Schema;
-        return db.ExecuteSqlAsync(
-            $$"""
-            DELETE FROM {{schema}}."DistributedLocks"
-            WHERE "Resource" = {0} AND "LockedBy" = {1}
-            """, ct);
+        return db.ExecuteSqlRawAsync(
+            $"""
+            DELETE FROM {schema}."DistributedLocks"
+            WHERE "Resource" = @p0 AND "LockedBy" = @p1
+            """,
+            new object[] { resource, holder },
+            ct);
     }
 }

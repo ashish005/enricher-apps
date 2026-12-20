@@ -21,6 +21,7 @@ public interface IAppDbContext
     EntityEntry<TEntity> Entry<TEntity>(TEntity entity) where TEntity : class;
 
     Task ExecuteSqlRawAsync(string query, CancellationToken ct);
+    Task<int> ExecuteSqlRawAsync(string sql, object[] parameters, CancellationToken ct);
     Task<int> ExecuteSqlAsync(FormattableString sql, CancellationToken ct);
     Task<List<T>> SqlQueryAsync<T>(FormattableString sql, CancellationToken ct);
     bool HasActiveTransaction { get; }
