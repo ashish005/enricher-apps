@@ -6,6 +6,7 @@ using Shared.Core;
 using Shared.Infra;
 using Shared.Infra.Messaging;
 using Shared.Infra.Persistence.DbContext;
+using Shared.Infra.Services.Abstraction;
 using Shared.Worker;
 using TMS.BAL.Services;
 using TMS.DomainEntities;
@@ -30,8 +31,7 @@ public sealed class BranchSeedWorker(
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
         var db = services.GetRequiredService<IAppDbContext>();
-        var securityContextBuilder = services.GetRequiredService<IMessageSecurityContextBuilder>();
-        var seedService = services.GetRequiredService<ITenantSeedService>();
+        var seedHelper = services.GetRequiredService<SeedHelper>();
 
         var branches = await db.Set<OrgBranch>()
             .Where(b => !b.IsDeleted && b.SeedStatusEnum != SeedStatus.Seeded)
@@ -46,17 +46,14 @@ public sealed class BranchSeedWorker(
 
         foreach (var branch in branches)
         {
-            var envelope = MessageEnvelopeFactory.Create(
-                new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id },
-                orgId: branch.OrgUnitId,
-                orgBranchId: branch.Id,
-                actorType: MessageActorType.System,
-                userId: RoboUser.UserId);
-
+            var request = new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id };
             try
             {
-                await securityContextBuilder.InitializeAsync(envelope, ct);
-                await seedService.SeedBranchAsync(envelope.Payload, ct);
+                await seedHelper.SeedBranchAsync(request, async (req, ctx) =>
+                {
+                    var seeder = services.GetRequiredService<ISeedTenantService>();
+                    await seeder.SeedTenantAsync(req, ctx);
+                }, ct);
                 logger.LogInformation("Branch {BranchId} seeded (org {OrgId})", branch.Id, branch.OrgUnitId);
             }
             catch (Exception ex)
@@ -65,8 +62,6 @@ public sealed class BranchSeedWorker(
             }
             finally
             {
-                var tenant = services.GetRequiredService<ITenantContext>();
-                tenant.Clear();
             }
         }
     }

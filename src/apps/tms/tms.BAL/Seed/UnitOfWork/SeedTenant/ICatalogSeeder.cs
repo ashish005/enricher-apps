@@ -8,6 +8,7 @@ using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
+using Shared.Core;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
 

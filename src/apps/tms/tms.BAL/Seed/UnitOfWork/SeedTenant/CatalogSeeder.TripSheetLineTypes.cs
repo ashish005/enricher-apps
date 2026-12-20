@@ -32,6 +32,10 @@ public sealed partial class CatalogSeeder
             lineTypeDict[entity.Code] = entity;
         }
 
+        // Persist line types first so new rows get real Ids before heads reference them.
+        // Still inside the caller's transaction (ExecuteStrategyAsync), so the seed stays atomic.
+        await db.SaveChangesAsync(ct);
+
         var metricUnitDict = (await db.Set<MetricUnitType>()
             .Where(x => x.OrgUnitId == orgId)
             .ToListAsync(ct))
@@ -62,9 +66,7 @@ public sealed partial class CatalogSeeder
                 head.Code = def.Code;
                 head.Name = def.Name;
                 head.TripSheetLineType = lineType;
-                head.TripSheetLineTypeId = lineType.Id;
                 head.MetricUnitType = metricUnitId is { } muId ? db.Set<MetricUnitType>().Find(muId) : null;
-                head.MetricUnitTypeId = metricUnitId;
                 head.IsBookingReceipt = def.IsBookingReceipt;
                 head.NeedApproval = def.NeedApproval;
                 head.NeedBill = def.NeedBill;
@@ -80,7 +82,6 @@ public sealed partial class CatalogSeeder
                 Name = def.Name,
                 Code = def.Code,
                 TripSheetLineType = lineType,
-                TripSheetLineTypeId = lineType.Id,
                 MetricUnitTypeId = metricUnitId,
                 IsBookingReceipt = def.IsBookingReceipt,
                 NeedApproval = def.NeedApproval,

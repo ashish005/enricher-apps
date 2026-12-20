@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using TMS.BAL.Seed.UnitOfWork.SeedTenant.Org.Catalogs;
 using TMS.DomainEntities;
 using TMS.Enums;
+using Shared.Core;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
 

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using TMS.BAL.Seed.UnitOfWork.SeedTenant.Org.Catalogs;
 using TMS.DomainEntities;
+using Shared.Core;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
 

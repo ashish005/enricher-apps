@@ -13,6 +13,7 @@ using Shared.Core;
 using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Resilience;
 using Shared.Infra.Services;
+using Shared.Infra.Services.Abstraction;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
@@ -65,6 +66,10 @@ public static partial class DependencyInjection
         // across replicas. Resolves IAppDbContext from the app's DI container.
         services.AddScoped<IDistributedLockService, DbDistributedLockService>();
         services.AddScoped<ITimeZoneService, TimeZoneService>();
+
+        // Shared atomic branch-seeding orchestrator. Apps inject it and supply their
+        // own data-seeding logic via the onSeed delegate.
+        services.AddScoped<SeedHelper>();
 
         // ---------- Messaging ----------
         return services;

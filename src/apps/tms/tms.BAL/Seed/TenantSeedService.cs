@@ -11,70 +11,36 @@ using Shared.Infra.Services;
 
 namespace TMS.BAL.Services;
 
-public interface ITenantSeedService
+public interface ISeedTenantService
 {
     /// <summary>
     /// Idempotent per-branch seed: EV global masters + the branch country's Tier C set
     /// (+ demo data when Seed__DemoEnabled). Stamps OrgBranch.SeedAppliedAt/SeedStatus.
     /// Runs under system-for-tenant context; every query is explicitly org-scoped.
     /// </summary>
-    Task SeedBranchAsync(SeedReq req, CancellationToken ct = default);
+    Task SeedTenantAsync(SeedTenantReq request, CancellationToken cancellationToken = default);
 }
 
 /// <summary>
 /// Automatic tenant onboarding seed (automation-first). Delegates to ISeedTenantService
 /// which follows the catalog-based pattern from enricher-ai-extension's UnitOfWork/Seeder.
 /// </summary>
-public sealed class TenantSeedService(
+public sealed partial class SeedTenantService(
     IAppDbContext db,
-    IConfiguration configuration,
-    ISeedTenantService seedTenantService,
+    ICatalogSeeder catalogSeeder,
     ITimeZoneService clock,
-    ILogger<TenantSeedService> logger) : ITenantSeedService
+    ILogger<SeedTenantService> logger,
+    IConfiguration configuration) : ISeedTenantService
 {
-    public async Task SeedBranchAsync(SeedReq req, CancellationToken ct = default)
+    public async Task SeedTenantAsync(SeedTenantReq request, CancellationToken ct = default)
     {
-        if (!configuration.GetValue("Seed__Enabled", true))
-        {
-            logger.LogDebug("Seeding disabled by configuration (Seed__Enabled=false)");
-            return;
-        }
+        // Tier G: Global masters (once per org)
+        await SeedGlobalMastersAsync(request, ct);
 
-        var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.Id == req.OrgBranchId, ct);
-        if (branch is null)
-        {
-            logger.LogWarning("Seed skipped: branch {BranchId} not found", req.OrgBranchId);
-            return;
-        }
+        // Tier C: Country-specific masters (once per org+country)
+        await SeedCountryMastersAsync(request, ct);
 
-        try
-        {
-            branch.MarkSeedPending(clock.UtcNow);
-            await db.SaveChangesAsync(ct);
-
-            var request = new SeedTenantReq
-            {
-                OrgId = req.OrgId,
-                OrgBranchId = req.OrgBranchId,
-                //CountryId = countryId,
-                CountryCode = "IN",
-                CurrencyCode = "INR",
-                TimeZoneId = "Asia/Kolkata",
-                EnableDemo = req.ApplyDemoSeed,
-            };
-
-            await seedTenantService.SeedTenantAsync(request, ct);
-
-            branch.MarkSeeded(clock.UtcNow);
-            await db.SaveChangesAsync(ct);
-            logger.LogInformation("Seeded branch {BranchId} (country {CountryCode})", branch.Id, request.CountryCode);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Seed failed for branch {BranchId}; will retry next cycle", branch.Id);
-            branch.MarkSeedFailed(clock.UtcNow, TimeSpan.FromMinutes(2));
-            await db.SaveChangesAsync(ct);
-            throw;
-        }
+        // Tier O: Demo data (env-gated)
+        await SeedDemoMastersAsync(request, ct);
     }
 }
