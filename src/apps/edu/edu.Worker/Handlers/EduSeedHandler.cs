@@ -1,4 +1,4 @@
-using Edu.BAL.Seed;
+using Edu.BAL.Services;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra.Messaging.Handlers;

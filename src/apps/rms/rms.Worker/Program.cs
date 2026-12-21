@@ -4,7 +4,7 @@ using Shared.Worker;
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.RegisterSharedWorkerServices(builder.Configuration, builder.Environment, "RmsWorker");
-builder.Services.RegisterRmsInfraDbContext(builder.Configuration);
+builder.Services.RegisterRmsBalServices(builder.Configuration);
 
 builder.Services.AddHostedService<RmsWorker>();
 
