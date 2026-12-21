@@ -10,11 +10,11 @@ public sealed partial class SeedTenantService
 {
     public async Task SeedDemoMastersAsync(SeedTenantReq request, CancellationToken ct = default)
     {
-        if (!configuration.GetValue("Seed__DemoEnabled", false))
-        {
-            logger.LogDebug("Demo seeding disabled by configuration (Seed__DemoEnabled=false)");
-            return;
-        }
+        // if (!configuration.GetValue("Seed__DemoEnabled", false))
+        // {
+        //     logger.LogDebug("Demo seeding disabled by configuration (Seed__DemoEnabled=false)");
+        //     return;
+        // }
 
         await catalogSeeder.SeedDriverPayoutHeadsAsync(request.OrgId, ct);
         await db.SaveChangesAsync(ct);

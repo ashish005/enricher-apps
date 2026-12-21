@@ -19,6 +19,11 @@ public sealed record UploadCustomerDocumentRequest(
     int DocumentTypeId, string DocumentNumber, string? FrontPhoto = null, string? BackPhoto = null,
     DateOnly? ExpiresAt = null, string? FieldValues = null);
 
+public sealed record UpdateCustomerProfileRequest(
+    string? Name = null, string? MobileNo = null, string? EmailId = null,
+    string? City = null, string? LocationLabel = null,
+    bool? LocationConsent = null, bool? ContactsConsent = null);
+
 /// <summary>
 /// Customer self-service (row-scoped to the caller's ExternalSubject): location-first
 /// registration (IdP/enricher-ai-extension owns OTP + subject issuance; tms only
@@ -85,12 +90,35 @@ public class CustomerAccountsController(AppDbContext db, ITenantContext tenant) 
         return customer is null ? NotFound() : Ok(customer);
     }
 
+    [HttpPut("me")]
+    public async Task<ActionResult<Customer>> UpdateMe([FromBody] UpdateCustomerProfileRequest request, CancellationToken ct)
+    {
+        var subject = tenant.ExternalSubject;
+        if (string.IsNullOrWhiteSpace(subject)) return Unauthorized();
+        var customer = await db.Customers.FirstOrDefaultAsync(c => c.ExternalSubject == subject, ct);
+        if (customer is null) return NotFound();
+
+        if (request.Name is not null) customer.Name = request.Name;
+        if (request.MobileNo is not null) customer.MobileNo = request.MobileNo;
+        if (request.EmailId is not null) customer.EmailId = request.EmailId;
+        if (request.City is not null) customer.City = request.City;
+        if (request.LocationLabel is not null) customer.LocationLabel = request.LocationLabel;
+        if (request.LocationConsent is { } lc) customer.LocationConsent = lc;
+        if (request.ContactsConsent is { } cc) customer.ContactsConsent = cc;
+        if (request.LocationConsent is not null || request.ContactsConsent is not null)
+            customer.ConsentUpdatedAt = DateTimeOffset.UtcNow;
+
+        await db.SaveChangesAsync(ct);
+        return Ok(customer);
+    }
+
     [HttpGet("me/bookings")]
     public async Task<ActionResult<List<RideBooking>>> GetMyBookings(CancellationToken ct)
     {
         var customer = await CurrentCustomerAsync(ct);
         if (customer is null) return Unauthorized();
         return Ok(await db.RideBookings.AsNoTracking()
+            .Include(b => b.BookingType)
             .Where(b => b.CustomerId == customer.Id && !b.IsDeleted)
             .OrderByDescending(b => b.Id)
             .Take(100).ToListAsync(ct));
@@ -152,6 +180,7 @@ public class CustomerAccountsController(AppDbContext db, ITenantContext tenant) 
         var customer = await CurrentCustomerAsync(ct);
         if (customer is null) return Unauthorized();
         return Ok(await db.VerificationDocuments.AsNoTracking()
+            .Include(d => d.DocumentType)
             .Where(d => d.CustomerId == customer.Id && !d.IsDeleted)
             .OrderByDescending(d => d.Id)
             .Take(100).ToListAsync(ct));

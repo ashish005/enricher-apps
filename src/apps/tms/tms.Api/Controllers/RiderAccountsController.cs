@@ -17,6 +17,11 @@ public sealed record CreateBookingRequest(
     int BookingTypeId, DateTimeOffset TravelDateFrom, DateTimeOffset TravelDateTo,
     string LocationFrom, string LocationTo, double TravelDistance, bool IncludeRoundTrip = false);
 
+public sealed record UpdateRiderProfileRequest(
+    string? Name = null, string? MobileNo = null, string? EmailId = null,
+    string? City = null, string? LocationLabel = null,
+    bool? LocationConsent = null, bool? ContactsConsent = null);
+
 public sealed record UploadDocumentRequest(
     int DocumentTypeId, string DocumentNumber, string? FrontPhoto = null, string? BackPhoto = null,
     DateOnly? ExpiresAt = null, string? FieldValues = null);
@@ -99,6 +104,9 @@ public class RiderAccountsController(AppDbContext db, ITenantContext tenant) : C
         var rider = await CurrentRiderAsync(ct);
         if (rider is null) return Unauthorized();
         return Ok(await db.RentalAgreements.AsNoTracking()
+            .Include(a => a.Model)
+            .Include(a => a.Plan)
+            .Include(a => a.AllottedVehicle)
             .Where(a => a.RenterId == rider.Id && !a.IsDeleted)
             .OrderByDescending(a => a.Id)
             .Take(100).ToListAsync(ct));
@@ -121,6 +129,8 @@ public class RiderAccountsController(AppDbContext db, ITenantContext tenant) : C
         var rider = await CurrentRiderAsync(ct);
         if (rider is null) return Unauthorized();
         return Ok(await db.RentalDamages.AsNoTracking()
+            .Include(d => d.Vehicle)
+            .Include(d => d.Agreement)
             .Where(d => d.RenterId == rider.Id && !d.IsDeleted)
             .OrderByDescending(d => d.Id)
             .Take(100).ToListAsync(ct));
@@ -182,6 +192,7 @@ public class RiderAccountsController(AppDbContext db, ITenantContext tenant) : C
         var rider = await CurrentRiderAsync(ct);
         if (rider is null) return Unauthorized();
         return Ok(await db.RideBookings.AsNoTracking()
+            .Include(b => b.BookingType)
             .Where(b => b.RiderId == rider.Id && !b.IsDeleted)
             .OrderByDescending(b => b.Id)
             .Take(100).ToListAsync(ct));
@@ -231,9 +242,81 @@ public class RiderAccountsController(AppDbContext db, ITenantContext tenant) : C
         var rider = await CurrentRiderAsync(ct);
         if (rider is null) return Unauthorized();
         return Ok(await db.VerificationDocuments.AsNoTracking()
+            .Include(d => d.DocumentType)
             .Where(d => d.RenterId == rider.Id && !d.IsDeleted)
             .OrderByDescending(d => d.Id)
             .Take(100).ToListAsync(ct));
+    }
+
+    [HttpPut("me")]
+    public async Task<ActionResult<Rider>> UpdateMe([FromBody] UpdateRiderProfileRequest request, CancellationToken ct)
+    {
+        var subject = tenant.ExternalSubject;
+        if (string.IsNullOrWhiteSpace(subject)) return Unauthorized();
+        var rider = await db.Riders.FirstOrDefaultAsync(r => r.ExternalSubject == subject, ct);
+        if (rider is null) return NotFound();
+
+        if (request.Name is not null) rider.Name = request.Name;
+        if (request.MobileNo is not null) rider.MobileNo = request.MobileNo;
+        if (request.EmailId is not null) rider.EmailId = request.EmailId;
+        if (request.City is not null) rider.City = request.City;
+        if (request.LocationLabel is not null) rider.LocationLabel = request.LocationLabel;
+        if (request.LocationConsent is { } lc) rider.LocationConsent = lc;
+        if (request.ContactsConsent is { } cc) rider.ContactsConsent = cc;
+        if (request.LocationConsent is not null || request.ContactsConsent is not null)
+            rider.ConsentUpdatedAt = DateTimeOffset.UtcNow;
+
+        await db.SaveChangesAsync(ct);
+        return Ok(rider);
+    }
+
+    [HttpPost("me/notifications/read-all")]
+    public async Task<IActionResult> MarkAllNotificationsRead(CancellationToken ct)
+    {
+        var rider = await CurrentRiderAsync(ct);
+        if (rider is null) return Unauthorized();
+        var riderRef = rider.Id.ToString();
+        await db.Notifications
+            .Where(n => n.RecipientKind == RecipientKind.Rider && n.RecipientRef == riderRef && !n.IsRead)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(n => n.IsRead, true)
+                .SetProperty(n => n.ReadAt, DateTimeOffset.UtcNow), ct);
+        return NoContent();
+    }
+
+    [HttpGet("dashboard")]
+    public async Task<ActionResult<object>> GetDashboard(CancellationToken ct)
+    {
+        var rider = await CurrentRiderAsync(ct);
+        if (rider is null) return Unauthorized();
+        var riderId = rider.Id;
+        var riderRef = riderId.ToString();
+
+        var activeAgreements = await db.RentalAgreements.CountAsync(a =>
+            a.RenterId == riderId && !a.IsDeleted &&
+            (a.AgreementStatus == RentalStatus.Active || a.AgreementStatus == RentalStatus.Confirmed), ct);
+        var upcomingBookings = await db.RideBookings.CountAsync(b =>
+            b.RiderId == riderId && !b.IsDeleted && b.TripSheetId == null, ct);
+        var unreadNotifications = await db.Notifications.CountAsync(n =>
+            n.RecipientKind == RecipientKind.Rider && n.RecipientRef == riderRef && !n.IsRead && !n.IsDeleted, ct);
+        var pendingDamages = await db.RentalDamages.CountAsync(d =>
+            d.RenterId == riderId && !d.IsDeleted && d.SettlementStatus == DamageSettlement.Pending, ct);
+        var pendingDocuments = await db.VerificationDocuments.CountAsync(d =>
+            d.RenterId == riderId && !d.IsDeleted && d.Status == VerificationDocumentStatus.Pending, ct);
+        var identityStatus = await db.RenterIdentityVerifications.AsNoTracking()
+            .Where(v => v.RenterId == riderId)
+            .Select(v => (int?)v.Status)
+            .FirstOrDefaultAsync(ct);
+
+        return Ok(new
+        {
+            activeAgreements,
+            upcomingBookings,
+            unreadNotifications,
+            pendingDamages,
+            pendingDocuments,
+            identityVerificationStatus = identityStatus,
+        });
     }
 
     private async Task<Rider?> CurrentRiderAsync(CancellationToken ct)
