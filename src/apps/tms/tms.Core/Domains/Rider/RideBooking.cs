@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core;
 
 namespace TMS.DomainEntities;
@@ -13,6 +14,7 @@ public class RideBooking : OrgEntityAudit
 {
     public int Id { get; set; }
     public Guid RiderId { get; set; }
+    public Guid? CustomerId { get; set; }
     public int? ParentId { get; set; }
     public int BookingTypeId { get; set; }
 
@@ -33,6 +35,10 @@ public class RideBooking : OrgEntityAudit
     public bool IncludeRoundTrip { get; set; }
 
     public virtual Rider Rider { get; set; } = null!;
+
+    [ForeignKey("CustomerId")]
+    public virtual Customer? Customer { get; set; }
+
     public virtual RideBooking? Parent { get; set; }
     public virtual RideBookingType BookingType { get; set; } = null!;
     public virtual TripSheet? TripSheet { get; set; }

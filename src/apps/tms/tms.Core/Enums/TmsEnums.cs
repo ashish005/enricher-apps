@@ -232,7 +232,8 @@ public enum RecipientKind
 {
     Rider = 1,
     Driver = 2,
-    EmployeeSubject = 3
+    EmployeeSubject = 3,
+    Customer = 4
 }
 
 /// <summary>Notification delivery channel.</summary>

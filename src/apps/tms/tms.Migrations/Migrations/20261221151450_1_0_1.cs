@@ -4,7 +4,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace TMS.Migrations.Migrations
+namespace tms.Migrations.Migrations
 {
     /// <inheritdoc />
     public partial class _1_0_1 : Migration
@@ -16,6 +16,75 @@ namespace TMS.Migrations.Migrations
                 name: "tms");
 
             migrationBuilder.CreateTable(
+                name: "AuditLogs",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    EntityType = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    EntityId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Action = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    OldValues = table.Column<string>(type: "text", nullable: true),
+                    NewValues = table.Column<string>(type: "text", nullable: true),
+                    ChangedFields = table.Column<string>(type: "text", nullable: true),
+                    Reason = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    ChangedBy = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    ChangedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CorrelationId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AuditLogs", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "AutomationJobs",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    WorkerName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    JobName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    TriggerType = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Status = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    BranchId = table.Column<Guid>(type: "uuid", nullable: false),
+                    BusinessDate = table.Column<DateOnly>(type: "date", nullable: false),
+                    StartedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CompletedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    RecordsEvaluated = table.Column<int>(type: "integer", nullable: false),
+                    RecordsSucceeded = table.Column<int>(type: "integer", nullable: false),
+                    RecordsFailed = table.Column<int>(type: "integer", nullable: false),
+                    ErrorDetails = table.Column<string>(type: "text", nullable: true),
+                    Parameters = table.Column<string>(type: "text", nullable: true),
+                    Attempt = table.Column<int>(type: "integer", nullable: false),
+                    OutboxMessageId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_AutomationJobs", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "ContractTypes",
                 schema: "tms",
                 columns: table => new
@@ -23,6 +92,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -38,28 +108,53 @@ namespace TMS.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Countries",
+                name: "Customers",
                 schema: "tms",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Code = table.Column<string>(type: "character varying(2)", maxLength: 2, nullable: false),
-                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    DefaultTimeZoneId = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
-                    CurrencyCode = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
-                    MetricUnit = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ExternalSubject = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    UserId = table.Column<Guid>(type: "uuid", nullable: true),
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    MobileNo = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    EmailId = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    City = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    LocationLabel = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    LocationConsent = table.Column<bool>(type: "boolean", nullable: false),
+                    ContactsConsent = table.Column<bool>(type: "boolean", nullable: false),
+                    ConsentUpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    ReferralCode = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    RegistrationDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
                     CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true)
+                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Countries", x => x.Id);
+                    table.PrimaryKey("PK_Customers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "DistributedLocks",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Resource = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    LockedBy = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    LockedUntil = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_DistributedLocks", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -69,10 +164,9 @@ namespace TMS.Migrations.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     Category = table.Column<int>(type: "integer", nullable: false),
-                    CountryCode = table.Column<string>(type: "character varying(2)", maxLength: 2, nullable: true),
                     IsRequired = table.Column<bool>(type: "boolean", nullable: false),
                     RequiresPhoto = table.Column<bool>(type: "boolean", nullable: false),
                     VerificationMethod = table.Column<int>(type: "integer", nullable: false),
@@ -101,6 +195,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     ExternalAccountRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -124,6 +219,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     IsDefault = table.Column<bool>(type: "boolean", nullable: false),
                     PayoutDay = table.Column<int>(type: "integer", nullable: true),
                     WeekDay = table.Column<int>(type: "integer", nullable: true),
@@ -150,6 +246,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -165,6 +262,38 @@ namespace TMS.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "InboxMessages",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false),
+                    MessageId = table.Column<Guid>(type: "uuid", nullable: false),
+                    MessageType = table.Column<string>(type: "character varying(400)", maxLength: 400, nullable: false),
+                    Consumer = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    CorrelationId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    CausationId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    Status = table.Column<int>(type: "integer", nullable: false),
+                    ReceivedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    ProcessedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    AttemptCount = table.Column<int>(type: "integer", nullable: false),
+                    LastErrorCode = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    LastError = table.Column<string>(type: "character varying(2000)", maxLength: 2000, nullable: true),
+                    CurrentLeaseId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    LockedUntil = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_InboxMessages", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "InsuranceCompanies",
                 schema: "tms",
                 columns: table => new
@@ -172,6 +301,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -195,6 +325,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -217,6 +348,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -233,6 +365,32 @@ namespace TMS.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "MessageRoutes",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    MessageType = table.Column<string>(type: "character varying(400)", maxLength: 400, nullable: false),
+                    Direction = table.Column<int>(type: "integer", nullable: false),
+                    Provider = table.Column<int>(type: "integer", nullable: false),
+                    Destination = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    Priority = table.Column<int>(type: "integer", nullable: false),
+                    Enabled = table.Column<bool>(type: "boolean", nullable: false),
+                    MaxAttempts = table.Column<int>(type: "integer", nullable: false),
+                    EffectiveFrom = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    EffectiveTo = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MessageRoutes", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "MetricUnitTypes",
                 schema: "tms",
                 columns: table => new
@@ -240,6 +398,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     SortName = table.Column<string>(type: "text", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -295,20 +454,23 @@ namespace TMS.Migrations.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Name = table.Column<string>(type: "text", nullable: false),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchIdRef = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                     CountryId = table.Column<int>(type: "integer", nullable: false),
-                    TimeZoneId = table.Column<string>(type: "text", nullable: true),
-                    TimeZoneOverridden = table.Column<bool>(type: "boolean", nullable: false),
+                    TimeZoneId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    ApplyDemoSeed = table.Column<bool>(type: "boolean", nullable: false),
+                    SeedApplied = table.Column<bool>(type: "boolean", nullable: false),
                     SeedAppliedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    SeedStatus = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: true),
+                    SeedStatusEnum = table.Column<int>(type: "integer", nullable: false),
+                    Status = table.Column<string>(type: "text", nullable: true),
+                    SeedRequestedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    SeedNextAttemptAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
                     CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
-                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -316,16 +478,78 @@ namespace TMS.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "OrgWorkflows",
+                name: "OrgMembers",
                 schema: "tms",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Name = table.Column<string>(type: "text", nullable: false),
-                    MasterType = table.Column<string>(type: "text", nullable: false),
-                    SortOrder = table.Column<int>(type: "integer", nullable: false),
-                    ParentId = table.Column<int>(type: "integer", nullable: true),
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgUserId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OrgMembers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "OrgUnits",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgIdRef = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OrgUnits", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "OrgUsers",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ExternalUserRef = table.Column<Guid>(type: "uuid", nullable: false),
+                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    Email = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    MobileNo = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OrgUsers", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "OutboxMessages",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    MessageId = table.Column<Guid>(type: "uuid", nullable: false),
+                    MessageType = table.Column<string>(type: "character varying(400)", maxLength: 400, nullable: false),
+                    Destination = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    CorrelationId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    CausationId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    IdempotencyKey = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    Provider = table.Column<int>(type: "integer", nullable: false),
+                    Payload = table.Column<string>(type: "jsonb", nullable: false),
+                    Priority = table.Column<int>(type: "integer", nullable: false),
+                    Status = table.Column<int>(type: "integer", nullable: false, defaultValue: 1),
+                    RetryCount = table.Column<int>(type: "integer", nullable: false),
+                    MaxAttempts = table.Column<int>(type: "integer", nullable: false),
+                    ProcessedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    NextRetryAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    ErrorMessage = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    CreatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    LeaseId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    LockedUntil = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -333,17 +557,12 @@ namespace TMS.Migrations.Migrations
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_OrgWorkflows", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_OrgWorkflows_OrgWorkflows_ParentId",
-                        column: x => x.ParentId,
-                        principalSchema: "tms",
-                        principalTable: "OrgWorkflows",
-                        principalColumn: "Id");
+                    table.PrimaryKey("PK_OutboxMessages", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -354,6 +573,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -408,6 +628,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -423,6 +644,37 @@ namespace TMS.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "StaffAccounts",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    ExternalSubject = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    EmailId = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    FullName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    MobileNo = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    Role = table.Column<int>(type: "integer", nullable: false),
+                    LastLoginAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    FailedLoginCount = table.Column<int>(type: "integer", nullable: false),
+                    LockedUntil = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    AllowedBranchIds = table.Column<string>(type: "text", nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_StaffAccounts", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "TransportShifts",
                 schema: "tms",
                 columns: table => new
@@ -430,6 +682,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     StartFrom = table.Column<TimeSpan>(type: "interval", nullable: false),
                     EndTime = table.Column<TimeSpan>(type: "interval", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
@@ -454,6 +707,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -476,6 +730,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     AuthorityName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     IsDocumentRequired = table.Column<bool>(type: "boolean", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
@@ -525,6 +780,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -547,6 +803,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     ExternalAccountRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -570,6 +827,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     IsDefault = table.Column<bool>(type: "boolean", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -593,6 +851,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     MasterType = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     IsForGoods = table.Column<bool>(type: "boolean", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
@@ -607,6 +866,38 @@ namespace TMS.Migrations.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_VehicleTypes", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "CustomerActivities",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    CustomerId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Action = table.Column<string>(type: "text", nullable: false),
+                    Details = table.Column<string>(type: "text", nullable: true),
+                    Timestamp = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CustomerActivities", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_CustomerActivities_Customers_CustomerId",
+                        column: x => x.CustomerId,
+                        principalSchema: "tms",
+                        principalTable: "Customers",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -659,6 +950,7 @@ namespace TMS.Migrations.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     Address = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     City = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
@@ -687,39 +979,6 @@ namespace TMS.Migrations.Migrations
                         principalTable: "OrgBranches",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "OrgWorkflowPhases",
-                schema: "tms",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    OrgWorkflowId = table.Column<int>(type: "integer", nullable: false),
-                    Name = table.Column<string>(type: "text", nullable: false),
-                    SortOrder = table.Column<int>(type: "integer", nullable: false),
-                    IsDefault = table.Column<bool>(type: "boolean", nullable: false),
-                    Color = table.Column<string>(type: "text", nullable: false),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
-                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
-                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
-                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_OrgWorkflowPhases", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_OrgWorkflowPhases_OrgWorkflows_OrgWorkflowId",
-                        column: x => x.OrgWorkflowId,
-                        principalSchema: "tms",
-                        principalTable: "OrgWorkflows",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -767,7 +1026,6 @@ namespace TMS.Migrations.Migrations
                     BackgroundCheckDone = table.Column<bool>(type: "boolean", nullable: false),
                     CompletedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ExpiresAt = table.Column<DateOnly>(type: "date", nullable: true),
-                    CountryCode = table.Column<string>(type: "character varying(2)", maxLength: 2, nullable: true),
                     Metadata = table.Column<string>(type: "text", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -895,6 +1153,7 @@ namespace TMS.Migrations.Migrations
                     TripSheetLineTypeId = table.Column<int>(type: "integer", nullable: false),
                     MetricUnitTypeId = table.Column<int>(type: "integer", nullable: true),
                     Name = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     ExternalAccountRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     HasMeasurement = table.Column<bool>(type: "boolean", nullable: false),
                     NeedApproval = table.Column<bool>(type: "boolean", nullable: false),
@@ -939,10 +1198,10 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false),
                     CertificateRequired = table.Column<bool>(type: "boolean", nullable: false),
                     RecurringMonths = table.Column<int>(type: "integer", nullable: true),
                     CertificateTypeId = table.Column<int>(type: "integer", nullable: true),
-                    CountryId = table.Column<int>(type: "integer", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -1014,6 +1273,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     ManufactureId = table.Column<int>(type: "integer", nullable: false),
                     VehicleTypeId = table.Column<int>(type: "integer", nullable: false),
                     FuelTypeId = table.Column<int>(type: "integer", nullable: false),
@@ -1054,39 +1314,6 @@ namespace TMS.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "OrgWorkflowPhaseSteps",
-                schema: "tms",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    OrgWorkflowPhaseId = table.Column<int>(type: "integer", nullable: false),
-                    Name = table.Column<string>(type: "text", nullable: false),
-                    SortOrder = table.Column<int>(type: "integer", nullable: false),
-                    AssignedToRole = table.Column<string>(type: "text", nullable: false),
-                    CanAutoGenerateTask = table.Column<bool>(type: "boolean", nullable: false),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
-                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
-                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
-                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_OrgWorkflowPhaseSteps", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_OrgWorkflowPhaseSteps_OrgWorkflowPhases_OrgWorkflowPhaseId",
-                        column: x => x.OrgWorkflowPhaseId,
-                        principalSchema: "tms",
-                        principalTable: "OrgWorkflowPhases",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "VerificationDocuments",
                 schema: "tms",
                 columns: table => new
@@ -1095,6 +1322,7 @@ namespace TMS.Migrations.Migrations
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     DocumentTypeId = table.Column<int>(type: "integer", nullable: false),
                     RenterId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CustomerId = table.Column<Guid>(type: "uuid", nullable: true),
                     IdentityVerificationId = table.Column<int>(type: "integer", nullable: true),
                     DocumentNumber = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     DocumentNumberMasked = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
@@ -1121,6 +1349,12 @@ namespace TMS.Migrations.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_VerificationDocuments", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_VerificationDocuments_Customers_CustomerId",
+                        column: x => x.CustomerId,
+                        principalSchema: "tms",
+                        principalTable: "Customers",
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_VerificationDocuments_DocumentTypes_DocumentTypeId",
                         column: x => x.DocumentTypeId,
@@ -1160,9 +1394,12 @@ namespace TMS.Migrations.Migrations
                     PaidDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ConfirmedPaidAmount = table.Column<decimal>(type: "numeric", nullable: false),
                     Mode = table.Column<int>(type: "integer", nullable: false),
+                    PayoutStatus = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    IdempotencyKey = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: false),
                     ExternalPaymentRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     ExternalVoucherRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     ExternalPayslipRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false),
                     Remark = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -1264,37 +1501,6 @@ namespace TMS.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "VehicleModelCountryAvailabilities",
-                schema: "tms",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    VehicleModelId = table.Column<int>(type: "integer", nullable: false),
-                    IsAvailable = table.Column<bool>(type: "boolean", nullable: false),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
-                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
-                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
-                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
-                    CountryId = table.Column<int>(type: "integer", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_VehicleModelCountryAvailabilities", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_VehicleModelCountryAvailabilities_VehicleModels_VehicleMode~",
-                        column: x => x.VehicleModelId,
-                        principalSchema: "tms",
-                        principalTable: "VehicleModels",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Vehicles",
                 schema: "tms",
                 columns: table => new
@@ -1391,37 +1597,6 @@ namespace TMS.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "OrgWorkflowPhaseStepTasks",
-                schema: "tms",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    OrgWorkflowPhaseStepId = table.Column<int>(type: "integer", nullable: false),
-                    Name = table.Column<string>(type: "text", nullable: false),
-                    MasterType = table.Column<string>(type: "text", nullable: false),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
-                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
-                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
-                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
-                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_OrgWorkflowPhaseStepTasks", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_OrgWorkflowPhaseStepTasks_OrgWorkflowPhaseSteps_OrgWorkflow~",
-                        column: x => x.OrgWorkflowPhaseStepId,
-                        principalSchema: "tms",
-                        principalTable: "OrgWorkflowPhaseSteps",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "DriverPayoutDetails",
                 schema: "tms",
                 columns: table => new
@@ -1471,6 +1646,7 @@ namespace TMS.Migrations.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Code = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
                     VehicleModelId = table.Column<int>(type: "integer", nullable: false),
                     PlanType = table.Column<int>(type: "integer", nullable: false),
                     Duration = table.Column<int>(type: "integer", nullable: false),
@@ -1793,9 +1969,12 @@ namespace TMS.Migrations.Migrations
                     PaidDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ConfirmedPaidAmount = table.Column<decimal>(type: "numeric", nullable: false),
                     Mode = table.Column<int>(type: "integer", nullable: false),
+                    PayoutStatus = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
+                    IdempotencyKey = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: false),
                     ExternalPaymentRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     ExternalVoucherRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     ExternalPayslipRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false),
                     Remark = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -1826,6 +2005,7 @@ namespace TMS.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     RiderId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CustomerId = table.Column<Guid>(type: "uuid", nullable: true),
                     ParentId = table.Column<int>(type: "integer", nullable: true),
                     BookingTypeId = table.Column<int>(type: "integer", nullable: false),
                     TripSheetId = table.Column<int>(type: "integer", nullable: true),
@@ -1848,6 +2028,12 @@ namespace TMS.Migrations.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_RideBookings", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_RideBookings_Customers_CustomerId",
+                        column: x => x.CustomerId,
+                        principalSchema: "tms",
+                        principalTable: "Customers",
+                        principalColumn: "Id");
                     table.ForeignKey(
                         name: "FK_RideBookings_RideBookingTypes_BookingTypeId",
                         column: x => x.BookingTypeId,
@@ -2012,6 +2198,123 @@ namespace TMS.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Bookings",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    BookingRef = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    IdempotencyKey = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    RiderId = table.Column<Guid>(type: "uuid", nullable: false),
+                    CustomerId = table.Column<Guid>(type: "uuid", nullable: true),
+                    BookingTypeId = table.Column<int>(type: "integer", nullable: false),
+                    VehicleId = table.Column<int>(type: "integer", nullable: true),
+                    RentalAgreementId = table.Column<int>(type: "integer", nullable: true),
+                    RideBookingId = table.Column<int>(type: "integer", nullable: true),
+                    Status = table.Column<int>(type: "integer", nullable: false),
+                    LocationFrom = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    LocationTo = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: true),
+                    BookingDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    StartAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    EndAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    PickupLocationId = table.Column<int>(type: "integer", nullable: true),
+                    DropoffLocationId = table.Column<int>(type: "integer", nullable: true),
+                    TravelDistance = table.Column<double>(type: "double precision", nullable: false),
+                    IsRoundTrip = table.Column<bool>(type: "boolean", nullable: false),
+                    Amount = table.Column<decimal>(type: "numeric", nullable: false),
+                    CurrencyCode = table.Column<string>(type: "character varying(3)", maxLength: 3, nullable: false),
+                    PaymentStatus = table.Column<int>(type: "integer", nullable: false),
+                    ConfirmationCode = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    Notes = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
+                    SourceChannel = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    SourceReference = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Bookings", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Bookings_Customers_CustomerId",
+                        column: x => x.CustomerId,
+                        principalSchema: "tms",
+                        principalTable: "Customers",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Bookings_RideBookingTypes_BookingTypeId",
+                        column: x => x.BookingTypeId,
+                        principalSchema: "tms",
+                        principalTable: "RideBookingTypes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Bookings_RideBookings_RideBookingId",
+                        column: x => x.RideBookingId,
+                        principalSchema: "tms",
+                        principalTable: "RideBookings",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Bookings_Riders_RiderId",
+                        column: x => x.RiderId,
+                        principalSchema: "tms",
+                        principalTable: "Riders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_Bookings_ServiceLocations_DropoffLocationId",
+                        column: x => x.DropoffLocationId,
+                        principalSchema: "tms",
+                        principalTable: "ServiceLocations",
+                        principalColumn: "Id");
+                    table.ForeignKey(
+                        name: "FK_Bookings_ServiceLocations_PickupLocationId",
+                        column: x => x.PickupLocationId,
+                        principalSchema: "tms",
+                        principalTable: "ServiceLocations",
+                        principalColumn: "Id");
+                });
+
+            migrationBuilder.CreateTable(
+                name: "IoTEvents",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    EventRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    VehicleId = table.Column<int>(type: "integer", nullable: true),
+                    IotDeviceId = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: true),
+                    EventType = table.Column<int>(type: "integer", nullable: false),
+                    EventData = table.Column<string>(type: "text", nullable: false),
+                    ReceivedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    ProcessedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    IsProcessed = table.Column<bool>(type: "boolean", nullable: false),
+                    CorrelationId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    HandledBy = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_IoTEvents", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "RentalAgreements",
                 schema: "tms",
                 columns: table => new
@@ -2052,7 +2355,13 @@ namespace TMS.Migrations.Migrations
                     ExchangeHistory = table.Column<string>(type: "text", nullable: true),
                     RemindersSent = table.Column<string>(type: "text", nullable: true),
                     IotEvents = table.Column<string>(type: "text", nullable: true),
-                    TerminationDetails = table.Column<string>(type: "text", nullable: true),
+                    TerminationDetails = table.Column<string>(type: "jsonb", nullable: true),
+                    EarlyTerminationFeePct = table.Column<decimal>(type: "numeric", nullable: true),
+                    TerminationReason = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    TerminationFeeAmount = table.Column<decimal>(type: "numeric", nullable: true),
+                    TerminatedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    LateFeeAccrued = table.Column<decimal>(type: "numeric", nullable: false),
+                    DepositRefundStatus = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     IncludedMileageKm = table.Column<int>(type: "integer", nullable: true),
                     ExcessMileageRate = table.Column<decimal>(type: "numeric", nullable: true),
                     TotalMileageUsedKm = table.Column<int>(type: "integer", nullable: true),
@@ -2295,6 +2604,69 @@ namespace TMS.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "VehicleExchanges",
+                schema: "tms",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    ExchangeRef = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    AgreementId = table.Column<int>(type: "integer", nullable: false),
+                    RenterId = table.Column<Guid>(type: "uuid", nullable: false),
+                    FromVehicleId = table.Column<int>(type: "integer", nullable: false),
+                    ToVehicleId = table.Column<int>(type: "integer", nullable: false),
+                    Reason = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                    ExchangedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    FromOdometerKm = table.Column<int>(type: "integer", nullable: true),
+                    ToOdometerKm = table.Column<int>(type: "integer", nullable: true),
+                    FromConditionNotes = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    ToConditionNotes = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    Photos = table.Column<string>(type: "text", nullable: true),
+                    DamageRaised = table.Column<bool>(type: "boolean", nullable: false),
+                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
+                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
+                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
+                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
+                    ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
+                    ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_VehicleExchanges", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_VehicleExchanges_RentalAgreements_AgreementId",
+                        column: x => x.AgreementId,
+                        principalSchema: "tms",
+                        principalTable: "RentalAgreements",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_VehicleExchanges_RentalVehicles_FromVehicleId",
+                        column: x => x.FromVehicleId,
+                        principalSchema: "tms",
+                        principalTable: "RentalVehicles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_VehicleExchanges_RentalVehicles_ToVehicleId",
+                        column: x => x.ToVehicleId,
+                        principalSchema: "tms",
+                        principalTable: "RentalVehicles",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_VehicleExchanges_Riders_RenterId",
+                        column: x => x.RenterId,
+                        principalSchema: "tms",
+                        principalTable: "Riders",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "RentalPayments",
                 schema: "tms",
                 columns: table => new
@@ -2354,6 +2726,117 @@ namespace TMS.Migrations.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX_AuditLogs_ChangedAt",
+                schema: "tms",
+                table: "AuditLogs",
+                column: "ChangedAt");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AuditLogs_OrgUnitId_OrgBranchId_EntityType_EntityId",
+                schema: "tms",
+                table: "AuditLogs",
+                columns: new[] { "OrgUnitId", "OrgBranchId", "EntityType", "EntityId" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AutomationJobs_BusinessDate_Status",
+                schema: "tms",
+                table: "AutomationJobs",
+                columns: new[] { "BusinessDate", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_AutomationJobs_OrgUnitId_OrgBranchId_WorkerName_Status",
+                schema: "tms",
+                table: "AutomationJobs",
+                columns: new[] { "OrgUnitId", "OrgBranchId", "WorkerName", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_BookingTypeId",
+                schema: "tms",
+                table: "Bookings",
+                column: "BookingTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_CustomerId",
+                schema: "tms",
+                table: "Bookings",
+                column: "CustomerId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_DropoffLocationId",
+                schema: "tms",
+                table: "Bookings",
+                column: "DropoffLocationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_IdempotencyKey",
+                schema: "tms",
+                table: "Bookings",
+                column: "IdempotencyKey",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_OrgUnitId_OrgBranchId_Status",
+                schema: "tms",
+                table: "Bookings",
+                columns: new[] { "OrgUnitId", "OrgBranchId", "Status" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_PickupLocationId",
+                schema: "tms",
+                table: "Bookings",
+                column: "PickupLocationId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_RentalAgreementId",
+                schema: "tms",
+                table: "Bookings",
+                column: "RentalAgreementId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_RideBookingId",
+                schema: "tms",
+                table: "Bookings",
+                column: "RideBookingId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_RiderId_BookingDate",
+                schema: "tms",
+                table: "Bookings",
+                columns: new[] { "RiderId", "BookingDate" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Bookings_VehicleId",
+                schema: "tms",
+                table: "Bookings",
+                column: "VehicleId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_ContractTypes_OrgUnitId_Code",
+                schema: "tms",
+                table: "ContractTypes",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CustomerActivities_CustomerId",
+                schema: "tms",
+                table: "CustomerActivities",
+                column: "CustomerId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DistributedLocks_LockedUntil",
+                schema: "tms",
+                table: "DistributedLocks",
+                column: "LockedUntil");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DistributedLocks_Resource",
+                schema: "tms",
+                table: "DistributedLocks",
+                column: "Resource",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_DriverPayoutDetails_PayoutHeadId",
                 schema: "tms",
                 table: "DriverPayoutDetails",
@@ -2366,6 +2849,13 @@ namespace TMS.Migrations.Migrations
                 column: "PayoutId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_DriverPayoutHeads_OrgUnitId_Code",
+                schema: "tms",
+                table: "DriverPayoutHeads",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_DriverPayoutPlanHeads_HeadId",
                 schema: "tms",
                 table: "DriverPayoutPlanHeads",
@@ -2376,6 +2866,13 @@ namespace TMS.Migrations.Migrations
                 schema: "tms",
                 table: "DriverPayoutPlanHeads",
                 column: "PlanId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_DriverPayoutPlans_OrgUnitId_Code",
+                schema: "tms",
+                table: "DriverPayoutPlans",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_DriverPayouts_DriverId",
@@ -2402,6 +2899,26 @@ namespace TMS.Migrations.Migrations
                 column: "ShiftId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_FuelTypes_OrgUnitId_Code",
+                schema: "tms",
+                table: "FuelTypes",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_InboxMessages_Reclaim",
+                schema: "tms",
+                table: "InboxMessages",
+                columns: new[] { "Status", "LockedUntil" });
+
+            migrationBuilder.CreateIndex(
+                name: "UX_InboxMessages_Dedup",
+                schema: "tms",
+                table: "InboxMessages",
+                columns: new[] { "OrgUnitId", "OrgBranchId", "MessageId", "Consumer" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_InspectionHeadFuelTypes_FuelTypeId",
                 schema: "tms",
                 table: "InspectionHeadFuelTypes",
@@ -2415,28 +2932,107 @@ namespace TMS.Migrations.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_OrgWorkflowPhases_OrgWorkflowId",
+                name: "IX_InsuranceCompanies_OrgUnitId_Code_CountryId",
                 schema: "tms",
-                table: "OrgWorkflowPhases",
-                column: "OrgWorkflowId");
+                table: "InsuranceCompanies",
+                columns: new[] { "OrgUnitId", "Code", "CountryId" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_OrgWorkflowPhaseSteps_OrgWorkflowPhaseId",
+                name: "IX_InsuranceTypes_OrgUnitId_Code",
                 schema: "tms",
-                table: "OrgWorkflowPhaseSteps",
-                column: "OrgWorkflowPhaseId");
+                table: "InsuranceTypes",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_OrgWorkflowPhaseStepTasks_OrgWorkflowPhaseStepId",
+                name: "IX_IoTEvents_EventRef",
                 schema: "tms",
-                table: "OrgWorkflowPhaseStepTasks",
-                column: "OrgWorkflowPhaseStepId");
+                table: "IoTEvents",
+                column: "EventRef",
+                unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_OrgWorkflows_ParentId",
+                name: "IX_IoTEvents_OrgUnitId_OrgBranchId_EventType_ReceivedAt",
                 schema: "tms",
-                table: "OrgWorkflows",
-                column: "ParentId");
+                table: "IoTEvents",
+                columns: new[] { "OrgUnitId", "OrgBranchId", "EventType", "ReceivedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_IoTEvents_VehicleId_IsProcessed",
+                schema: "tms",
+                table: "IoTEvents",
+                columns: new[] { "VehicleId", "IsProcessed" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LicenseTypes_OrgUnitId_Code_CountryId",
+                schema: "tms",
+                table: "LicenseTypes",
+                columns: new[] { "OrgUnitId", "Code", "CountryId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MessageRoutes_Resolve",
+                schema: "tms",
+                table: "MessageRoutes",
+                columns: new[] { "MessageType", "Direction", "Enabled" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MetricUnitTypes_OrgUnitId_Code",
+                schema: "tms",
+                table: "MetricUnitTypes",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrgBranches_OrgUnitId_OrgBranchIdRef",
+                schema: "tms",
+                table: "OrgBranches",
+                columns: new[] { "OrgUnitId", "OrgBranchIdRef" },
+                unique: true,
+                filter: "\"IsDeleted\" = false");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrgMembers_OrgUserId_OrgUnitId",
+                schema: "tms",
+                table: "OrgMembers",
+                columns: new[] { "OrgUserId", "OrgUnitId" },
+                unique: true,
+                filter: "\"IsDeleted\" = false");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrgUnits_OrgIdRef",
+                schema: "tms",
+                table: "OrgUnits",
+                column: "OrgIdRef",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrgUsers_ExternalUserRef",
+                schema: "tms",
+                table: "OrgUsers",
+                column: "ExternalUserRef",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OutboxMessages_ClaimPending",
+                schema: "tms",
+                table: "OutboxMessages",
+                columns: new[] { "Status", "NextRetryAt", "LockedUntil", "Priority", "CreatedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OutboxMessages_Destination",
+                schema: "tms",
+                table: "OutboxMessages",
+                column: "Destination");
+
+            migrationBuilder.CreateIndex(
+                name: "UX_OutboxMessages_IdempotencyKey",
+                schema: "tms",
+                table: "OutboxMessages",
+                column: "IdempotencyKey",
+                unique: true,
+                filter: "\"IdempotencyKey\" IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_RentalAgreements_AllottedVehicleId",
@@ -2516,6 +3112,13 @@ namespace TMS.Migrations.Migrations
                 schema: "tms",
                 table: "RentalPayments",
                 column: "RenterId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RentalPlans_OrgUnitId_Code",
+                schema: "tms",
+                table: "RentalPlans",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_RentalPlans_RentalVehicleModelId",
@@ -2609,6 +3212,12 @@ namespace TMS.Migrations.Migrations
                 column: "BookingTypeId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_RideBookings_CustomerId",
+                schema: "tms",
+                table: "RideBookings",
+                column: "CustomerId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_RideBookings_ParentId",
                 schema: "tms",
                 table: "RideBookings",
@@ -2627,16 +3236,58 @@ namespace TMS.Migrations.Migrations
                 column: "TripSheetId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_RideBookingTypes_OrgUnitId_Code",
+                schema: "tms",
+                table: "RideBookingTypes",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_RideServiceProviders_OrgUnitId_Code",
+                schema: "tms",
+                table: "RideServiceProviders",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ServiceLocations_OrgBranchId",
                 schema: "tms",
                 table: "ServiceLocations",
                 column: "OrgBranchId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_ServiceLocations_OrgUnitId_Code_OrgBranchId",
+                schema: "tms",
+                table: "ServiceLocations",
+                columns: new[] { "OrgUnitId", "Code", "OrgBranchId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_StaffAccounts_OrgUnitId_OrgBranchId_ExternalSubject",
+                schema: "tms",
+                table: "StaffAccounts",
+                columns: new[] { "OrgUnitId", "OrgBranchId", "ExternalSubject" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TransportShifts_OrgUnitId_Code",
+                schema: "tms",
+                table: "TransportShifts",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_TripSheetLineHeads_MetricUnitTypeId",
                 schema: "tms",
                 table: "TripSheetLineHeads",
                 column: "MetricUnitTypeId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TripSheetLineHeads_OrgUnitId_Code",
+                schema: "tms",
+                table: "TripSheetLineHeads",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_TripSheetLineHeads_TripSheetLineTypeId",
@@ -2655,6 +3306,13 @@ namespace TMS.Migrations.Migrations
                 schema: "tms",
                 table: "TripSheetLines",
                 column: "TripSheetLineHeadId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_TripSheetLineTypes_OrgUnitId_Code",
+                schema: "tms",
+                table: "TripSheetLineTypes",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_TripSheets_DriverId",
@@ -2693,6 +3351,13 @@ namespace TMS.Migrations.Migrations
                 column: "VehicleId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_VehicleCertificateTypes_OrgUnitId_Code_CountryId",
+                schema: "tms",
+                table: "VehicleCertificateTypes",
+                columns: new[] { "OrgUnitId", "Code", "CountryId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_VehicleCertifications_CertificateTypeId",
                 schema: "tms",
                 table: "VehicleCertifications",
@@ -2703,6 +3368,36 @@ namespace TMS.Migrations.Migrations
                 schema: "tms",
                 table: "VehicleCertifications",
                 column: "VehicleId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VehicleExchanges_AgreementId",
+                schema: "tms",
+                table: "VehicleExchanges",
+                column: "AgreementId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VehicleExchanges_FromVehicleId",
+                schema: "tms",
+                table: "VehicleExchanges",
+                column: "FromVehicleId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VehicleExchanges_OrgUnitId_OrgBranchId_AgreementId",
+                schema: "tms",
+                table: "VehicleExchanges",
+                columns: new[] { "OrgUnitId", "OrgBranchId", "AgreementId" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VehicleExchanges_RenterId",
+                schema: "tms",
+                table: "VehicleExchanges",
+                column: "RenterId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VehicleExchanges_ToVehicleId",
+                schema: "tms",
+                table: "VehicleExchanges",
+                column: "ToVehicleId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_VehicleInspectionDetails_InspectionHeadId",
@@ -2729,6 +3424,13 @@ namespace TMS.Migrations.Migrations
                 column: "CertificateTypeId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_VehicleInspectionHeads_OrgUnitId_Code",
+                schema: "tms",
+                table: "VehicleInspectionHeads",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_VehicleInspections_VehicleId",
                 schema: "tms",
                 table: "VehicleInspections",
@@ -2747,10 +3449,10 @@ namespace TMS.Migrations.Migrations
                 column: "VehicleId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_VehicleModelCountryAvailabilities_VehicleModelId_CountryId",
+                name: "IX_VehicleManufacturers_OrgUnitId_Code",
                 schema: "tms",
-                table: "VehicleModelCountryAvailabilities",
-                columns: new[] { "VehicleModelId", "CountryId" },
+                table: "VehicleManufacturers",
+                columns: new[] { "OrgUnitId", "Code" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -2764,6 +3466,13 @@ namespace TMS.Migrations.Migrations
                 schema: "tms",
                 table: "VehicleModels",
                 column: "ManufactureId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VehicleModels_OrgUnitId_Code",
+                schema: "tms",
+                table: "VehicleModels",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_VehicleModels_VehicleTypeId",
@@ -2796,6 +3505,13 @@ namespace TMS.Migrations.Migrations
                 column: "PayoutId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_VehiclePayoutHeads_OrgUnitId_Code",
+                schema: "tms",
+                table: "VehiclePayoutHeads",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_VehiclePayoutPlanHeads_HeadId",
                 schema: "tms",
                 table: "VehiclePayoutPlanHeads",
@@ -2806,6 +3522,13 @@ namespace TMS.Migrations.Migrations
                 schema: "tms",
                 table: "VehiclePayoutPlanHeads",
                 column: "PlanId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VehiclePayoutPlans_OrgUnitId_Code",
+                schema: "tms",
+                table: "VehiclePayoutPlans",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_VehiclePayouts_VehicleId",
@@ -2862,6 +3585,19 @@ namespace TMS.Migrations.Migrations
                 column: "TripSheetLineTypeId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_VehicleTypes_OrgUnitId_Code",
+                schema: "tms",
+                table: "VehicleTypes",
+                columns: new[] { "OrgUnitId", "Code" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VerificationDocuments_CustomerId",
+                schema: "tms",
+                table: "VerificationDocuments",
+                column: "CustomerId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_VerificationDocuments_DocumentTypeId",
                 schema: "tms",
                 table: "VerificationDocuments",
@@ -2880,6 +3616,33 @@ namespace TMS.Migrations.Migrations
                 column: "RenterId");
 
             migrationBuilder.AddForeignKey(
+                name: "FK_Bookings_RentalAgreements_RentalAgreementId",
+                schema: "tms",
+                table: "Bookings",
+                column: "RentalAgreementId",
+                principalSchema: "tms",
+                principalTable: "RentalAgreements",
+                principalColumn: "Id");
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_Bookings_RentalVehicles_VehicleId",
+                schema: "tms",
+                table: "Bookings",
+                column: "VehicleId",
+                principalSchema: "tms",
+                principalTable: "RentalVehicles",
+                principalColumn: "Id");
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_IoTEvents_RentalVehicles_VehicleId",
+                schema: "tms",
+                table: "IoTEvents",
+                column: "VehicleId",
+                principalSchema: "tms",
+                principalTable: "RentalVehicles",
+                principalColumn: "Id");
+
+            migrationBuilder.AddForeignKey(
                 name: "FK_RentalAgreements_RentalVehicles_AllottedVehicleId",
                 schema: "tms",
                 table: "RentalAgreements",
@@ -2894,37 +3657,28 @@ namespace TMS.Migrations.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropForeignKey(
-                name: "FK_VehicleModels_FuelTypes_FuelTypeId",
-                schema: "tms",
-                table: "VehicleModels");
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_Vehicles_FuelTypes_FuelTypeId",
-                schema: "tms",
-                table: "Vehicles");
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_RentalAgreements_RentalPlans_RentalPlanId",
-                schema: "tms",
-                table: "RentalAgreements");
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_RentalAgreements_RentalVehicleModels_RentalVehicleModelId",
-                schema: "tms",
-                table: "RentalAgreements");
-
-            migrationBuilder.DropForeignKey(
-                name: "FK_RentalVehicles_RentalVehicleModels_RentalVehicleModelId",
+                name: "FK_RentalVehicles_RentalAgreements_ActiveAgreementId",
                 schema: "tms",
                 table: "RentalVehicles");
 
-            migrationBuilder.DropForeignKey(
-                name: "FK_RentalAgreements_RentalVehicles_AllottedVehicleId",
-                schema: "tms",
-                table: "RentalAgreements");
+            migrationBuilder.DropTable(
+                name: "AuditLogs",
+                schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "Countries",
+                name: "AutomationJobs",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "Bookings",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "CustomerActivities",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "DistributedLocks",
                 schema: "tms");
 
             migrationBuilder.DropTable(
@@ -2936,7 +3690,19 @@ namespace TMS.Migrations.Migrations
                 schema: "tms");
 
             migrationBuilder.DropTable(
+                name: "InboxMessages",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
                 name: "InspectionHeadFuelTypes",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "IoTEvents",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "MessageRoutes",
                 schema: "tms");
 
             migrationBuilder.DropTable(
@@ -2944,7 +3710,19 @@ namespace TMS.Migrations.Migrations
                 schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "OrgWorkflowPhaseStepTasks",
+                name: "OrgMembers",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "OrgUnits",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "OrgUsers",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "OutboxMessages",
                 schema: "tms");
 
             migrationBuilder.DropTable(
@@ -2964,7 +3742,7 @@ namespace TMS.Migrations.Migrations
                 schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "RideBookings",
+                name: "StaffAccounts",
                 schema: "tms");
 
             migrationBuilder.DropTable(
@@ -2980,11 +3758,11 @@ namespace TMS.Migrations.Migrations
                 schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "VehicleInspectionDetails",
+                name: "VehicleExchanges",
                 schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "VehicleModelCountryAvailabilities",
+                name: "VehicleInspectionDetails",
                 schema: "tms");
 
             migrationBuilder.DropTable(
@@ -3004,6 +3782,10 @@ namespace TMS.Migrations.Migrations
                 schema: "tms");
 
             migrationBuilder.DropTable(
+                name: "RideBookings",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
                 name: "DriverPayouts",
                 schema: "tms");
 
@@ -3012,23 +3794,11 @@ namespace TMS.Migrations.Migrations
                 schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "OrgWorkflowPhaseSteps",
-                schema: "tms");
-
-            migrationBuilder.DropTable(
                 name: "RentalDamages",
                 schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "RideBookingTypes",
-                schema: "tms");
-
-            migrationBuilder.DropTable(
                 name: "TripSheetLineHeads",
-                schema: "tms");
-
-            migrationBuilder.DropTable(
-                name: "TripSheets",
                 schema: "tms");
 
             migrationBuilder.DropTable(
@@ -3056,11 +3826,23 @@ namespace TMS.Migrations.Migrations
                 schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "OrgWorkflowPhases",
+                name: "Customers",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "RideBookingTypes",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "TripSheets",
                 schema: "tms");
 
             migrationBuilder.DropTable(
                 name: "MetricUnitTypes",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "VehicleInspectionHeads",
                 schema: "tms");
 
             migrationBuilder.DropTable(
@@ -3072,11 +3854,7 @@ namespace TMS.Migrations.Migrations
                 schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "VehicleInspectionHeads",
-                schema: "tms");
-
-            migrationBuilder.DropTable(
-                name: "OrgWorkflows",
+                name: "VehicleCertificateTypes",
                 schema: "tms");
 
             migrationBuilder.DropTable(
@@ -3092,11 +3870,7 @@ namespace TMS.Migrations.Migrations
                 schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "VehicleCertificateTypes",
-                schema: "tms");
-
-            migrationBuilder.DropTable(
-                name: "FuelTypes",
+                name: "RentalAgreements",
                 schema: "tms");
 
             migrationBuilder.DropTable(
@@ -3104,19 +3878,11 @@ namespace TMS.Migrations.Migrations
                 schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "RentalVehicleModels",
-                schema: "tms");
-
-            migrationBuilder.DropTable(
                 name: "RentalVehicles",
                 schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "RentalAgreements",
-                schema: "tms");
-
-            migrationBuilder.DropTable(
-                name: "Vehicles",
+                name: "RentalVehicleModels",
                 schema: "tms");
 
             migrationBuilder.DropTable(
@@ -3125,6 +3891,14 @@ namespace TMS.Migrations.Migrations
 
             migrationBuilder.DropTable(
                 name: "ServiceLocations",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "Vehicles",
+                schema: "tms");
+
+            migrationBuilder.DropTable(
+                name: "OrgBranches",
                 schema: "tms");
 
             migrationBuilder.DropTable(
@@ -3156,7 +3930,7 @@ namespace TMS.Migrations.Migrations
                 schema: "tms");
 
             migrationBuilder.DropTable(
-                name: "OrgBranches",
+                name: "FuelTypes",
                 schema: "tms");
 
             migrationBuilder.DropTable(

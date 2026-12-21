@@ -23,6 +23,7 @@ public class Booking : OrgBranchEntityAudit
     public string? IdempotencyKey { get; set; }
 
     public Guid RiderId { get; set; }
+    public Guid? CustomerId { get; set; }
     public int BookingTypeId { get; set; }
 
     /// <summary>Vehicle allotted to this booking (null until assigned).</summary>
@@ -76,6 +77,9 @@ public class Booking : OrgBranchEntityAudit
     // Navigation
     [ForeignKey("RiderId")]
     public virtual Rider Renter { get; set; } = null!;
+
+    [ForeignKey("CustomerId")]
+    public virtual Customer? Customer { get; set; }
 
     [ForeignKey("BookingTypeId")]
     public virtual RideBookingType BookingType { get; set; } = null!;

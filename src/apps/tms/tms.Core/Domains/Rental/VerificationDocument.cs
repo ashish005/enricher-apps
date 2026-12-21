@@ -16,6 +16,7 @@ public class VerificationDocument : OrgEntityAudit
 
     public int DocumentTypeId { get; set; }
     public Guid RenterId { get; set; }
+    public Guid? CustomerId { get; set; }
     public int? IdentityVerificationId { get; set; }
 
     /// <summary>Primary document number/identifier (the field marked required in FieldSchema).</summary>
@@ -59,6 +60,9 @@ public class VerificationDocument : OrgEntityAudit
 
     [ForeignKey("RenterId")]
     public virtual Rider Renter { get; set; } = null!;
+
+    [ForeignKey("CustomerId")]
+    public virtual Customer? Customer { get; set; }
 
     [ForeignKey("IdentityVerificationId")]
     public virtual RenterIdentityVerification? IdentityVerification { get; set; }

@@ -72,6 +72,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 
     // Rental + rider
     public DbSet<Rider> Riders => Set<Rider>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<CustomerActivity> CustomerActivities => Set<CustomerActivity>();
     public DbSet<RideBooking> RideBookings => Set<RideBooking>();
     public DbSet<RideBookingType> RideBookingTypes => Set<RideBookingType>();
     public DbSet<ServiceLocation> ServiceLocations => Set<ServiceLocation>();

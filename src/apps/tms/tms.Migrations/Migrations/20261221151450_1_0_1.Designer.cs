@@ -12,8 +12,8 @@ using TMS.Infra.Persistence;
 namespace tms.Migrations.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261217170414_1_0_6")]
-    partial class _1_0_6
+    [Migration("20261221151450_1_0_1")]
+    partial class _1_0_1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -25,6 +25,188 @@ namespace tms.Migrations.Migrations
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("Shared.Core.AuditLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ChangedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ChangedFields")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NewValues")
+                        .HasColumnType("text");
+
+                    b.Property<string>("OldValues")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrgUnitId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedAt");
+
+                    b.HasIndex("OrgUnitId", "OrgBranchId", "EntityType", "EntityId");
+
+                    b.ToTable("AuditLogs", "tms");
+                });
+
+            modelBuilder.Entity("Shared.Core.AutomationJob", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Attempt")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ErrorDetails")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("JobName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrgUnitId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OutboxMessageId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Parameters")
+                        .HasColumnType("text");
+
+                    b.Property<int>("RecordsEvaluated")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RecordsFailed")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RecordsSucceeded")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("TriggerType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("WorkerName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusinessDate", "Status");
+
+                    b.HasIndex("OrgUnitId", "OrgBranchId", "WorkerName", "Status");
+
+                    b.ToTable("AutomationJobs", "tms");
+                });
 
             modelBuilder.Entity("Shared.Core.DistributedLock", b =>
                 {
@@ -75,7 +257,6 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("Code")
-                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
@@ -494,6 +675,12 @@ namespace tms.Migrations.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)");
 
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset?>("NextRetryAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -538,88 +725,6 @@ namespace tms.Migrations.Migrations
                         .HasDatabaseName("IX_OutboxMessages_ClaimPending");
 
                     b.ToTable("OutboxMessages", "tms");
-                });
-
-            modelBuilder.Entity("TMS.DomainEntities.Admin.AuditLog", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("Action")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTimeOffset>("ChangedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("ChangedBy")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("ChangedFields")
-                        .HasColumnType("text");
-
-                    b.Property<string>("CorrelationId")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("CreatedDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("EntityId")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("EntityType")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsLocked")
-                        .HasColumnType("boolean");
-
-                    b.Property<Guid?>("ModifiedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset?>("ModifiedDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("NewValues")
-                        .HasColumnType("text");
-
-                    b.Property<string>("OldValues")
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("OrgBranchId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("OrgUnitId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Reason")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ChangedAt");
-
-                    b.HasIndex("OrgUnitId", "OrgBranchId", "EntityType", "EntityId");
-
-                    b.ToTable("AuditLogs", "tms");
                 });
 
             modelBuilder.Entity("TMS.DomainEntities.Admin.StaffAccount", b =>
@@ -699,102 +804,6 @@ namespace tms.Migrations.Migrations
                     b.ToTable("StaffAccounts", "tms");
                 });
 
-            modelBuilder.Entity("TMS.DomainEntities.Automation.AutomationJob", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("Attempt")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("BranchId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateOnly>("BusinessDate")
-                        .HasColumnType("date");
-
-                    b.Property<DateTimeOffset?>("CompletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("CreatedDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("ErrorDetails")
-                        .HasColumnType("text");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsLocked")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("JobName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<Guid?>("ModifiedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset?>("ModifiedDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("OrgBranchId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("OrgUnitId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("OutboxMessageId")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("Parameters")
-                        .HasColumnType("text");
-
-                    b.Property<int>("RecordsEvaluated")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("RecordsFailed")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("RecordsSucceeded")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTimeOffset>("StartedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("TriggerType")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<string>("WorkerName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("BusinessDate", "Status");
-
-                    b.HasIndex("OrgUnitId", "OrgBranchId", "WorkerName", "Status");
-
-                    b.ToTable("AutomationJobs", "tms");
-                });
-
             modelBuilder.Entity("TMS.DomainEntities.ContractType", b =>
                 {
                     b.Property<int>("Id")
@@ -802,6 +811,10 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -833,7 +846,143 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
+
                     b.ToTable("ContractTypes", "tms");
+                });
+
+            modelBuilder.Entity("TMS.DomainEntities.Customer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset?>("ConsentUpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("ContactsConsent")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EmailId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ExternalSubject")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("LocationConsent")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LocationLabel")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("MobileNo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("OrgUnitId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ReferralCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTimeOffset?>("RegistrationDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Customers", "tms");
+                });
+
+            modelBuilder.Entity("TMS.DomainEntities.CustomerActivity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OrgUnitId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("Timestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.ToTable("CustomerActivities", "tms");
                 });
 
             modelBuilder.Entity("TMS.DomainEntities.Driver", b =>
@@ -957,6 +1106,11 @@ namespace tms.Migrations.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -990,9 +1144,20 @@ namespace tms.Migrations.Migrations
                     b.Property<DateTimeOffset?>("PaidDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("PayoutStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<string>("Remark")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.Property<int>("Year")
                         .HasColumnType("integer");
@@ -1079,6 +1244,10 @@ namespace tms.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -1114,6 +1283,9 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
+
                     b.ToTable("DriverPayoutHeads", "tms");
                 });
 
@@ -1124,6 +1296,10 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -1167,6 +1343,9 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
 
                     b.ToTable("DriverPayoutPlans", "tms");
                 });
@@ -1244,6 +1423,10 @@ namespace tms.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -1274,6 +1457,9 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
 
                     b.ToTable("FuelTypes", "tms");
                 });
@@ -1334,6 +1520,11 @@ namespace tms.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<int>("CountryId")
                         .HasColumnType("integer");
 
@@ -1368,6 +1559,9 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrgUnitId", "Code", "CountryId")
+                        .IsUnique();
+
                     b.ToTable("InsuranceCompanies", "tms");
                 });
 
@@ -1378,6 +1572,10 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -1410,6 +1608,9 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
+
                     b.ToTable("InsuranceTypes", "tms");
                 });
 
@@ -1420,6 +1621,10 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<int>("CountryId")
                         .HasColumnType("integer");
@@ -1455,6 +1660,9 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrgUnitId", "Code", "CountryId")
+                        .IsUnique();
+
                     b.ToTable("LicenseTypes", "tms");
                 });
 
@@ -1465,6 +1673,10 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -1498,6 +1710,9 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
 
                     b.ToTable("MetricUnitTypes", "tms");
                 });
@@ -1621,6 +1836,9 @@ namespace tms.Migrations.Migrations
                         .HasMaxLength(3)
                         .HasColumnType("character varying(3)");
 
+                    b.Property<Guid?>("CustomerId")
+                        .HasColumnType("uuid");
+
                     b.Property<int?>("DropoffLocationId")
                         .HasColumnType("integer");
 
@@ -1706,6 +1924,8 @@ namespace tms.Migrations.Migrations
 
                     b.HasIndex("BookingTypeId");
 
+                    b.HasIndex("CustomerId");
+
                     b.HasIndex("DropoffLocationId");
 
                     b.HasIndex("IdempotencyKey")
@@ -1787,6 +2007,11 @@ namespace tms.Migrations.Migrations
                     b.Property<int>("CustomerType")
                         .HasColumnType("integer");
 
+                    b.Property<string>("DepositRefundStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<DateTimeOffset?>("DropoffAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1806,6 +2031,9 @@ namespace tms.Migrations.Migrations
                         .IsRequired()
                         .HasMaxLength(10)
                         .HasColumnType("character varying(10)");
+
+                    b.Property<decimal?>("EarlyTerminationFeePct")
+                        .HasColumnType("numeric");
 
                     b.Property<decimal?>("ExcessMileageRate")
                         .HasColumnType("numeric");
@@ -1833,6 +2061,9 @@ namespace tms.Migrations.Migrations
 
                     b.Property<bool>("IsLocked")
                         .HasColumnType("boolean");
+
+                    b.Property<decimal>("LateFeeAccrued")
+                        .HasColumnType("numeric");
 
                     b.Property<Guid?>("ModifiedBy")
                         .HasColumnType("uuid");
@@ -1882,8 +2113,18 @@ namespace tms.Migrations.Migrations
                     b.Property<DateTimeOffset?>("StartAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<DateTimeOffset?>("TerminatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("TerminationDetails")
-                        .HasColumnType("text");
+                        .HasColumnType("jsonb");
+
+                    b.Property<decimal?>("TerminationFeeAmount")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("TerminationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<bool>("TermsAccepted")
                         .HasColumnType("boolean");
@@ -2143,6 +2384,10 @@ namespace tms.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -2237,6 +2482,9 @@ namespace tms.Migrations.Migrations
                     b.HasIndex("RentalVehicleModelId");
 
                     b.HasIndex("VehicleModelId");
+
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
 
                     b.ToTable("RentalPlans", "tms");
                 });
@@ -2722,6 +2970,10 @@ namespace tms.Migrations.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -2775,6 +3027,9 @@ namespace tms.Migrations.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("OrgBranchId");
+
+                    b.HasIndex("OrgUnitId", "Code", "OrgBranchId")
+                        .IsUnique();
 
                     b.ToTable("ServiceLocations", "tms");
                 });
@@ -2892,6 +3147,9 @@ namespace tms.Migrations.Migrations
                     b.Property<DateTimeOffset>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("CustomerId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("DocumentNumber")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -2963,6 +3221,8 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CustomerId");
+
                     b.HasIndex("DocumentTypeId");
 
                     b.HasIndex("IdentityVerificationId");
@@ -2991,6 +3251,9 @@ namespace tms.Migrations.Migrations
 
                     b.Property<DateTimeOffset>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CustomerId")
+                        .HasColumnType("uuid");
 
                     b.Property<bool>("IncludeRoundTrip")
                         .HasColumnType("boolean");
@@ -3045,6 +3308,8 @@ namespace tms.Migrations.Migrations
 
                     b.HasIndex("BookingTypeId");
 
+                    b.HasIndex("CustomerId");
+
                     b.HasIndex("ParentId");
 
                     b.HasIndex("RiderId");
@@ -3061,6 +3326,10 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -3092,6 +3361,9 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
+
                     b.ToTable("RideBookingTypes", "tms");
                 });
 
@@ -3102,6 +3374,10 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -3133,6 +3409,9 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
 
                     b.ToTable("RideServiceProviders", "tms");
                 });
@@ -3309,6 +3588,10 @@ namespace tms.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -3344,6 +3627,9 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("interval");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
 
                     b.ToTable("TransportShifts", "tms");
                 });
@@ -3493,6 +3779,11 @@ namespace tms.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -3562,6 +3853,9 @@ namespace tms.Migrations.Migrations
 
                     b.HasIndex("TripSheetLineTypeId");
 
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
+
                     b.ToTable("TripSheetLineHeads", "tms");
                 });
 
@@ -3572,6 +3866,10 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -3603,6 +3901,9 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
 
                     b.ToTable("TripSheetLineTypes", "tms");
                 });
@@ -3817,6 +4118,10 @@ namespace tms.Migrations.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<int>("CountryId")
                         .HasColumnType("integer");
 
@@ -3853,6 +4158,9 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrgUnitId", "Code", "CountryId")
+                        .IsUnique();
 
                     b.ToTable("VehicleCertificateTypes", "tms");
                 });
@@ -4097,6 +4405,11 @@ namespace tms.Migrations.Migrations
                     b.Property<int?>("CertificateTypeId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -4132,6 +4445,9 @@ namespace tms.Migrations.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CertificateTypeId");
+
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
 
                     b.ToTable("VehicleInspectionHeads", "tms");
                 });
@@ -4222,6 +4538,10 @@ namespace tms.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -4253,6 +4573,9 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
+
                     b.ToTable("VehicleManufacturers", "tms");
                 });
 
@@ -4263,6 +4586,10 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -4312,6 +4639,9 @@ namespace tms.Migrations.Migrations
                     b.HasIndex("ManufactureId");
 
                     b.HasIndex("VehicleTypeId");
+
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
 
                     b.ToTable("VehicleModels", "tms");
                 });
@@ -4401,6 +4731,11 @@ namespace tms.Migrations.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -4434,12 +4769,23 @@ namespace tms.Migrations.Migrations
                     b.Property<DateTimeOffset?>("PaidDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("PayoutStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
                     b.Property<string>("Remark")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
                     b.Property<int>("VehicleId")
                         .HasColumnType("integer");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
 
                     b.Property<int>("Year")
                         .HasColumnType("integer");
@@ -4526,6 +4872,10 @@ namespace tms.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -4561,6 +4911,9 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
+
                     b.ToTable("VehiclePayoutHeads", "tms");
                 });
 
@@ -4571,6 +4924,10 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -4605,6 +4962,9 @@ namespace tms.Migrations.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
 
                     b.ToTable("VehiclePayoutPlans", "tms");
                 });
@@ -4682,6 +5042,10 @@ namespace tms.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -4721,7 +5085,21 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("OrgUnitId", "Code")
+                        .IsUnique();
+
                     b.ToTable("VehicleTypes", "tms");
+                });
+
+            modelBuilder.Entity("TMS.DomainEntities.CustomerActivity", b =>
+                {
+                    b.HasOne("TMS.DomainEntities.Customer", "Customer")
+                        .WithMany("Activities")
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Customer");
                 });
 
             modelBuilder.Entity("TMS.DomainEntities.Driver", b =>
@@ -4825,6 +5203,10 @@ namespace tms.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("TMS.DomainEntities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId");
+
                     b.HasOne("TMS.DomainEntities.Rental.ServiceLocation", "DropoffLocation")
                         .WithMany()
                         .HasForeignKey("DropoffLocationId");
@@ -4852,6 +5234,8 @@ namespace tms.Migrations.Migrations
                         .HasForeignKey("VehicleId");
 
                     b.Navigation("BookingType");
+
+                    b.Navigation("Customer");
 
                     b.Navigation("DropoffLocation");
 
@@ -5131,6 +5515,10 @@ namespace tms.Migrations.Migrations
 
             modelBuilder.Entity("TMS.DomainEntities.Rental.VerificationDocument", b =>
                 {
+                    b.HasOne("TMS.DomainEntities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId");
+
                     b.HasOne("Shared.Core.DocumentType", "DocumentType")
                         .WithMany()
                         .HasForeignKey("DocumentTypeId")
@@ -5148,6 +5536,8 @@ namespace tms.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Customer");
+
                     b.Navigation("DocumentType");
 
                     b.Navigation("IdentityVerification");
@@ -5162,6 +5552,10 @@ namespace tms.Migrations.Migrations
                         .HasForeignKey("BookingTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("TMS.DomainEntities.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId");
 
                     b.HasOne("TMS.DomainEntities.RideBooking", "Parent")
                         .WithMany("RideShare")
@@ -5179,6 +5573,8 @@ namespace tms.Migrations.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("BookingType");
+
+                    b.Navigation("Customer");
 
                     b.Navigation("Parent");
 
@@ -5517,6 +5913,11 @@ namespace tms.Migrations.Migrations
                     b.Navigation("Head");
 
                     b.Navigation("Plan");
+                });
+
+            modelBuilder.Entity("TMS.DomainEntities.Customer", b =>
+                {
+                    b.Navigation("Activities");
                 });
 
             modelBuilder.Entity("TMS.DomainEntities.DriverPayout", b =>
