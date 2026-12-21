@@ -34,19 +34,19 @@ public sealed partial class CatalogSeeder
 
         foreach (var def in VehicleCatalog.Models)
         {
-            if (!manufacturerDict.TryGetValue(def.Manufacturer, out var mfr))
+            if (!manufacturerDict.TryGetValue(def.ManufacturerCode, out var mfr))
             {
-                logger.LogWarning("Manufacturer {Manufacturer} not found for model {Model}", def.Manufacturer, def.Name);
+                logger.LogWarning("Manufacturer {ManufacturerCode} not found for model {Model}", def.ManufacturerCode, def.Name);
                 continue;
             }
-            if (!vehicleTypeDict.TryGetValue(def.VehicleType, out var vt))
+            if (!vehicleTypeDict.TryGetValue(def.VehicleTypeCode, out var vt))
             {
-                logger.LogWarning("Vehicle type {VehicleType} not found for model {Model}", def.VehicleType, def.Name);
+                logger.LogWarning("Vehicle type {VehicleTypeCode} not found for model {Model}", def.VehicleTypeCode, def.Name);
                 continue;
             }
-            if (!fuelTypeDict.TryGetValue(def.FuelType, out var ft))
+            if (!fuelTypeDict.TryGetValue(def.FuelTypeCode, out var ft))
             {
-                logger.LogWarning("Fuel type {FuelType} not found for model {Model}", def.FuelType, def.Name);
+                logger.LogWarning("Fuel type {FuelTypeCode} not found for model {Model}", def.FuelTypeCode, def.Name);
                 continue;
             }
 

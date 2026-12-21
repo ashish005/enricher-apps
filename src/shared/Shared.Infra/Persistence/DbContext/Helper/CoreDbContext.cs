@@ -44,6 +44,18 @@ public class CoreDbContext : DbCtx
     /// </summary>
     public ITenantContext TenantContextAccessor => _tenantContext;
 
+    /// <summary>Whether a tenant context has been initialized on this context instance.</summary>
+    public bool IsTenantInitialized => _tenantContext.IsInitialized;
+
+    /// <summary>Current org unit id, resolved per query from the tenant context.</summary>
+    public Guid CurrentOrgUnitId => _tenantContext.OrgId ?? Guid.Empty;
+
+    /// <summary>Current org branch id, resolved per query from the tenant context.</summary>
+    public Guid CurrentOrgBranchId => _tenantContext.OrgBranchId ?? Guid.Empty;
+
+    /// <summary>Whether this context is executing as a system context, resolved per query.</summary>
+    public bool CurrentIsSystemContext => _tenantContext.IsSystemContext;
+
     public CoreDbContext(DbContextOptions options, ITenantContext tenantContext, ILogger logger) : base(options)
     {
         _logger = logger;
@@ -223,85 +235,56 @@ public class CoreDbContext : DbCtx
     /// System context bypasses all filters. Call this from OnModelCreating
     /// after base.OnModelCreatingExtension(builder).
     ///
-    /// Important: tenant values are captured as local constants (not the scoped
-    /// ITenantContext reference) so the expression tree is safe for EF model caching.
-    /// The IModelCacheKeyFactory must include these values in the cache key.
+    /// Mature/dynamic: the filter references instance properties (CurrentIsSystemContext,
+    /// IsTenantInitialized, CurrentOrgUnitId, CurrentOrgBranchId) that resolve from the
+    /// tenant context at query execution time, so the EF model is shared across tenants
+    /// (no per-tenant model rebuild) and picks up context changes without rebuilding the
+    /// model. The system bypass is evaluated per query, so a single shared model is safe
+    /// for system, tenant, and fail-closed contexts alike. Fail-closed: when not
+    /// initialized, the filter evaluates false (0 rows).
     /// </summary>
     protected void ApplyTenantQueryFilters(ModelBuilder builder)
     {
-        if (_tenantContext.IsSystemContext)
-            return; // System context (workers/design-time) bypasses all filters.
-
-        if (!_tenantContext.IsInitialized)
-        {
-            // Fail closed: no tenant context → tenant entities match nothing.
-            // Design-time/migrations never execute queries, so DDL is unaffected.
-            foreach (var entityType in builder.Model.GetEntityTypes())
-            {
-                var clrType = entityType.ClrType;
-                if (clrType is null || clrType.IsAbstract) continue;
-                if (!typeof(OrgEntityAudit).IsAssignableFrom(clrType)) continue; // OrgBranch derives from Org
-
-                var parameter = Expression.Parameter(clrType, "e");
-                var lambda = Expression.Lambda(Expression.Constant(false), parameter);
-                builder.Entity(clrType).HasQueryFilter(lambda);
-            }
-            return;
-        }
-
-        // Capture tenant values as constants — NOT the scoped ITenantContext reference.
-        // This ensures the expression tree is immutable and safe for model caching.
-        var orgId = _tenantContext.OrgId ?? Guid.Empty;
-        var orgBranchId = _tenantContext.OrgBranchId ?? Guid.Empty;
-        var isSystemContext = _tenantContext.IsSystemContext;
+        var initProp = Expression.Property(Expression.Constant(this),
+            typeof(CoreDbContext).GetProperty(nameof(IsTenantInitialized))!);
+        var sysProp = Expression.Property(Expression.Constant(this),
+            typeof(CoreDbContext).GetProperty(nameof(CurrentIsSystemContext))!);
 
         foreach (var entityType in builder.Model.GetEntityTypes())
         {
             var clrType = entityType.ClrType;
             if (clrType is null || clrType.IsAbstract) continue;
-
-            var isOrgBranch = typeof(OrgBranchEntityAudit).IsAssignableFrom(clrType);
-            var isOrgEntity = typeof(OrgEntityAudit).IsAssignableFrom(clrType);
-
-            if (!isOrgEntity && !isOrgBranch) continue;
+            if (!typeof(OrgEntityAudit).IsAssignableFrom(clrType)) continue; // OrgBranch derives from Org
 
             var parameter = Expression.Parameter(clrType, "e");
 
-            // !isSystemContext (captured as constant bool)
-            var notSystem = Expression.Not(Expression.Constant(isSystemContext));
+            // !e.IsDeleted — soft-delete exclusion (always applied, except when bypassed as system).
+            var isDeletedProp = Expression.Property(parameter, nameof(BaseEntityAudit.IsDeleted));
+            var notDeleted = Expression.Equal(isDeletedProp, Expression.Constant(false));
 
-            Expression filter;
+            // e.OrgUnitId == CurrentOrgUnitId — dynamic, resolved per query.
+            var orgUnitIdProp = Expression.Property(parameter, nameof(OrgEntityAudit.OrgUnitId));
+            var currentOrgIdProp = Expression.Property(Expression.Constant(this),
+                typeof(CoreDbContext).GetProperty(nameof(CurrentOrgUnitId))!);
+            var orgMatch = Expression.Equal(orgUnitIdProp, currentOrgIdProp);
 
-            if (isOrgBranch)
+            // For branch-scoped entities, also match CurrentOrgBranchId when set (org-level users see all branches).
+            if (typeof(OrgBranchEntityAudit).IsAssignableFrom(clrType))
             {
-                // e.OrgUnitId == orgId
-                var orgUnitIdProp = Expression.Property(parameter, nameof(OrgEntityAudit.OrgUnitId));
-                var orgMatch = Expression.Equal(orgUnitIdProp, Expression.Constant(orgId));
-
-                if (orgBranchId == Guid.Empty)
-                {
-                    // Org-level user: see all branches within the org
-                    filter = orgMatch;
-                }
-                else
-                {
-                    // Branch-level user: see only their branch
-                    var orgBranchIdProp = Expression.Property(parameter, nameof(OrgBranchEntityAudit.OrgBranchId));
-                    var branchMatch = Expression.Equal(orgBranchIdProp, Expression.Constant(orgBranchId));
-                    filter = Expression.AndAlso(orgMatch, branchMatch);
-                }
-            }
-            else
-            {
-                // e.OrgUnitId == orgId
-                var orgUnitIdProp = Expression.Property(parameter, nameof(OrgEntityAudit.OrgUnitId));
-                filter = Expression.Equal(orgUnitIdProp, Expression.Constant(orgId));
+                var orgBranchIdProp = Expression.Property(parameter, nameof(OrgBranchEntityAudit.OrgBranchId));
+                var currentOrgBranchIdProp = Expression.Property(Expression.Constant(this),
+                    typeof(CoreDbContext).GetProperty(nameof(CurrentOrgBranchId))!);
+                // (CurrentOrgBranchId == Guid.Empty) || (OrgBranchId == CurrentOrgBranchId)
+                var branchEmpty = Expression.Equal(currentOrgBranchIdProp, Expression.Constant(Guid.Empty));
+                var branchMatch = Expression.Equal(orgBranchIdProp, currentOrgBranchIdProp);
+                orgMatch = Expression.AndAlso(orgMatch, Expression.OrElse(branchEmpty, branchMatch));
             }
 
-            var combined = Expression.AndAlso(notSystem, filter);
-            var lambda = Expression.Lambda(combined, parameter);
+            // System context bypasses filters per query; otherwise require initialized + not-deleted + org match.
+            var tenantFilter = Expression.AndAlso(notDeleted, Expression.AndAlso(initProp, orgMatch));
+            var combined = Expression.OrElse(sysProp, tenantFilter);
 
-            builder.Entity(clrType).HasQueryFilter(lambda);
+            builder.Entity(clrType).HasQueryFilter(Expression.Lambda(combined, parameter));
         }
     }
 

@@ -11,10 +11,10 @@ public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, FuelType>> SeedFuelTypesAsync(Guid orgId, CancellationToken ct = default)
     {
-        var byCode = (await db.Set<FuelType>()
-            .Where(x => x.OrgUnitId == orgId && x.Code != null)
-            .ToListAsync(ct))
-            .ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
+        var query = db.Set<FuelType>().Where(x => x.OrgUnitId == orgId && x.Code != null);
+
+        var rows = await query.ToListAsync(ct);
+        var byCode = rows.ToDictionary(x => x.Code!, StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in FuelCatalog.Fuels)
         {

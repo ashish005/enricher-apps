@@ -35,7 +35,8 @@ public static partial class DependencyInjection
                 })
                 .AddInterceptors(
                     serviceProvider.GetRequiredService<AuditInterceptor>(),
-                    serviceProvider.GetRequiredService<DomainEventOutboxInterceptor>())
+                    serviceProvider.GetRequiredService<DomainEventOutboxInterceptor>(),
+                    serviceProvider.GetRequiredService<SqlCommandLogger>())
                 .ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))
                 //.EnableSensitiveDataLogging(true)
                 .EnableDetailedErrors();
@@ -46,6 +47,7 @@ public static partial class DependencyInjection
         // Domain-event → outbox interceptor (runs inside SaveChanges so events are
         // persisted atomically with the state change).
         services.AddScoped<DomainEventOutboxInterceptor>();
+        services.AddScoped<SqlCommandLogger>();
 
         return services;
     }

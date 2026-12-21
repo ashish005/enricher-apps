@@ -25,7 +25,7 @@ public sealed class BranchSeedWorker(
     : ResilientWorker(scopeFactory, logger)
 {
     protected override string WorkerName => nameof(BranchSeedWorker);
-    protected override TimeSpan PollInterval => TimeSpan.FromSeconds(configuration.GetValue("Worker__BranchSeedMinutes", 100));
+    protected override TimeSpan PollInterval => TimeSpan.FromSeconds(configuration.GetValue("Worker__BranchSeedMinutes", 10));
     protected override int BatchSize => configuration.GetValue("Worker__BranchSeedBatchSize", 50);
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
@@ -38,6 +38,8 @@ public sealed class BranchSeedWorker(
             .Take(BatchSize)
             .ToListAsync(ct);
 
+        logger.LogInformation("Found {BranchCount} unseeded branches", branches.Count);
+
         if (branches.Count == 0)
         {
             logger.LogDebug("No unseeded branches found");
@@ -47,18 +49,28 @@ public sealed class BranchSeedWorker(
         foreach (var branch in branches)
         {
             var request = new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id };
+            logger.LogInformation(
+                "Processing branch {BranchId}: OrgId={OrgId}, SeedStatusEnum={SeedStatusEnum}, SeedApplied={SeedApplied}",
+                branch.Id, branch.OrgUnitId, branch.SeedStatusEnum, branch.SeedApplied);
+
             try
             {
                 await seedHelper.SeedBranchAsync(request, async (req, ctx) =>
                 {
+                    logger.LogInformation(
+                        "onSeed invoked: OrgId={OrgId}, OrgBranchId={OrgBranchId}, CountryCode={CountryCode}, CurrencyCode={CurrencyCode}, TimeZoneId={TimeZoneId}, EnableDemo={EnableDemo}",
+                        req.OrgId, req.OrgBranchId, req.CountryCode, req.CurrencyCode, req.TimeZoneId, req.EnableDemo);
+
                     var seeder = services.GetRequiredService<ISeedTenantService>();
                     await seeder.SeedTenantAsync(req, ctx);
+
+                    logger.LogInformation("SeedTenantAsync completed for OrgId={OrgId}, OrgBranchId={OrgBranchId}", req.OrgId, req.OrgBranchId);
                 }, ct);
                 logger.LogInformation("Branch {BranchId} seeded (org {OrgId})", branch.Id, branch.OrgUnitId);
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Branch seed failed for branch {BranchId} (org {OrgId})", branch.Id, branch.OrgUnitId);
+                logger.LogError(ex, "Branch seed failed for branch {BranchId} (org {OrgId}). Inner: {Inner}", branch.Id, branch.OrgUnitId, ex.InnerException?.Message ?? "none");
             }
             finally
             {
