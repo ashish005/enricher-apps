@@ -48,6 +48,4 @@ public class LeaseInstallment : OrgBranchEntityAudit
     [ForeignKey(nameof(AgreementId))]
     public virtual RentalAgreement Agreement { get; set; } = null!;
 
-    [ForeignKey(nameof(RenterId))]
-    public virtual Rider Renter { get; set; } = null!;
 }

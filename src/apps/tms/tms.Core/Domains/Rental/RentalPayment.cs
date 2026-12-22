@@ -64,6 +64,4 @@ public class RentalPayment : OrgBranchEntityAudit
 
     public DateTimeOffset? ProcessedAt { get; set; }
 
-    [ForeignKey("RenterId")]
-    public virtual Rider Renter { get; set; } = null!;
 }

@@ -89,8 +89,6 @@ namespace TMS.DomainEntities.Rental
         [ForeignKey("ServiceLocationId")]
         public virtual ServiceLocation Location { get; set; } = null!;
 
-        [ForeignKey("AssignedRenterId")]
-        public virtual Rider? AssignedRenter { get; set; }
 
         [ForeignKey("ActiveAgreementId")]
         public virtual RentalAgreement? ActiveAgreement { get; set; }

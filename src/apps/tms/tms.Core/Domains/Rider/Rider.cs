@@ -44,10 +44,7 @@ public class Rider : OrgEntityAudit
     // Navigation to Rental entities
     public virtual RenterIdentityVerification? IdentityVerification { get; set; }
     public virtual ICollection<RenterActivity> Activities { get; set; } = new List<RenterActivity>();
-    public virtual ICollection<RentalAgreement> Agreements { get; set; } = new List<RentalAgreement>();
-    public virtual ICollection<RentalPayment> Payments { get; set; } = new List<RentalPayment>();
     public virtual ICollection<RenterReferral> ReferralsMade { get; set; } = new List<RenterReferral>();
     public virtual ICollection<RenterReferral> ReferralsReceived { get; set; } = new List<RenterReferral>();
-    public virtual ICollection<RentalDamage> DamageRecords { get; set; } = new List<RentalDamage>();
     public virtual ICollection<VerificationDocument> VerificationDocuments { get; set; } = new List<VerificationDocument>();
 }

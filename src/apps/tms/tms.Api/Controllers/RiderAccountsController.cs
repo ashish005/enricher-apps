@@ -236,6 +236,17 @@ public class RiderAccountsController(AppDbContext db, ITenantContext tenant) : C
         return CreatedAtAction(nameof(GetMyDocuments), null, document);
     }
 
+    [HttpGet("me/activity")]
+    public async Task<ActionResult<List<RenterActivity>>> GetMyActivity(CancellationToken ct)
+    {
+        var rider = await CurrentRiderAsync(ct);
+        if (rider is null) return Unauthorized();
+        return Ok(await db.RenterActivities.AsNoTracking()
+            .Where(a => a.RenterId == rider.Id && !a.IsDeleted)
+            .OrderByDescending(a => a.Timestamp)
+            .Take(100).ToListAsync(ct));
+    }
+
     [HttpGet("me/documents")]
     public async Task<ActionResult<List<VerificationDocument>>> GetMyDocuments(CancellationToken ct)
     {

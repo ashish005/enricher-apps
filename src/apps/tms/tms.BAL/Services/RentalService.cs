@@ -10,7 +10,7 @@ using TMS.Infra.Persistence;
 namespace TMS.BAL.Services;
 
 public sealed record CreateAgreementRequest(
-    Guid RenterId, int RentalVehicleModelId, int RentalPlanId,
+    Guid? RenterId, Guid? CustomerId, int RentalVehicleModelId, int RentalPlanId,
     int? AllottedVehicleId = null, Guid? AssignedDriverId = null,
     int? PickupLocationId = null, int? DropoffLocationId = null,
     CustomerType CustomerType = CustomerType.Rider,
@@ -54,8 +54,14 @@ public sealed class RentalService(
     public async Task<RentalAgreement> CreateAgreementAsync(CreateAgreementRequest request, CancellationToken ct = default)
     {
         var orgId = tenant.OrgId ?? throw new InvalidOperationException("Tenant org is required.");
-        _ = await db.Riders.FirstOrDefaultAsync(r => r.Id == request.RenterId, ct)
-            ?? throw new InvalidOperationException($"Rider {request.RenterId} not found.");
+        var renterId = request.RenterId ?? request.CustomerId
+            ?? throw new InvalidOperationException("RenterId or CustomerId is required.");
+        if (request.RenterId is { } riderId)
+            _ = await db.Riders.FirstOrDefaultAsync(r => r.Id == riderId, ct)
+                ?? throw new InvalidOperationException($"Rider {riderId} not found.");
+        if (request.CustomerId is { } customerId)
+            _ = await db.Customers.FirstOrDefaultAsync(c => c.Id == customerId, ct)
+                ?? throw new InvalidOperationException($"Customer {customerId} not found.");
         _ = await db.RentalVehicleModels.FirstOrDefaultAsync(m => m.Id == request.RentalVehicleModelId, ct)
             ?? throw new InvalidOperationException($"Rental vehicle model {request.RentalVehicleModelId} not found.");
         var plan = await db.RentalPlans.FirstOrDefaultAsync(p => p.Id == request.RentalPlanId, ct)
@@ -85,7 +91,7 @@ public sealed class RentalService(
             AgreementRef = string.Empty, // stamped after insert
             AgreementType = isLease ? AgreementType.Lease : AgreementType.Rent,
             CustomerType = request.CustomerType,
-            RenterId = request.RenterId,
+            RenterId = renterId,
             RentalVehicleModelId = request.RentalVehicleModelId,
             RentalPlanId = plan.Id,
             Duration = plan.Duration,
@@ -124,7 +130,9 @@ public sealed class RentalService(
             throw new InvalidOperationException("Pickup odometer reading is required at activation.");
 
         var branch = await GetBranchAsync(agreement.OrgBranchId, ct);
-        await EnsureIdentityGateAsync(agreement, branch, ct);
+        // Identity gate applies to rider renters only — customer KYC is document-based.
+        if (await RenterRecipient.KindAsync(db, agreement.RenterId, ct) == RecipientKind.Rider)
+            await EnsureIdentityGateAsync(agreement, branch, ct);
 
         var vehicle = await db.RentalVehicles.FirstOrDefaultAsync(v => v.Id == request.AllottedVehicleId, ct)
             ?? throw new InvalidOperationException($"Rental vehicle {request.AllottedVehicleId} not found.");
@@ -168,7 +176,8 @@ public sealed class RentalService(
             }
         }
 
-        await notifications.CreateAsync(agreement.OrgUnitId, agreement.OrgBranchId, RecipientKind.Rider,
+        await notifications.CreateAsync(agreement.OrgUnitId, agreement.OrgBranchId,
+            await RenterRecipient.KindAsync(db, agreement.RenterId, ct),
             agreement.RenterId.ToString(), NotificationType.General,
             $"Agreement {agreement.AgreementRef} active", "Your rental agreement is now active.", ct);
         return agreement;
@@ -217,7 +226,8 @@ public sealed class RentalService(
         await ReleaseVehicleAsync(agreement, ct);
         await db.SaveChangesAsync(ct);
 
-        await notifications.CreateAsync(agreement.OrgUnitId, agreement.OrgBranchId, RecipientKind.Rider,
+        await notifications.CreateAsync(agreement.OrgUnitId, agreement.OrgBranchId,
+            await RenterRecipient.KindAsync(db, agreement.RenterId, ct),
             agreement.RenterId.ToString(), NotificationType.DepositRefund,
             $"Agreement {agreement.AgreementRef} completed", "Deposit refund (if any) is being processed.", ct);
         return agreement;
@@ -332,7 +342,8 @@ public sealed class RentalService(
                 PaymentMethod.Online, damage.Id.ToString(), $"damage-{damage.Id}",
                 $"Damage recovery {damage.DamageRef}", ct);
 
-        await notifications.CreateAsync(agreement.OrgUnitId, agreement.OrgBranchId, RecipientKind.Rider,
+        await notifications.CreateAsync(agreement.OrgUnitId, agreement.OrgBranchId,
+            await RenterRecipient.KindAsync(db, agreement.RenterId, ct),
             agreement.RenterId.ToString(), NotificationType.General,
             $"Damage charge {damage.DamageRef}", $"{request.Category} damage of {request.RecoveryAmount} recorded.", ct);
         return damage;
@@ -355,7 +366,8 @@ public sealed class RentalService(
         foreach (var payment in pendingPayments) payment.Status = PaymentStatus.Cancelled;
         await db.SaveChangesAsync(ct);
 
-        await notifications.CreateAsync(damage.OrgUnitId, damage.OrgBranchId, RecipientKind.Rider,
+        await notifications.CreateAsync(damage.OrgUnitId, damage.OrgBranchId,
+            await RenterRecipient.KindAsync(db, damage.RenterId, ct),
             damage.RenterId.ToString(), NotificationType.General,
             $"Damage {damage.DamageRef} waived", "The damage charge has been waived.", ct);
         return damage;

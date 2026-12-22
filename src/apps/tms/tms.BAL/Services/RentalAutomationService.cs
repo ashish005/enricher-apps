@@ -57,7 +57,7 @@ public sealed class RentalAutomationService(
                 }
 
                 await notifications.CreateOncePerDayAsync(branch.OrgUnitId, branch.Id, branch.TimeZoneId,
-                    RecipientKind.Rider, agreement.RenterId.ToString(), NotificationType.AgreementOverdue,
+                    await RenterRecipient.KindAsync(db, agreement.RenterId, ct), agreement.RenterId.ToString(), NotificationType.AgreementOverdue,
                     $"Agreement {agreement.AgreementRef} overdue",
                     $"Agreement {agreement.AgreementRef} expired on {expiryDate:yyyy-MM-dd}.", ct);
 
@@ -88,7 +88,7 @@ public sealed class RentalAutomationService(
                 }
 
                 await notifications.CreateOncePerDayAsync(branch.OrgUnitId, branch.Id, branch.TimeZoneId,
-                    RecipientKind.Rider, agreement.RenterId.ToString(), NotificationType.LateFeeAccrued,
+                    await RenterRecipient.KindAsync(db, agreement.RenterId, ct), agreement.RenterId.ToString(), NotificationType.LateFeeAccrued,
                     $"Late fee accruing {agreement.AgreementRef}",
                     $"Daily late fees are accruing on agreement {agreement.AgreementRef}.", ct);
             }
@@ -237,7 +237,8 @@ public sealed class RentalAutomationService(
                     RefundAmount = refundAmount,
                     CurrencyCode = agreement.CurrencyCode,
                 });
-                await notifications.CreateAsync(branch.OrgUnitId, branch.Id, RecipientKind.Rider,
+                await notifications.CreateAsync(branch.OrgUnitId, branch.Id,
+                    await RenterRecipient.KindAsync(db, agreement.RenterId, ct),
                     agreement.RenterId.ToString(), NotificationType.DepositRefund,
                     $"Deposit refund {agreement.AgreementRef}",
                     $"A deposit refund of {refundAmount} {agreement.CurrencyCode} is being processed.", ct);

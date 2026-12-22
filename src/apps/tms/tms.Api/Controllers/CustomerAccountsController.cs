@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Shared.Core;
 using Shared.Infra;
+using TMS.BAL.Services;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
@@ -24,16 +25,40 @@ public sealed record UpdateCustomerProfileRequest(
     string? City = null, string? LocationLabel = null,
     bool? LocationConsent = null, bool? ContactsConsent = null);
 
+public sealed record ReportOwnDamageRequest(
+    string Category, string Description, decimal RecoveryAmount = 0m, string? Photos = null);
+
 /// <summary>
 /// Customer self-service (row-scoped to the caller's ExternalSubject): location-first
 /// registration (IdP/enricher-ai-extension owns OTP + subject issuance; tms only
-/// consumes the subject), own bookings, documents, notifications and profile.
-/// No org browsing, no cross-customer reads.
+/// consumes the subject), own bookings/documents/notifications/profile, and rental
+/// agreements + billing (agreements, payments, damages, activity) once staff create
+/// an agreement against the customer's id as the renter reference.
+/// Staff customer directory list is permission-gated like the rider directory.
 /// </summary>
 [ApiController]
 [Route("api/customers")]
-public class CustomerAccountsController(AppDbContext db, ITenantContext tenant) : ControllerBase
+public class CustomerAccountsController(AppDbContext db, ITenantContext tenant, IRentalService rental) : ControllerBase
 {
+    /// <summary>Staff customer directory for agreement pickers (tenant-scoped).</summary>
+    [HttpGet]
+    public async Task<ActionResult<object>> GetAll([FromQuery] string? search, CancellationToken ct)
+    {
+        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("TMS.customers.read"))
+            return Forbid();
+
+        var query = db.Customers.AsNoTracking().AsQueryable();
+        if (!string.IsNullOrWhiteSpace(search))
+            query = query.Where(c => c.Name.Contains(search) || c.MobileNo.Contains(search) || c.EmailId.Contains(search));
+
+        var customers = await query
+            .OrderByDescending(c => c.RegistrationDate)
+            .Take(200)
+            .Select(c => new { c.Id, c.Name, c.MobileNo, c.EmailId, c.City, c.RegistrationDate })
+            .ToListAsync(ct);
+        return Ok(customers);
+    }
+
     [HttpPost("register")]
     public async Task<ActionResult<Customer>> Register([FromBody] RegisterCustomerRequest request, CancellationToken ct)
     {
@@ -207,6 +232,79 @@ public class CustomerAccountsController(AppDbContext db, ITenantContext tenant) 
         db.VerificationDocuments.Add(document);
         await db.SaveChangesAsync(ct);
         return CreatedAtAction(nameof(GetMyDocuments), null, document);
+    }
+
+    [HttpGet("me/agreements")]
+    public async Task<ActionResult<List<RentalAgreement>>> GetMyAgreements(CancellationToken ct)
+    {
+        var customer = await CurrentCustomerAsync(ct);
+        if (customer is null) return Unauthorized();
+        return Ok(await db.RentalAgreements.AsNoTracking()
+            .Include(a => a.Model).ThenInclude(m => m.BaseModel)
+            .Include(a => a.Plan)
+            .Include(a => a.AllottedVehicle)
+            .Include(a => a.PickupLocation)
+            .Include(a => a.DropoffLocation)
+            .Where(a => a.RenterId == customer.Id && !a.IsDeleted)
+            .OrderByDescending(a => a.Id)
+            .Take(100).ToListAsync(ct));
+    }
+
+    [HttpGet("me/payments")]
+    public async Task<ActionResult<List<RentalPayment>>> GetMyPayments(CancellationToken ct)
+    {
+        var customer = await CurrentCustomerAsync(ct);
+        if (customer is null) return Unauthorized();
+        return Ok(await db.RentalPayments.AsNoTracking()
+            .Where(p => p.RenterId == customer.Id && !p.IsDeleted)
+            .OrderByDescending(p => p.Id)
+            .Take(100).ToListAsync(ct));
+    }
+
+    [HttpGet("me/damages")]
+    public async Task<ActionResult<List<RentalDamage>>> GetMyDamages(CancellationToken ct)
+    {
+        var customer = await CurrentCustomerAsync(ct);
+        if (customer is null) return Unauthorized();
+        return Ok(await db.RentalDamages.AsNoTracking()
+            .Include(d => d.Agreement)
+            .Include(d => d.Vehicle)
+            .Where(d => d.RenterId == customer.Id && !d.IsDeleted)
+            .OrderByDescending(d => d.Id)
+            .Take(100).ToListAsync(ct));
+    }
+
+    /// <summary>Report a damage against own active agreement's allotted vehicle.</summary>
+    [HttpPost("me/agreements/{id:int}/damages")]
+    public async Task<ActionResult<RentalDamage>> ReportDamage(int id, [FromBody] ReportOwnDamageRequest request, CancellationToken ct)
+    {
+        var customer = await CurrentCustomerAsync(ct);
+        if (customer is null) return Unauthorized();
+        var agreement = await db.RentalAgreements.AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == id && a.RenterId == customer.Id && !a.IsDeleted, ct);
+        if (agreement is null) return NotFound();
+        if (agreement.AllottedVehicleId is not { } vehicleId)
+            return Conflict("No vehicle is allotted on this agreement.");
+
+        try
+        {
+            var damage = await rental.ReportDamageAsync(agreement.Id, new ReportDamageRequest(
+                vehicleId, "Customer", request.Category, request.Description,
+                request.RecoveryAmount, request.Photos), ct);
+            return Ok(damage);
+        }
+        catch (InvalidOperationException ex) { return Conflict(ex.Message); }
+    }
+
+    [HttpGet("me/activity")]
+    public async Task<ActionResult<List<CustomerActivity>>> GetMyActivity(CancellationToken ct)
+    {
+        var customer = await CurrentCustomerAsync(ct);
+        if (customer is null) return Unauthorized();
+        return Ok(await db.CustomerActivities.AsNoTracking()
+            .Where(a => a.CustomerId == customer.Id && !a.IsDeleted)
+            .OrderByDescending(a => a.Timestamp)
+            .Take(100).ToListAsync(ct));
     }
 
     private async Task<Customer?> CurrentCustomerAsync(CancellationToken ct)

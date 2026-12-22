@@ -113,8 +113,6 @@ public class RentalAgreement : OrgBranchEntityAudit
     public int? PickupFuelLevelPct { get; set; }
     public int? DropoffFuelLevelPct { get; set; }
 
-    [ForeignKey("RenterId")]
-    public virtual Rider Renter { get; set; } = null!;
 
     [ForeignKey("RentalVehicleModelId")]
     public virtual RentalVehicleModel Model { get; set; } = null!;
@@ -189,6 +187,4 @@ public class RentalRecharge : OrgBranchEntityAudit
     [ForeignKey("AgreementId")]
     public virtual RentalAgreement Agreement { get; set; } = null!;
 
-    [ForeignKey("RenterId")]
-    public virtual Rider Renter { get; set; } = null!;
 }

@@ -170,7 +170,8 @@ public sealed class PaymentService(
             await db.SaveChangesAsync(ct);
             await ApplySuccessSideEffectsAsync(payment, ct);
             await db.SaveChangesAsync(ct);
-            await notifications.CreateAsync(payment.OrgUnitId, payment.OrgBranchId, RecipientKind.Rider,
+            await notifications.CreateAsync(payment.OrgUnitId, payment.OrgBranchId,
+                await RenterRecipient.KindAsync(db, payment.RenterId, ct),
                 payment.RenterId.ToString(), NotificationType.PaymentConfirmed,
                 $"Payment confirmed {payment.TransactionId}", $"{payment.Type} payment of {payment.Amount} confirmed.", ct);
         }

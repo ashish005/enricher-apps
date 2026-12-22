@@ -56,8 +56,6 @@ public class VehicleExchange : OrgBranchEntityAudit
     [ForeignKey("AgreementId")]
     public virtual RentalAgreement Agreement { get; set; } = null!;
 
-    [ForeignKey("RenterId")]
-    public virtual Rider Renter { get; set; } = null!;
 
     [ForeignKey("FromVehicleId")]
     public virtual RentalVehicle FromVehicle { get; set; } = null!;

@@ -17,7 +17,10 @@ public class TripSheetsController(AppDbContext db, ITripSheetService tripSheets)
 {
     [HttpGet]
     public async Task<ActionResult<List<TripSheet>>> GetAll(CancellationToken ct)
-        => Ok(await db.TripSheets.AsNoTracking().Include(s => s.Lines)
+        => Ok(await db.TripSheets.AsNoTracking()
+            .Include(s => s.Driver)
+            .Include(s => s.Vehicle)
+            .Include(s => s.Lines).ThenInclude(l => l.TripSheetLineHead)
             .Where(s => !s.IsDeleted)
             .OrderByDescending(s => s.Id)
             .Take(200)
@@ -26,7 +29,10 @@ public class TripSheetsController(AppDbContext db, ITripSheetService tripSheets)
     [HttpGet("{id:int}")]
     public async Task<ActionResult<TripSheet>> GetById(int id, CancellationToken ct)
     {
-        var sheet = await db.TripSheets.AsNoTracking().Include(s => s.Lines)
+        var sheet = await db.TripSheets.AsNoTracking()
+            .Include(s => s.Driver)
+            .Include(s => s.Vehicle)
+            .Include(s => s.Lines).ThenInclude(l => l.TripSheetLineHead)
             .FirstOrDefaultAsync(s => s.Id == id && !s.IsDeleted, ct);
         return sheet is null ? NotFound() : Ok(sheet);
     }

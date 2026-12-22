@@ -2563,8 +2563,6 @@ namespace tms.Migrations.Migrations
 
                     b.HasIndex("AgreementId");
 
-                    b.HasIndex("RenterId");
-
                     b.ToTable("RentalRecharges", "tms");
                 });
 
@@ -2672,8 +2670,6 @@ namespace tms.Migrations.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ActiveAgreementId");
-
-                    b.HasIndex("AssignedRenterId");
 
                     b.HasIndex("RentalVehicleModelId");
 
@@ -3116,8 +3112,6 @@ namespace tms.Migrations.Migrations
                     b.HasIndex("AgreementId");
 
                     b.HasIndex("FromVehicleId");
-
-                    b.HasIndex("RenterId");
 
                     b.HasIndex("ToVehicleId");
 
@@ -5275,12 +5269,6 @@ namespace tms.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("TMS.DomainEntities.Rider", "Renter")
-                        .WithMany("Agreements")
-                        .HasForeignKey("RenterId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.Navigation("AllottedVehicle");
 
                     b.Navigation("DropoffLocation");
@@ -5290,8 +5278,6 @@ namespace tms.Migrations.Migrations
                     b.Navigation("PickupLocation");
 
                     b.Navigation("Plan");
-
-                    b.Navigation("Renter");
                 });
 
             modelBuilder.Entity("TMS.DomainEntities.Rental.RentalDamage", b =>
@@ -5302,12 +5288,6 @@ namespace tms.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("TMS.DomainEntities.Rider", "Renter")
-                        .WithMany("DamageRecords")
-                        .HasForeignKey("RenterId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("TMS.DomainEntities.Rental.RentalVehicle", "Vehicle")
                         .WithMany("DamageRecords")
                         .HasForeignKey("VehicleId")
@@ -5315,8 +5295,6 @@ namespace tms.Migrations.Migrations
                         .IsRequired();
 
                     b.Navigation("Agreement");
-
-                    b.Navigation("Renter");
 
                     b.Navigation("Vehicle");
                 });
@@ -5330,14 +5308,6 @@ namespace tms.Migrations.Migrations
                     b.HasOne("TMS.DomainEntities.Rental.RentalDamage", null)
                         .WithMany("Payments")
                         .HasForeignKey("RentalDamageId");
-
-                    b.HasOne("TMS.DomainEntities.Rider", "Renter")
-                        .WithMany("Payments")
-                        .HasForeignKey("RenterId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Renter");
                 });
 
             modelBuilder.Entity("TMS.DomainEntities.Rental.RentalPlan", b =>
@@ -5363,15 +5333,7 @@ namespace tms.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("TMS.DomainEntities.Rider", "Renter")
-                        .WithMany()
-                        .HasForeignKey("RenterId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.Navigation("Agreement");
-
-                    b.Navigation("Renter");
                 });
 
             modelBuilder.Entity("TMS.DomainEntities.Rental.RentalVehicle", b =>
@@ -5379,11 +5341,6 @@ namespace tms.Migrations.Migrations
                     b.HasOne("TMS.DomainEntities.Rental.RentalAgreement", "ActiveAgreement")
                         .WithMany()
                         .HasForeignKey("ActiveAgreementId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("TMS.DomainEntities.Rider", "AssignedRenter")
-                        .WithMany()
-                        .HasForeignKey("AssignedRenterId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("TMS.DomainEntities.Rental.RentalVehicleModel", "Model")
@@ -5404,8 +5361,6 @@ namespace tms.Migrations.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("ActiveAgreement");
-
-                    b.Navigation("AssignedRenter");
 
                     b.Navigation("BaseVehicle");
 
@@ -5489,12 +5444,6 @@ namespace tms.Migrations.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("TMS.DomainEntities.Rider", "Renter")
-                        .WithMany()
-                        .HasForeignKey("RenterId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
                     b.HasOne("TMS.DomainEntities.Rental.RentalVehicle", "ToVehicle")
                         .WithMany()
                         .HasForeignKey("ToVehicleId")
@@ -5504,8 +5453,6 @@ namespace tms.Migrations.Migrations
                     b.Navigation("Agreement");
 
                     b.Navigation("FromVehicle");
-
-                    b.Navigation("Renter");
 
                     b.Navigation("ToVehicle");
                 });
@@ -5976,13 +5923,7 @@ namespace tms.Migrations.Migrations
                 {
                     b.Navigation("Activities");
 
-                    b.Navigation("Agreements");
-
-                    b.Navigation("DamageRecords");
-
                     b.Navigation("IdentityVerification");
-
-                    b.Navigation("Payments");
 
                     b.Navigation("ReferralsMade");
 

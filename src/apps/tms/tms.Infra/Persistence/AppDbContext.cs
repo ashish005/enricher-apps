@@ -109,7 +109,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
             .HasIndex(x => new { x.VehicleInspectionHeadId, x.FuelTypeId }).IsUnique();
         builder.Entity<RentalPayment>()
             .HasIndex(x => x.IdempotencyKey).IsUnique();
-
         // Rental fleet
         builder.Entity<RentalVehicle>()
             .HasOne(v => v.BaseVehicle).WithMany().HasForeignKey(v => v.VehicleId).OnDelete(DeleteBehavior.SetNull);
@@ -118,12 +117,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         builder.Entity<RentalVehicle>()
             .HasOne(v => v.Location).WithMany().HasForeignKey(v => v.ServiceLocationId).OnDelete(DeleteBehavior.Restrict);
         builder.Entity<RentalVehicle>()
-            .HasOne(v => v.AssignedRenter).WithMany().HasForeignKey(v => v.AssignedRenterId).OnDelete(DeleteBehavior.SetNull);
-        builder.Entity<RentalVehicle>()
             .HasOne(v => v.ActiveAgreement).WithMany().HasForeignKey(v => v.ActiveAgreementId).OnDelete(DeleteBehavior.SetNull);
 
-        builder.Entity<RentalAgreement>()
-            .HasOne(a => a.Renter).WithMany(r => r.Agreements).HasForeignKey(a => a.RenterId).OnDelete(DeleteBehavior.Restrict);
+        // RenterId on rental entities is a polymorphic renter reference (Rider or
+        // Customer id) — intentionally no FK/navigation so customer agreements work.
+        // Indexed: renter self-service feeds filter on it.
+        builder.Entity<RentalAgreement>().HasIndex(a => a.RenterId);
         builder.Entity<RentalAgreement>()
             .HasOne(a => a.Model).WithMany(m => m.Agreements).HasForeignKey(a => a.RentalVehicleModelId).OnDelete(DeleteBehavior.Restrict);
         builder.Entity<RentalAgreement>()
@@ -137,16 +136,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
 
         builder.Entity<RentalRecharge>()
             .HasOne(r => r.Agreement).WithMany(a => a.Recharges).HasForeignKey(r => r.AgreementId).OnDelete(DeleteBehavior.Cascade);
-        builder.Entity<RentalRecharge>()
-            .HasOne(r => r.Renter).WithMany().HasForeignKey(r => r.RenterId).OnDelete(DeleteBehavior.Restrict);
 
         builder.Entity<RentalPayment>()
-            .HasOne(p => p.Renter).WithMany(r => r.Payments).HasForeignKey(p => p.RenterId).OnDelete(DeleteBehavior.Restrict);
+            .HasIndex(p => p.RenterId);
 
         builder.Entity<RentalDamage>()
             .HasOne(d => d.Agreement).WithMany(a => a.DamageRecords).HasForeignKey(d => d.AgreementId).OnDelete(DeleteBehavior.Restrict);
         builder.Entity<RentalDamage>()
-            .HasOne(d => d.Renter).WithMany(r => r.DamageRecords).HasForeignKey(d => d.RenterId).OnDelete(DeleteBehavior.Restrict);
+            .HasIndex(d => d.RenterId);
         builder.Entity<RentalDamage>()
             .HasOne(d => d.Vehicle).WithMany(v => v.DamageRecords).HasForeignKey(d => d.VehicleId).OnDelete(DeleteBehavior.Restrict);
 
