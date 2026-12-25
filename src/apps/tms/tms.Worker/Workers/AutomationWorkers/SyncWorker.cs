@@ -39,6 +39,8 @@ public sealed class SyncWorker(IServiceScopeFactory scopeFactory, ILogger<SyncWo
             .Take(BatchSize)
             .ToListAsync<OrgBranch>(ct);
 
+        logger.LogInformation("SyncWorker cycle starting: {BranchCount} seeded branch(s)", branches.Count);
+
         foreach (var branch in branches)
         {
             var resource = $"sync:{branch.Id}";
@@ -53,7 +55,7 @@ public sealed class SyncWorker(IServiceScopeFactory scopeFactory, ILogger<SyncWo
             try
             {
                 tenant.SetSystemBranchContext(branch.OrgUnitId, branch.Id, branch.CountryId, branch.TimeZoneId);
-                await SyncBranchAsync(db, services, branch, ct);
+                await SyncBranchAsync(db, services, branch, TimeSpan.FromSeconds(configuration.GetValue("Worker__SyncStepTimeoutSeconds", 120)), ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -67,27 +69,34 @@ public sealed class SyncWorker(IServiceScopeFactory scopeFactory, ILogger<SyncWo
         }
     }
 
-    private async Task SyncBranchAsync(AppDbContext db, IServiceProvider services, OrgBranch branch, CancellationToken ct)
+    private async Task SyncBranchAsync(AppDbContext db, IServiceProvider services, OrgBranch branch, TimeSpan stepTimeout, CancellationToken ct)
     {
         var req = new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id, ApplyDemoSeed = branch.ApplyDemoSeed };
-        var steps = new (string Name, Func<Task> Run)[]
+        var steps = new (string Name, Func<CancellationToken, Task> Run)[]
         {
-            ("accounts", () => services.GetRequiredService<IAccountSyncService>().SyncBranchAsync(branch, ct)),
-            ("payments", () => services.GetRequiredService<IPaymentService>().SyncBranchAsync(req, ct)),
-            ("payouts", () => services.GetRequiredService<IPayoutService>().SyncBranchAsync(branch, ct)),
-            ("inspections", () => services.GetRequiredService<IInspectionService>().SweepAsync(branch, ct)),
-            ("rentals", () => services.GetRequiredService<IRentalAutomationService>().RunBranchAsync(branch, ct)),
-            ("notifications", () => services.GetRequiredService<INotificationDeliveryService>().ProcessBranchAsync(branch, ct)),
+            ("accounts", token => services.GetRequiredService<IAccountSyncService>().SyncBranchAsync(branch, token)),
+            ("payments", token => services.GetRequiredService<IPaymentService>().SyncBranchAsync(req, token)),
+            ("payouts", token => services.GetRequiredService<IPayoutService>().SyncBranchAsync(branch, token)),
+            ("inspections", token => services.GetRequiredService<IInspectionService>().SweepAsync(branch, token)),
+            ("rentals", token => services.GetRequiredService<IRentalAutomationService>().RunBranchAsync(branch, token)),
+            ("notifications", token => services.GetRequiredService<INotificationDeliveryService>().ProcessBranchAsync(branch, token)),
         };
 
         foreach (var (name, run) in steps)
         {
+            using var stepCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            stepCts.CancelAfter(stepTimeout);
             try
             {
-                await run();
-                logger.LogDebug("SyncWorker {Step} OK for branch {BranchId}", name, branch.Id);
+                await run(stepCts.Token);
+                logger.LogInformation("SyncWorker {Step} OK for branch {BranchId}", name, branch.Id);
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                logger.LogWarning("SyncWorker {Step} timed out after {Timeout} for branch {BranchId}", name, stepTimeout, branch.Id);
+                db.ChangeTracker.Clear();
+            }
+            catch (Exception ex)
             {
                 logger.LogError(ex, "SyncWorker {Step} failed for branch {BranchId}", name, branch.Id);
                 db.ChangeTracker.Clear();
