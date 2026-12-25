@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using Shared.Core;
 using IMS.Enums;
-namespace IMS.CoreEntities
+namespace Edu.CoreEntities
 {
     public class Course : OrgEntityAudit
     {

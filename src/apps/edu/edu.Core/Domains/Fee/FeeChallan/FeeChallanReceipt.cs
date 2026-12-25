@@ -2,7 +2,7 @@ using System;
 using System.ComponentModel.DataAnnotations;
 using Shared.Core;
 using IMS.Enums;
-namespace IMS.CoreEntities
+namespace Edu.CoreEntities
 {
     public class FeeChallanReceipt : OrgEntityAudit
     {

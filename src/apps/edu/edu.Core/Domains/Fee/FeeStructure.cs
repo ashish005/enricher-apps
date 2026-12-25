@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core;
 using IMS.Enums;
-namespace IMS.CoreEntities
+namespace Edu.CoreEntities
 {
     public class FeeStructure : OrgEntityAudit
     {

@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Shared.Core;
 using IMS.Enums;
 
-namespace IMS.CoreEntities
+namespace Edu.CoreEntities
 {
     public class FeePlan : OrgBranchEntityAudit
     {

@@ -8,7 +8,6 @@ using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
-using Shared.Core;
 
 namespace TMS.BAL.Seed.UnitOfWork.SeedTenant;
 
@@ -46,8 +45,6 @@ public interface ICatalogSeeder
     Task<Dictionary<string, ServiceLocation>> SeedServiceLocationsAsync(Guid orgId, Guid orgBranchId, CancellationToken ct = default);
 }
 
-public sealed partial class CatalogSeeder(
-    IAppDbContext db,
-    ILogger<CatalogSeeder> logger) : ICatalogSeeder
+public sealed partial class CatalogSeeder(IAppDbContext db, ILogger<CatalogSeeder> logger) : ICatalogSeeder
 {
 }

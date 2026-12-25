@@ -13,8 +13,6 @@ namespace Microsoft.Extensions.DependencyInjection
     {
         public static IServiceCollection RegisterHmsInfraDbContext(this IServiceCollection services, IConfiguration configuration)
         {
-            services.RegistereInfra_DbContext(configuration);
-
             var connectionString = configuration.GetConnectionString("DefaultConnection")
                 ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is missing.");
 
@@ -26,7 +24,11 @@ namespace Microsoft.Extensions.DependencyInjection
                         b.MigrationsHistoryTable("__MigrationsHistory", "hms");
                         b.EnableRetryOnFailure();
                     })
-                    .AddInterceptors(serviceProvider.GetRequiredService<AuditInterceptor>())
+                    .AddInterceptors(
+                        serviceProvider.GetRequiredService<AuditInterceptor>(),
+                        serviceProvider.GetRequiredService<DomainEventOutboxInterceptor>(),
+                        serviceProvider.GetRequiredService<SqlCommandLogger>()
+                    )
                     .ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))
                     //.EnableSensitiveDataLogging(true)
                     .EnableDetailedErrors();

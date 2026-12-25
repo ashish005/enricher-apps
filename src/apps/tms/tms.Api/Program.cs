@@ -16,7 +16,6 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 });
 
 builder.Services.RegisterAppServices(builder.Configuration, builder.Environment);
-builder.Services.RegisterTmsInfraDbContext(builder.Configuration);
 builder.Services.RegisterTmsBalServices(builder.Configuration);
 
 var app = builder.Build();

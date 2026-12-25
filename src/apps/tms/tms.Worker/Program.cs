@@ -12,7 +12,6 @@ builder.Logging.AddConsole();
 builder.Logging.SetMinimumLevel(LogLevel.Debug);
 
 builder.Services.RegisterSharedWorkerServices(builder.Configuration, builder.Environment, "TmsWorker");
-builder.Services.RegisterTmsInfraDbContext(builder.Configuration);
 builder.Services.RegisterTmsBalServices(builder.Configuration);
 
 // Domain-event outbox handlers (consumed by the lease-based OutboxProcessor).

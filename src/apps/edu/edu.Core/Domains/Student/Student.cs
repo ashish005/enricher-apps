@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 using Shared.Core;
-namespace IMS.CoreEntities
+namespace Edu.CoreEntities
 {
     public class Student : OrgEntityAudit
     {

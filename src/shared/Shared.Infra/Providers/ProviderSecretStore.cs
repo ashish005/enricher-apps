@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Configuration;
 
-namespace Edu.BAL.Providers;
+namespace Shared.Infra.Providers;
 
 public interface IProviderSecretStore
 {
@@ -22,7 +22,7 @@ public sealed class ConfigurationProviderSecretStore(IConfiguration configuratio
             return Task.FromResult<string?>(value);
         }
 
-        var envKey = "EDU_SECRET__" + secretRef.Replace(':', '_').ToUpperInvariant();
+        var envKey = "SECRET__" + secretRef.Replace(':', '_').ToUpperInvariant();
         value = Environment.GetEnvironmentVariable(envKey);
         return Task.FromResult<string?>(string.IsNullOrWhiteSpace(value) ? null : value);
     }

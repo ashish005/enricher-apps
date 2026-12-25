@@ -15,7 +15,7 @@ namespace Microsoft.Extensions.DependencyInjection
             services.Configure<HostOptions>(options => options.BackgroundServiceExceptionBehavior = BackgroundServiceExceptionBehavior.Ignore);
 
             services.AddSingleton(new WorkerIdentity(workerName));
-            services.RegisterSharedInfraServices(configuration);
+            services.RegisterSharedBalServices(configuration);
             services.AddOutboxProcessor(configuration);
 
             // Dynamic channel reconfiguration (shared across all apps)

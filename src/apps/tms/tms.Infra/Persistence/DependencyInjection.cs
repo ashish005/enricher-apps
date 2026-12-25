@@ -20,8 +20,6 @@ public static partial class DependencyInjection
     /// </summary>
     public static IServiceCollection RegisterTmsInfraDbContext(this IServiceCollection services, IConfiguration configuration)
     {
-        services.RegistereInfra_DbContext(configuration);
-
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is missing.");
 
@@ -36,19 +34,14 @@ public static partial class DependencyInjection
                 .AddInterceptors(
                     serviceProvider.GetRequiredService<AuditInterceptor>(),
                     serviceProvider.GetRequiredService<DomainEventOutboxInterceptor>(),
-                    serviceProvider.GetRequiredService<SqlCommandLogger>())
+                    serviceProvider.GetRequiredService<SqlCommandLogger>()
+                )
                 .ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))
                 //.EnableSensitiveDataLogging(true)
                 .EnableDetailedErrors();
         });
         // Aliases so shared services (tenant mapping, messaging stores) can resolve the app DbContext.
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
-
-        // Domain-event → outbox interceptor (runs inside SaveChanges so events are
-        // persisted atomically with the state change).
-        services.AddScoped<DomainEventOutboxInterceptor>();
-        services.AddScoped<SqlCommandLogger>();
-
         return services;
     }
 }

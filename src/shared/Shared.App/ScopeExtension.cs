@@ -78,11 +78,10 @@ namespace Microsoft.Extensions.DependencyInjection
                 options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
             });
 
-            services.RegisterSharedInfraServices(configuration);
+            services.RegisterSharedBalServices(configuration);
 
             services.AddScoped<IAuthenticationAdapter, AuthenticationAdapter>();
             services.AddScoped<IIdentitySessionService, IdentitySessionService>();
-            services.AddScoped<ITenantContext, TenantContext>();
             services.AddScoped<ITenantEntityMappingService, TenantEntityMappingService>();
         }
     }

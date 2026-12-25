@@ -1,5 +1,5 @@
 using Edu.Infra.Persistence;
-using IMS.CoreEntities;
+using Edu.CoreEntities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;

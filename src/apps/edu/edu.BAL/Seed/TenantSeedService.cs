@@ -5,7 +5,7 @@ using Shared.Core;
 using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Services;
 
-namespace EDU.BAL.Services;
+namespace Edu.BAL.Services;
 
 public interface ISeedTenantService
 {
@@ -23,20 +23,38 @@ public interface ISeedTenantService
 /// </summary>
 public sealed partial class SeedTenantService(
     IAppDbContext db,
-    //ICatalogSeeder catalogSeeder,
-    ITimeZoneService clock,
-    ILogger<SeedTenantService> logger,
-    IConfiguration configuration) : ISeedTenantService
+    ILogger<SeedTenantService> logger) : ISeedTenantService
 {
     public async Task SeedTenantAsync(SeedTenantReq request, CancellationToken ct = default)
     {
-        // Tier G: Global masters (once per org)
-        // await SeedGlobalMastersAsync(request, ct);
+        var orgId = request.OrgId;
+        var orgBranchId = request.OrgBranchId;
 
-        // // Tier C: Country-specific masters (once per org+country)
-        // await SeedCountryMastersAsync(request, ct);
+        int countryId = await ResolveBranchCountryIdAsync(orgBranchId, ct);
 
-        // // Tier O: Demo data (env-gated)
-        // await SeedDemoMastersAsync(request, ct);
+        await SeedGlobalMastersAsync(request, ct);
+        await SeedCountryMastersAsync(request, countryId, ct);
+
+        if (request.EnableDemo)
+        {
+            await SeedDemoAsync(request, countryId, ct);
+        }
+
+        logger.LogInformation(
+            "Edu tenant seed completed for org {OrgId} branch {OrgBranchId} (country {CountryId})",
+            orgId, orgBranchId, countryId);
+    }
+
+    private async Task<int> ResolveBranchCountryIdAsync(Guid orgBranchId, CancellationToken ct)
+    {
+        var branch = await db.Set<OrgBranch>()
+            .FirstOrDefaultAsync(b => b.Id == orgBranchId, ct);
+
+        if (branch is null)
+        {
+            return 1; // launch country fallback
+        }
+
+        return branch.CountryId;
     }
 }

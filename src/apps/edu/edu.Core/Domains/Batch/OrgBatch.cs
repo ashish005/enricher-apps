@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core;
 
-namespace IMS.CoreEntities
+namespace Edu.CoreEntities
 {
     public class OrgBatch : OrgBranchEntityAudit
     {

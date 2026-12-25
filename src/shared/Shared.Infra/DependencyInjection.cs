@@ -21,6 +21,7 @@ public static partial class DependencyInjection
 {
     public static IServiceCollection RegisterSharedInfraServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.RegistereInfraPersistenceServices(configuration);
         services.AddScoped<IEnricherAiClient, EnricherAiClient>();
 
         // Circuit breaker shared across all EnricherAiClient calls; trips when the

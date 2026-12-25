@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using Shared.Core;
 
-namespace IMS.CoreEntities
+namespace Edu.CoreEntities
 {
     public class FeePenalityType : OrgEntityAudit
     {

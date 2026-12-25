@@ -1,6 +1,6 @@
-namespace Edu.BAL.Providers;
+namespace Shared.Infra.Providers;
 
-public class EduPlatformOptions
+public class PlatformOptions
 {
     public SourceOfTruth SourceOfTruth { get; set; } = SourceOfTruth.Hybrid;
     public OfflineOptions Offline { get; set; } = new();

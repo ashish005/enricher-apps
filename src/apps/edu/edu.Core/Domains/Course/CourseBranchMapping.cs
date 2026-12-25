@@ -3,7 +3,7 @@ using System.Linq;
 using IMS.Enums;
 using Shared.Core;
 
-namespace IMS.CoreEntities
+namespace Edu.CoreEntities
 {
     public class CourseBranchMapping : OrgBranchEntityAudit
     {

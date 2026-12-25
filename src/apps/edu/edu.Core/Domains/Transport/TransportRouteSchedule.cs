@@ -1,7 +1,7 @@
 using System;
 using System.ComponentModel.DataAnnotations;
 using Shared.Core;
-namespace IMS.CoreEntities
+namespace Edu.CoreEntities
 {
     public class TransportRouteSchedule : OrgEntityAudit
     {

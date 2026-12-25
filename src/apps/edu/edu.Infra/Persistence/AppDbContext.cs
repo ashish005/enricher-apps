@@ -1,4 +1,4 @@
-using IMS.CoreEntities;
+using Edu.CoreEntities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 

@@ -20,8 +20,6 @@ public static partial class DependencyInjection
     /// </summary>
     public static IServiceCollection RegisterEduInfraDbContext(this IServiceCollection services, IConfiguration configuration)
     {
-        services.RegistereInfra_DbContext(configuration);
-
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException("ConnectionStrings:DefaultConnection is missing.");
 
@@ -33,7 +31,11 @@ public static partial class DependencyInjection
                     b.MigrationsHistoryTable("__MigrationsHistory", "edu");
                     b.EnableRetryOnFailure();
                 })
-                .AddInterceptors(serviceProvider.GetRequiredService<AuditInterceptor>())
+                .AddInterceptors(
+                    serviceProvider.GetRequiredService<AuditInterceptor>(),
+                    serviceProvider.GetRequiredService<DomainEventOutboxInterceptor>(),
+                    serviceProvider.GetRequiredService<SqlCommandLogger>()
+                )
                 .ConfigureWarnings(w => w.Throw(RelationalEventId.MultipleCollectionIncludeWarning))
                 //.EnableSensitiveDataLogging(true)
                 .EnableDetailedErrors();

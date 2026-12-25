@@ -11,7 +11,7 @@ public static partial class DependencyInjection
     /// <summary>Registers tms BAL services (seeders, domain services, workers' job services).</summary>
     public static IServiceCollection RegisterTmsBalServices(this IServiceCollection services, IConfiguration configuration)
     {
-        // Seeders
+        services.RegisterTmsInfraDbContext(configuration);
         services.RegisterTmsSeedServices(configuration);
 
         // Existing services

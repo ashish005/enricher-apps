@@ -11,7 +11,7 @@ namespace Microsoft.Extensions.DependencyInjection
 {
     public static partial class DependencyInjection
     {
-        public static IServiceCollection RegistereInfra_DbContext(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection RegistereInfraPersistenceServices(this IServiceCollection services, IConfiguration configuration)
         {
             try
             {
@@ -35,8 +35,12 @@ namespace Microsoft.Extensions.DependencyInjection
                 // because query filters bake tenant IDs into expression trees.
                 services.AddSingleton<IModelCacheKeyFactory, TenantModelCacheKeyFactory>();
 
-                services.AddScoped<AuditInterceptor>();
                 services.AddScoped<ITenantContext, TenantContext>();
+                // Domain-event → outbox interceptor (runs inside SaveChanges so events are
+                // persisted atomically with the state change).
+                services.AddScoped<AuditInterceptor>();
+                services.AddScoped<DomainEventOutboxInterceptor>();
+                services.AddScoped<SqlCommandLogger>();
                 return services;
             }
             catch (Exception ex)

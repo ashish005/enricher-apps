@@ -1,4 +1,4 @@
-namespace Edu.BAL.Providers;
+namespace Shared.Infra.Providers;
 
 public sealed class NullPaymentProvider : IPaymentProvider
 {

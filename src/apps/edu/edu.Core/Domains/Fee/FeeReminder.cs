@@ -1,7 +1,7 @@
 using System;
 using Shared.Core;
 
-namespace IMS.CoreEntities
+namespace Edu.CoreEntities
 {
     public class FeeReminder : OrgEntityAudit
     {

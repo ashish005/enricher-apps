@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
-    <ProjectReference Include="../Shared.Core/Shared.Core.csproj" />
     <ProjectReference Include="../Shared.Infra/Shared.Infra.csproj" />
   </ItemGroup>
   <PropertyGroup>

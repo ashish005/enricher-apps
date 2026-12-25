@@ -23,7 +23,7 @@ namespace edu.Migrations.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("IMS.CoreEntities.Course", b =>
+            modelBuilder.Entity("Edu.CoreEntities.Course", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -132,7 +132,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("Courses", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.CourseBranchMapping", b =>
+            modelBuilder.Entity("Edu.CoreEntities.CourseBranchMapping", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -180,7 +180,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("CourseBranchMappings", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.CourseSection", b =>
+            modelBuilder.Entity("Edu.CoreEntities.CourseSection", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -236,7 +236,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("CourseSections", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.CourseStudyMode", b =>
+            modelBuilder.Entity("Edu.CoreEntities.CourseStudyMode", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -286,7 +286,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("CourseStudyModes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeChallan", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeChallan", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -357,7 +357,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("FeeChallans", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeChallanDetail", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeChallanDetail", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -419,7 +419,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("FeeChallanDetails", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeChallanReceipt", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeChallanReceipt", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -474,7 +474,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("FeeChallanReceipts", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeConcessionType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeConcessionType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -529,7 +529,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("FeeConcessionTypes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeePenalityType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeePenalityType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -570,7 +570,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("FeePenalityTypes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeePenalityTypeRule", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeePenalityTypeRule", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -627,7 +627,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("FeePenalityTypeRules", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeePlan", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeePlan", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -699,7 +699,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("FeePlans", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeReminder", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeReminder", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -750,7 +750,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("FeeReminders", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeStructure", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeStructure", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -821,7 +821,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("FeeStructures", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeStructureSchedule", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeStructureSchedule", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -877,7 +877,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("FeeStructureSchedules", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeTax", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeTax", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -933,7 +933,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("FeeTaxes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -943,6 +943,9 @@ namespace edu.Migrations.Migrations
 
                     b.Property<decimal>("Amount")
                         .HasColumnType("numeric");
+
+                    b.Property<int>("CountryId")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -994,12 +997,15 @@ namespace edu.Migrations.Migrations
                     b.Property<int?>("SortOrder")
                         .HasColumnType("integer");
 
+                    b.Property<decimal>("TaxAmount")
+                        .HasColumnType("numeric");
+
                     b.HasKey("Id");
 
                     b.ToTable("FeeTypes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.OrgBatch", b =>
+            modelBuilder.Entity("Edu.CoreEntities.OrgBatch", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1059,7 +1065,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("OrgBatches", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.OrgClass", b =>
+            modelBuilder.Entity("Edu.CoreEntities.OrgClass", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1111,7 +1117,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("OrgClasses", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.OrgClassSection", b =>
+            modelBuilder.Entity("Edu.CoreEntities.OrgClassSection", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1160,7 +1166,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("OrgClassSections", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.OrgSession", b =>
+            modelBuilder.Entity("Edu.CoreEntities.OrgSession", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1208,7 +1214,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("OrgSessions", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.Period", b =>
+            modelBuilder.Entity("Edu.CoreEntities.Period", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1266,7 +1272,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("Periods", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.Student", b =>
+            modelBuilder.Entity("Edu.CoreEntities.Student", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1361,7 +1367,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("Students", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.StudentBatch", b =>
+            modelBuilder.Entity("Edu.CoreEntities.StudentBatch", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -1465,7 +1471,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("StudentBatches", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.StudyBoardType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.StudyBoardType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1522,7 +1528,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("StudyBoardTypes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.StudyDegreeType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.StudyDegreeType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1570,7 +1576,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("StudyDegreeTypes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.StudyLevelType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.StudyLevelType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1621,7 +1627,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("StudyLevelTypes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.StudyModeType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.StudyModeType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1668,7 +1674,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("StudyModeTypes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.StudyProgramType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.StudyProgramType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1717,7 +1723,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("StudyProgramTypes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.StudyStreamType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.StudyStreamType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1765,7 +1771,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("StudyStreamTypes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.Subject", b =>
+            modelBuilder.Entity("Edu.CoreEntities.Subject", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1821,7 +1827,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("Subjects", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.Transport", b =>
+            modelBuilder.Entity("Edu.CoreEntities.Transport", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1871,7 +1877,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("Transports", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.TransportRoute", b =>
+            modelBuilder.Entity("Edu.CoreEntities.TransportRoute", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1923,7 +1929,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("TransportRoutes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.TransportRouteSchedule", b =>
+            modelBuilder.Entity("Edu.CoreEntities.TransportRouteSchedule", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -1977,7 +1983,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("TransportRouteSchedules", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.TransportUser", b =>
+            modelBuilder.Entity("Edu.CoreEntities.TransportUser", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -2018,10 +2024,12 @@ namespace edu.Migrations.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("VechileId");
+
                     b.ToTable("TransportUsers", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.UserReservationCategoryType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.UserReservationCategoryType", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -2061,7 +2069,7 @@ namespace edu.Migrations.Migrations
                     b.ToTable("UserReservationCategoryTypes", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.Vechiles", b =>
+            modelBuilder.Entity("Edu.CoreEntities.Vechiles", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -2115,6 +2123,225 @@ namespace edu.Migrations.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Vechiles", "edu");
+                });
+
+            modelBuilder.Entity("Shared.Core.AuditLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ChangedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ChangedFields")
+                        .HasColumnType("text");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("NewValues")
+                        .HasColumnType("text");
+
+                    b.Property<string>("OldValues")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrgUnitId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedAt");
+
+                    b.HasIndex("OrgUnitId", "OrgBranchId", "EntityType", "EntityId");
+
+                    b.ToTable("AuditLogs", "edu");
+                });
+
+            modelBuilder.Entity("Shared.Core.AutomationJob", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Attempt")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("BranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateOnly>("BusinessDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ErrorDetails")
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsLocked")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("JobName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OrgUnitId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("OutboxMessageId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Parameters")
+                        .HasColumnType("text");
+
+                    b.Property<int>("RecordsEvaluated")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RecordsFailed")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("RecordsSucceeded")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("TriggerType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("WorkerName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusinessDate", "Status");
+
+                    b.HasIndex("OrgUnitId", "OrgBranchId", "WorkerName", "Status");
+
+                    b.ToTable("AutomationJobs", "edu");
+                });
+
+            modelBuilder.Entity("Shared.Core.DistributedLock", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LockedBy")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset>("LockedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Resource")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LockedUntil");
+
+                    b.HasIndex("Resource")
+                        .IsUnique();
+
+                    b.ToTable("DistributedLocks", "edu");
                 });
 
             modelBuilder.Entity("Shared.Core.InboxMessage", b =>
@@ -2479,6 +2706,12 @@ namespace edu.Migrations.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("character varying(400)");
 
+                    b.Property<Guid?>("ModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ModifiedDate")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset?>("NextRetryAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -2525,27 +2758,27 @@ namespace edu.Migrations.Migrations
                     b.ToTable("OutboxMessages", "edu");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.Course", b =>
+            modelBuilder.Entity("Edu.CoreEntities.Course", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.StudyDegreeType", "StudyDegree")
+                    b.HasOne("Edu.CoreEntities.StudyDegreeType", "StudyDegree")
                         .WithMany()
                         .HasForeignKey("StudyDegreeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.StudyLevelType", "StudyLevel")
+                    b.HasOne("Edu.CoreEntities.StudyLevelType", "StudyLevel")
                         .WithMany()
                         .HasForeignKey("StudyLevelId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.StudyProgramType", "StudyProgram")
+                    b.HasOne("Edu.CoreEntities.StudyProgramType", "StudyProgram")
                         .WithMany()
                         .HasForeignKey("StudyProgramId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.StudyStreamType", "StudyStream")
+                    b.HasOne("Edu.CoreEntities.StudyStreamType", "StudyStream")
                         .WithMany()
                         .HasForeignKey("StudyStreamId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2560,9 +2793,9 @@ namespace edu.Migrations.Migrations
                     b.Navigation("StudyStream");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.CourseBranchMapping", b =>
+            modelBuilder.Entity("Edu.CoreEntities.CourseBranchMapping", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.Course", "Course")
+                    b.HasOne("Edu.CoreEntities.Course", "Course")
                         .WithMany()
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2571,24 +2804,24 @@ namespace edu.Migrations.Migrations
                     b.Navigation("Course");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.CourseSection", b =>
+            modelBuilder.Entity("Edu.CoreEntities.CourseSection", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.Course", null)
+                    b.HasOne("Edu.CoreEntities.Course", null)
                         .WithMany("Sections")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.CourseStudyMode", b =>
+            modelBuilder.Entity("Edu.CoreEntities.CourseStudyMode", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.Course", "Course")
+                    b.HasOne("Edu.CoreEntities.Course", "Course")
                         .WithMany("StudyModes")
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.StudyModeType", "StudyModeType")
+                    b.HasOne("Edu.CoreEntities.StudyModeType", "StudyModeType")
                         .WithMany()
                         .HasForeignKey("StudyModeTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2599,21 +2832,21 @@ namespace edu.Migrations.Migrations
                     b.Navigation("StudyModeType");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeChallan", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeChallan", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.OrgBatch", null)
+                    b.HasOne("Edu.CoreEntities.OrgBatch", null)
                         .WithMany("FeeChallans")
                         .HasForeignKey("OrgBatchId");
 
-                    b.HasOne("IMS.CoreEntities.OrgClass", null)
+                    b.HasOne("Edu.CoreEntities.OrgClass", null)
                         .WithMany("FeeChallans")
                         .HasForeignKey("OrgClassId");
 
-                    b.HasOne("IMS.CoreEntities.OrgClassSection", null)
+                    b.HasOne("Edu.CoreEntities.OrgClassSection", null)
                         .WithMany("FeeChallans")
                         .HasForeignKey("OrgClassSectionId");
 
-                    b.HasOne("IMS.CoreEntities.StudentBatch", "StudentBatch")
+                    b.HasOne("Edu.CoreEntities.StudentBatch", "StudentBatch")
                         .WithMany("FeeChallans")
                         .HasForeignKey("StudentBatchId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2622,15 +2855,15 @@ namespace edu.Migrations.Migrations
                     b.Navigation("StudentBatch");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeChallanDetail", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeChallanDetail", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.FeeChallan", "Challan")
+                    b.HasOne("Edu.CoreEntities.FeeChallan", "Challan")
                         .WithMany("Details")
                         .HasForeignKey("ChallanId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.FeeStructure", "FeeStructure")
+                    b.HasOne("Edu.CoreEntities.FeeStructure", "FeeStructure")
                         .WithMany()
                         .HasForeignKey("FeeStructureId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2641,9 +2874,9 @@ namespace edu.Migrations.Migrations
                     b.Navigation("FeeStructure");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeChallanReceipt", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeChallanReceipt", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.FeeChallan", "FeeChallan")
+                    b.HasOne("Edu.CoreEntities.FeeChallan", "FeeChallan")
                         .WithMany("ChallanReceipts")
                         .HasForeignKey("FeeChallanId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2652,9 +2885,9 @@ namespace edu.Migrations.Migrations
                     b.Navigation("FeeChallan");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeConcessionType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeConcessionType", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.UserReservationCategoryType", "ReservationCategory")
+                    b.HasOne("Edu.CoreEntities.UserReservationCategoryType", "ReservationCategory")
                         .WithMany()
                         .HasForeignKey("ReservationCategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2663,9 +2896,9 @@ namespace edu.Migrations.Migrations
                     b.Navigation("ReservationCategory");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeePenalityTypeRule", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeePenalityTypeRule", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.FeePenalityType", "PenalityType")
+                    b.HasOne("Edu.CoreEntities.FeePenalityType", "PenalityType")
                         .WithMany("Rules")
                         .HasForeignKey("PenalityTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2674,29 +2907,29 @@ namespace edu.Migrations.Migrations
                     b.Navigation("PenalityType");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeePlan", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeePlan", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.Course", "Course")
+                    b.HasOne("Edu.CoreEntities.Course", "Course")
                         .WithMany()
                         .HasForeignKey("CourseId");
 
-                    b.HasOne("IMS.CoreEntities.CourseSection", "CourseSection")
+                    b.HasOne("Edu.CoreEntities.CourseSection", "CourseSection")
                         .WithMany()
                         .HasForeignKey("CourseSectionId");
 
-                    b.HasOne("IMS.CoreEntities.StudyLevelType", "LevelType")
+                    b.HasOne("Edu.CoreEntities.StudyLevelType", "LevelType")
                         .WithMany()
                         .HasForeignKey("LevelTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.OrgSession", "OrgSession")
+                    b.HasOne("Edu.CoreEntities.OrgSession", "OrgSession")
                         .WithMany()
                         .HasForeignKey("OrgSessionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.StudyModeType", "StudyModeType")
+                    b.HasOne("Edu.CoreEntities.StudyModeType", "StudyModeType")
                         .WithMany()
                         .HasForeignKey("StudyModeTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2713,15 +2946,15 @@ namespace edu.Migrations.Migrations
                     b.Navigation("StudyModeType");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeStructure", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeStructure", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.FeePlan", "FeePlan")
+                    b.HasOne("Edu.CoreEntities.FeePlan", "FeePlan")
                         .WithMany("FeeStructureList")
                         .HasForeignKey("FeePlanId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.FeeType", "FeeType")
+                    b.HasOne("Edu.CoreEntities.FeeType", "FeeType")
                         .WithMany()
                         .HasForeignKey("FeeTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2732,15 +2965,15 @@ namespace edu.Migrations.Migrations
                     b.Navigation("FeeType");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeStructureSchedule", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeStructureSchedule", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.FeePlan", "FeePlan")
+                    b.HasOne("Edu.CoreEntities.FeePlan", "FeePlan")
                         .WithMany("Schedules")
                         .HasForeignKey("FeePlanId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.FeeStructure", "FeeStructure")
+                    b.HasOne("Edu.CoreEntities.FeeStructure", "FeeStructure")
                         .WithMany("Schedules")
                         .HasForeignKey("FeeStructureId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2751,21 +2984,21 @@ namespace edu.Migrations.Migrations
                     b.Navigation("FeeStructure");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeTax", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeTax", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.FeeType", "FeeType")
+                    b.HasOne("Edu.CoreEntities.FeeType", "FeeType")
                         .WithMany()
                         .HasForeignKey("FeeTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.StudyLevelType", "StudyLevelType")
+                    b.HasOne("Edu.CoreEntities.StudyLevelType", "StudyLevelType")
                         .WithMany()
                         .HasForeignKey("StudyLevelTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.StudyModeType", "StudyModeType")
+                    b.HasOne("Edu.CoreEntities.StudyModeType", "StudyModeType")
                         .WithMany()
                         .HasForeignKey("StudyModeTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2778,15 +3011,15 @@ namespace edu.Migrations.Migrations
                     b.Navigation("StudyModeType");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.OrgBatch", b =>
+            modelBuilder.Entity("Edu.CoreEntities.OrgBatch", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.OrgSession", "OrgSession")
+                    b.HasOne("Edu.CoreEntities.OrgSession", "OrgSession")
                         .WithMany("OrgBatch")
                         .HasForeignKey("OrgSessionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.StudyModeType", "StudyModeType")
+                    b.HasOne("Edu.CoreEntities.StudyModeType", "StudyModeType")
                         .WithMany()
                         .HasForeignKey("StudyModeTypeId");
 
@@ -2795,9 +3028,9 @@ namespace edu.Migrations.Migrations
                     b.Navigation("StudyModeType");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.OrgClass", b =>
+            modelBuilder.Entity("Edu.CoreEntities.OrgClass", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.StudyModeType", "StudyModeType")
+                    b.HasOne("Edu.CoreEntities.StudyModeType", "StudyModeType")
                         .WithMany()
                         .HasForeignKey("StudyModeTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2806,9 +3039,9 @@ namespace edu.Migrations.Migrations
                     b.Navigation("StudyModeType");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.OrgClassSection", b =>
+            modelBuilder.Entity("Edu.CoreEntities.OrgClassSection", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.OrgClass", "OrgClass")
+                    b.HasOne("Edu.CoreEntities.OrgClass", "OrgClass")
                         .WithMany("ClassSections")
                         .HasForeignKey("OrgClassId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2817,49 +3050,49 @@ namespace edu.Migrations.Migrations
                     b.Navigation("OrgClass");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.StudentBatch", b =>
+            modelBuilder.Entity("Edu.CoreEntities.StudentBatch", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.OrgClassSection", "ClassSection")
+                    b.HasOne("Edu.CoreEntities.OrgClassSection", "ClassSection")
                         .WithMany("StudentBatch")
                         .HasForeignKey("ClassSectionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.Course", "Course")
+                    b.HasOne("Edu.CoreEntities.Course", "Course")
                         .WithMany()
                         .HasForeignKey("CourseId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.CourseSection", "CourseSection")
+                    b.HasOne("Edu.CoreEntities.CourseSection", "CourseSection")
                         .WithMany()
                         .HasForeignKey("CourseSectionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.FeeConcessionType", "FeeConcessionType")
+                    b.HasOne("Edu.CoreEntities.FeeConcessionType", "FeeConcessionType")
                         .WithMany()
                         .HasForeignKey("FeeConcessionTypeId");
 
-                    b.HasOne("IMS.CoreEntities.FeePlan", "FeePlan")
+                    b.HasOne("Edu.CoreEntities.FeePlan", "FeePlan")
                         .WithMany()
                         .HasForeignKey("FeePlanId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.OrgBatch", "OrgBatch")
+                    b.HasOne("Edu.CoreEntities.OrgBatch", "OrgBatch")
                         .WithMany("StudentBatch")
                         .HasForeignKey("OrgBatchId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.OrgClass", "OrgClass")
+                    b.HasOne("Edu.CoreEntities.OrgClass", "OrgClass")
                         .WithMany("StudentBatch")
                         .HasForeignKey("OrgClassId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("IMS.CoreEntities.Student", "Student")
+                    b.HasOne("Edu.CoreEntities.Student", "Student")
                         .WithMany("StudentBatch")
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2882,9 +3115,9 @@ namespace edu.Migrations.Migrations
                     b.Navigation("Student");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.StudyProgramType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.StudyProgramType", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.StudyLevelType", "StudyLevel")
+                    b.HasOne("Edu.CoreEntities.StudyLevelType", "StudyLevel")
                         .WithMany("ProgramTypes")
                         .HasForeignKey("StudyLevelId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -2893,59 +3126,70 @@ namespace edu.Migrations.Migrations
                     b.Navigation("StudyLevel");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.Subject", b =>
+            modelBuilder.Entity("Edu.CoreEntities.Subject", b =>
                 {
-                    b.HasOne("IMS.CoreEntities.CourseSection", null)
+                    b.HasOne("Edu.CoreEntities.CourseSection", null)
                         .WithMany("Subjects")
                         .HasForeignKey("CourseSectionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.Course", b =>
+            modelBuilder.Entity("Edu.CoreEntities.TransportUser", b =>
+                {
+                    b.HasOne("Edu.CoreEntities.Vechiles", "Vechile")
+                        .WithMany()
+                        .HasForeignKey("VechileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Vechile");
+                });
+
+            modelBuilder.Entity("Edu.CoreEntities.Course", b =>
                 {
                     b.Navigation("Sections");
 
                     b.Navigation("StudyModes");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.CourseSection", b =>
+            modelBuilder.Entity("Edu.CoreEntities.CourseSection", b =>
                 {
                     b.Navigation("Subjects");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeChallan", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeChallan", b =>
                 {
                     b.Navigation("ChallanReceipts");
 
                     b.Navigation("Details");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeePenalityType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeePenalityType", b =>
                 {
                     b.Navigation("Rules");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeePlan", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeePlan", b =>
                 {
                     b.Navigation("FeeStructureList");
 
                     b.Navigation("Schedules");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.FeeStructure", b =>
+            modelBuilder.Entity("Edu.CoreEntities.FeeStructure", b =>
                 {
                     b.Navigation("Schedules");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.OrgBatch", b =>
+            modelBuilder.Entity("Edu.CoreEntities.OrgBatch", b =>
                 {
                     b.Navigation("FeeChallans");
 
                     b.Navigation("StudentBatch");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.OrgClass", b =>
+            modelBuilder.Entity("Edu.CoreEntities.OrgClass", b =>
                 {
                     b.Navigation("ClassSections");
 
@@ -2954,29 +3198,29 @@ namespace edu.Migrations.Migrations
                     b.Navigation("StudentBatch");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.OrgClassSection", b =>
+            modelBuilder.Entity("Edu.CoreEntities.OrgClassSection", b =>
                 {
                     b.Navigation("FeeChallans");
 
                     b.Navigation("StudentBatch");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.OrgSession", b =>
+            modelBuilder.Entity("Edu.CoreEntities.OrgSession", b =>
                 {
                     b.Navigation("OrgBatch");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.Student", b =>
+            modelBuilder.Entity("Edu.CoreEntities.Student", b =>
                 {
                     b.Navigation("StudentBatch");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.StudentBatch", b =>
+            modelBuilder.Entity("Edu.CoreEntities.StudentBatch", b =>
                 {
                     b.Navigation("FeeChallans");
                 });
 
-            modelBuilder.Entity("IMS.CoreEntities.StudyLevelType", b =>
+            modelBuilder.Entity("Edu.CoreEntities.StudyLevelType", b =>
                 {
                     b.Navigation("ProgramTypes");
                 });

@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 using System.Globalization;
 
 using Shared.Core;
-using IMS.CoreEntities;
+using Edu.CoreEntities;
 using IMS.Enums;
-namespace IMS.CoreEntities;
+namespace Edu.CoreEntities;
 
 public class FeeTypeViewSummary
 {

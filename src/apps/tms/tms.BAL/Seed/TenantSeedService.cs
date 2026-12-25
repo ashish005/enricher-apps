@@ -28,9 +28,7 @@ public interface ISeedTenantService
 public sealed partial class SeedTenantService(
     IAppDbContext db,
     ICatalogSeeder catalogSeeder,
-    ITimeZoneService clock,
-    ILogger<SeedTenantService> logger,
-    IConfiguration configuration) : ISeedTenantService
+    ILogger<SeedTenantService> logger) : ISeedTenantService
 {
     public async Task SeedTenantAsync(SeedTenantReq request, CancellationToken ct = default)
     {

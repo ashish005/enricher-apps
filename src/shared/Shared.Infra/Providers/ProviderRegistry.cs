@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Options;
 
-namespace Edu.BAL.Providers;
+namespace Shared.Infra.Providers;
 
 public interface IProviderRegistry
 {
@@ -13,12 +13,12 @@ public sealed class ProviderRegistry : IProviderRegistry
     private readonly Dictionary<(ProviderType Type, string Name), IProvider> _byKey;
     private readonly Dictionary<ProviderType, IProvider> _defaults;
 
-    public ProviderRegistry(IEnumerable<IProvider> providers, IOptions<EduPlatformOptions> options)
+    public ProviderRegistry(IEnumerable<IProvider> providers, IOptions<PlatformOptions> options)
         : this(providers, options.Value)
     {
     }
 
-    private ProviderRegistry(IEnumerable<IProvider> providers, EduPlatformOptions options)
+    private ProviderRegistry(IEnumerable<IProvider> providers, PlatformOptions options)
     {
         _byKey = new Dictionary<(ProviderType Type, string Name), IProvider>();
         _defaults = new Dictionary<ProviderType, IProvider>();

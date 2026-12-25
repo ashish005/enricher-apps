@@ -10,6 +10,6 @@
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Shared.Infra\Shared.Infra.csproj" />
+    <ProjectReference Include="..\Shared.BAL\Shared.BAL.csproj" />
   </ItemGroup>
 </Project>

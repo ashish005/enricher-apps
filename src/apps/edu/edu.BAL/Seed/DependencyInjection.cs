@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using EDU.BAL.Services;
+using Edu.BAL.Services;
 
 namespace Microsoft.Extensions.DependencyInjection;
 
