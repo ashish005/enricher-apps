@@ -27,6 +27,7 @@ builder.Services.AddHostedService<NotificationDeliveryWorker>();
 builder.Services.AddHostedService<PaymentSyncWorker>();
 builder.Services.AddHostedService<PayoutWorker>();
 builder.Services.AddHostedService<RentalAutomationWorker>();
+builder.Services.AddHostedService<SyncWorker>();
 builder.Services.AddHostedService<BranchSeedWorker>();
 
 var app = builder.Build();

@@ -63,8 +63,9 @@ public sealed class PayoutService(
                 var period = CompletedPeriod(plan.PayoutFrequency, plan.PayoutDay, plan.WeekDay, today);
                 if (period is null) continue;
 
+                var periodDate = period.EndExclusive.AddDays(-1);
                 var exists = await db.DriverPayouts.AsNoTracking()
-                    .AnyAsync(p => p.DriverId == driver.Id && p.DueDate == today, ct);
+                    .AnyAsync(p => p.DriverId == driver.Id && p.Month == periodDate.Month && p.Year == periodDate.Year, ct);
                 if (exists) continue;
 
                 var heads = await db.DriverPayoutPlanHeads.AsNoTracking()
@@ -77,10 +78,12 @@ public sealed class PayoutService(
                 {
                     OrgUnitId = branch.OrgUnitId,
                     DriverId = driver.Id,
-                    Month = period.EndExclusive.AddDays(-1).Month,
-                    Year = period.EndExclusive.AddDays(-1).Year,
+                    Month = periodDate.Month,
+                    Year = periodDate.Year,
                     DueDate = today,
                     Mode = PaymentMethod.EnricherAiPay,
+                    PayoutStatus = "Calculated",
+                    IdempotencyKey = $"DP:{periodDate.Year}:{periodDate.Month}:{driver.Id}",
                     Remark = $"freq:{plan.PayoutFrequency}",
                 };
                 db.DriverPayouts.Add(payout);
@@ -140,8 +143,9 @@ public sealed class PayoutService(
                     var period = CompletedPeriod(freqGroup.Key, 1, null, today);
                     if (period is null) continue;
 
+                    var periodDate = period.EndExclusive.AddDays(-1);
                     var exists = await db.VehiclePayouts.AsNoTracking()
-                        .AnyAsync(p => p.VehicleId == vehicle.Id && p.DueDate == today
+                        .AnyAsync(p => p.VehicleId == vehicle.Id && p.Month == periodDate.Month && p.Year == periodDate.Year
                             && p.Remark == $"freq:{freqGroup.Key}", ct);
                     if (exists) continue;
 
@@ -150,10 +154,12 @@ public sealed class PayoutService(
                     {
                         OrgUnitId = branch.OrgUnitId,
                         VehicleId = vehicle.Id,
-                        Month = period.EndExclusive.AddDays(-1).Month,
-                        Year = period.EndExclusive.AddDays(-1).Year,
+                        Month = periodDate.Month,
+                        Year = periodDate.Year,
                         DueDate = today,
                         Mode = PaymentMethod.EnricherAiPay,
+                        PayoutStatus = "Calculated",
+                        IdempotencyKey = $"VP:{periodDate.Year}:{periodDate.Month}:{vehicle.Id}:{freqGroup.Key}",
                         Remark = $"freq:{freqGroup.Key}",
                     };
                     db.VehiclePayouts.Add(payout);

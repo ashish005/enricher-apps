@@ -253,6 +253,85 @@ public sealed class InspectionService(
             }
 
         await db.SaveChangesAsync(ct);
+
+        await ReconcileVehicleStatusAsync(branch, ct);
+        await CreateDueInspectionsAsync(branch, today, ct);
+    }
+
+    private async Task ReconcileVehicleStatusAsync(OrgBranch branch, CancellationToken ct)
+    {
+        var vehicles = await db.Set<Vehicle>().Where(v => v.OrgUnitId == branch.OrgUnitId && !v.IsDeleted).ToListAsync(ct);
+        var changed = false;
+        foreach (var vehicle in vehicles)
+        {
+            VehicleStatus status;
+            if (!vehicle.LastInspectionDate.HasValue || vehicle.IsUnderInspection)
+                status = VehicleStatus.PendingInspection;
+            else if (!vehicle.LastServiceDate.HasValue)
+                status = VehicleStatus.PendingService;
+            else if (vehicle.IsUnderService)
+                status = VehicleStatus.NeedsService;
+            else
+                status = VehicleStatus.Ready;
+
+            if (vehicle.VehicleStatus != status)
+            {
+                vehicle.VehicleStatus = status;
+                changed = true;
+            }
+        }
+
+        if (changed) await db.SaveChangesAsync(ct);
+    }
+
+    private async Task CreateDueInspectionsAsync(OrgBranch branch, DateOnly today, CancellationToken ct)
+    {
+        var dueSchedules = await db.Set<VehicleInspectionSchedule>().AsNoTracking()
+            .Where(s => s.OrgUnitId == branch.OrgUnitId
+                && s.ServiceStatus == ServiceStatusEnum.Pending
+                && s.DueDate <= today)
+            .ToListAsync(ct);
+        if (dueSchedules.Count == 0) return;
+
+        var existing = await db.Set<VehicleInspection>().AsNoTracking()
+            .Where(i => i.OrgUnitId == branch.OrgUnitId && i.DueDate <= today)
+            .Select(i => new { i.VehicleId, i.DueDate })
+            .ToListAsync(ct);
+        var existingKeys = existing.Select(e => (e.VehicleId, e.DueDate)).ToHashSet();
+
+        foreach (var group in dueSchedules.GroupBy(s => new { s.VehicleId, s.DueDate }))
+        {
+            if (existingKeys.Contains((group.Key.VehicleId, group.Key.DueDate))) continue;
+
+            var vehicle = await db.Set<Vehicle>().AsNoTracking()
+                .FirstOrDefaultAsync(v => v.Id == group.Key.VehicleId && v.OrgUnitId == branch.OrgUnitId && v.IsActive && !v.IsDeleted, ct);
+            if (vehicle is null) continue;
+
+            var inspection = new VehicleInspection
+            {
+                OrgUnitId = branch.OrgUnitId,
+                VehicleId = group.Key.VehicleId,
+                DueDate = group.Key.DueDate,
+                InspectionStatus = InspectionStatusEnum.Pending,
+            };
+            db.Set<VehicleInspection>().Add(inspection);
+            await db.SaveChangesAsync(ct);
+
+            foreach (var schedule in group)
+            {
+                db.Set<VehicleInspectionDetail>().Add(new VehicleInspectionDetail
+                {
+                    OrgUnitId = branch.OrgUnitId,
+                    InspectionId = inspection.Id,
+                    InspectionHeadId = schedule.InspectionHeadId,
+                    InspectionScheduleId = schedule.Id,
+                    IsInspected = false,
+                    InspectionStatus = InspectionStatusEnum.Pending,
+                });
+            }
+            await db.SaveChangesAsync(ct);
+            existingKeys.Add((group.Key.VehicleId, group.Key.DueDate));
+        }
     }
 
     private async Task<DateOnly> ResolveDueDateAsync(int vehicleId, VehicleInspectionHead head, DateOnly today, CancellationToken ct)

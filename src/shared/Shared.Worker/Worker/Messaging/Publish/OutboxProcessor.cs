@@ -61,11 +61,11 @@ public sealed class OutboxProcessor(
             return;
 
         using var throttle = new SemaphoreSlim(Math.Max(1, _options.MaxConcurrency));
-        var tasks = ids.Select(id => ProcessOneAsync(id, leaseId, throttle, services, ct)).ToList();
+        var tasks = ids.Select(id => ProcessOneAsync(id, leaseId, throttle, ct)).ToList();
         await Task.WhenAll(tasks);
     }
 
-    private async Task ProcessOneAsync(Guid messageId, string leaseId, SemaphoreSlim throttle, IServiceProvider services, CancellationToken ct)
+    private async Task ProcessOneAsync(Guid messageId, string leaseId, SemaphoreSlim throttle, CancellationToken ct)
     {
         try
         {
@@ -76,9 +76,10 @@ public sealed class OutboxProcessor(
             return;
         }
 
+        await using var scope = _scopeFactory.CreateAsyncScope();
         try
         {
-            await ProcessOneUnthrottled(messageId, leaseId, services, ct);
+            await ProcessOneUnthrottled(messageId, leaseId, scope.ServiceProvider, ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
