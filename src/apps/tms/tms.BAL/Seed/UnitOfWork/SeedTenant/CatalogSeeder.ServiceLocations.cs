@@ -11,10 +11,8 @@ public sealed partial class CatalogSeeder
 {
     public async Task<Dictionary<string, ServiceLocation>> SeedServiceLocationsAsync(Guid orgId, Guid orgBranchId, CancellationToken ct = default)
     {
-        var byKey = (await db.Set<ServiceLocation>()
-            .Where(x => x.OrgUnitId == orgId && x.OrgBranchId == orgBranchId && x.Code != null)
-            .ToListAsync(ct))
-            .ToDictionary(x => $"{x.Code}|{x.OrgBranchId}", StringComparer.OrdinalIgnoreCase);
+        var query = db.Set<ServiceLocation>().Where(x => x.OrgUnitId == orgId && x.OrgBranchId == orgBranchId && x.Code != null);
+        var byKey = (await query.ToListAsync(ct)).ToDictionary(x => $"{x.Code}|{x.OrgBranchId}", StringComparer.OrdinalIgnoreCase);
 
         foreach (var def in DemoCatalog.ServiceLocations_IN)
         {

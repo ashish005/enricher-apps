@@ -43,7 +43,7 @@ public sealed class PaymentSyncWorker(
 
             try
             {
-                await services.GetRequiredService<IPaymentService>().SyncBranchAsync(new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id }, ct);
+                await services.GetRequiredService<IPaymentService>().SyncBranchAsync(new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id, ApplyDemoSeed = branch.ApplyDemoSeed }, ct);
                 await services.GetRequiredService<IPayoutService>().SyncBranchAsync(branch, ct);
             }
             catch (Exception ex)

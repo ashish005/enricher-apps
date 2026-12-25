@@ -42,5 +42,8 @@ public sealed partial class SeedTenantService(
 
         // Tier O: Demo data (env-gated)
         await SeedDemoMastersAsync(request, ct);
+
+        // Tier O-Demo: Realistic demo rows for the Employee / Customer / Rider portals.
+        await SeedDemoDataAsync(request, ct);
     }
 }

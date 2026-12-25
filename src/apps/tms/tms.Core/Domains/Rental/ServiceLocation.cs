@@ -8,7 +8,7 @@ namespace TMS.DomainEntities.Rental
     /// Service location/hub for vehicle rentals (e.g., Koramangala, Indiranagar, Airport).
     /// Org-level master data shared across branches.
     /// </summary>
-    public class ServiceLocation : OrgEntityAudit
+    public class ServiceLocation : OrgBranchEntityAudit
     {
         public int Id { get; set; }
 
@@ -32,10 +32,6 @@ namespace TMS.DomainEntities.Rental
         /// <summary>GPS coordinates for pickup/drop-off.</summary>
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }
-
-        /// <summary>Branch (zone anchor) owning this location. Required on all rows;
-        /// riders derive org/branch/country/timezone from the branch reference row.</summary>
-        public Guid OrgBranchId { get; set; }
 
         /// <summary>Operating hours (JSON or text).</summary>
         [StringLength(200)]

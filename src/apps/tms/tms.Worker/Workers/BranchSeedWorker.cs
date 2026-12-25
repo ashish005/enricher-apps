@@ -48,7 +48,7 @@ public sealed class BranchSeedWorker(
 
         foreach (var branch in branches)
         {
-            var request = new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id };
+            var request = new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id, ApplyDemoSeed = branch.ApplyDemoSeed };
             logger.LogInformation(
                 "Processing branch {BranchId}: OrgId={OrgId}, SeedStatusEnum={SeedStatusEnum}, SeedApplied={SeedApplied}",
                 branch.Id, branch.OrgUnitId, branch.SeedStatusEnum, branch.SeedApplied);
