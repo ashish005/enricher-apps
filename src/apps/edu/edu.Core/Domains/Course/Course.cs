@@ -9,7 +9,6 @@ namespace Edu.CoreEntities
     public class Course : OrgEntityAudit
     {
         public int Id { get; set; }
-        public int CountryId { get; set; }
         public int StudyLevelId { get; set; }
         public int StudyStreamId { get; set; }
         public int StudyDegreeId { get; set; }

@@ -10,7 +10,6 @@ namespace Edu.CoreEntities
         public int Id { get; set; }
         public string Name { get; set; } = null!;
         public string MasterType { get; set; } = null!;
-        public int CountryId { get; set; }
         //public int? ParentId {get; set; }
         public int? SortOrder { get; set; }
         // public StudyLevelType Parent{get; set; }

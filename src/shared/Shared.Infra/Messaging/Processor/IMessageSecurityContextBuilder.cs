@@ -82,15 +82,15 @@ public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantConte
             member.OrgBranchId != envelope.OrgBranchId)
             throw SecurityErrors.TenantAccessDenied();
 
-        int? countryId = null;
+        string? countryCode = null;
         string? timeZoneId = null;
         if (envelope.OrgBranchId != Guid.Empty)
         {
             var branch = await db.Set<OrgBranch>().AsNoTracking()
                 .Where(b => b.Id == envelope.OrgBranchId && b.OrgUnitId == envelope.OrgUnitId)
-                .Select(b => new { b.CountryId, b.TimeZoneId })
+                .Select(b => new { b.CountryCode, b.TimeZoneId })
                 .SingleOrDefaultAsync(ct);
-            countryId = branch?.CountryId;
+            countryCode = branch?.CountryCode;
             timeZoneId = branch?.TimeZoneId;
         }
 
@@ -103,7 +103,7 @@ public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantConte
             envelope.OrgBranchId,
             new HashSet<Guid>(),
             new HashSet<string>(StringComparer.OrdinalIgnoreCase),
-            countryId,
+            countryCode,
             timeZoneId);
     }
 }

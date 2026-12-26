@@ -14,7 +14,6 @@ public class FeeType : OrgEntityAudit
 {
     public int Id { get; set; }
     public required string Name { get; set; }
-    public int CountryId { get; set; }
     public bool? IsRefundable { get; set; }
     [StringLength(200)] public string? ExternalAccountRef { get; set; }
     public int? SortOrder { get; set; }

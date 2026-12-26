@@ -21,6 +21,7 @@ public static partial class DependencyInjection
 {
     public static IServiceCollection RegisterSharedBalServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddDistributedMemoryCache();
         services.RegisterSharedInfraServices(configuration);
         return services;
     }

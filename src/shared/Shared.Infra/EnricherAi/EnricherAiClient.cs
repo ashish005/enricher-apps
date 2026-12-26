@@ -8,10 +8,7 @@ using Shared.Infra.Resilience;
 namespace Shared.Infra.EnricherAi;
 
 /// <summary>Default <see cref="IEnricherAiClient"/> over a shared HttpClient. See interface docs.</summary>
-public sealed class EnricherAiClient(
-    IConfiguration configuration,
-    CircuitBreaker circuitBreaker,
-    ILogger<EnricherAiClient> logger) : IEnricherAiClient
+public sealed class EnricherAiClient(IConfiguration configuration, CircuitBreaker circuitBreaker, ILogger<EnricherAiClient> logger) : IEnricherAiClient
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
     private readonly CircuitBreaker _circuitBreaker = circuitBreaker;
@@ -28,7 +25,7 @@ public sealed class EnricherAiClient(
             return orgId is null ? null : new IdentityContextDto(
                 orgId.Value,
                 JsonFlex.GetGuid(root, "orgBranchId", "branchId", "OrgBranchId", "BranchId") ?? Guid.Empty,
-                JsonFlex.GetInt(root, "countryId", "CountryId"),
+                JsonFlex.GetString(root, "countryCode", "CountryCode"),
                 JsonFlex.GetString(root, "email", "Email"),
                 JsonFlex.GetString(root, "displayName", "name", "DisplayName", "Name"),
                 JsonFlex.GetGuidSet(root, "roleIds", "RoleIds"),
@@ -68,7 +65,7 @@ public sealed class EnricherAiClient(
             id.Value,
             JsonFlex.GetGuid(el, "orgId", "tenantId", "orgUnitId", "OrgId", "TenantId", "OrgUnitId"),
             JsonFlex.GetString(el, "name", "Name"),
-            JsonFlex.GetInt(el, "countryId", "CountryId"),
+            JsonFlex.GetString(el, "countryCode", "CountryCode"),
             JsonFlex.GetString(el, "timeZoneId", "TimeZoneId", "tz", "Tz"));
     }
 

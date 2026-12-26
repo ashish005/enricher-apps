@@ -21,7 +21,7 @@ public sealed record TenantIdentity(
     Guid? OrgId,
     Guid? OrgBranchId,
     string? BranchName,
-    int? CountryId,
+    string? CountryCode,
     string? TimeZoneId,
     string? UserType,
     string? DisplayName,
@@ -77,10 +77,7 @@ public static class TenantIdentityParser
         if (Guid.TryParse(branchIdRaw, out var parsedBranchId))
             orgBranchId = parsedBranchId;
 
-        int? countryId = null;
-        var countryIdRaw = Field(principal, context, trustIdentityHeaders, HeaderCountryId, "country_id", "countryId");
-        if (int.TryParse(countryIdRaw, out var parsedCountryId))
-            countryId = parsedCountryId;
+        string? countryCode = Field(principal, context, trustIdentityHeaders, HeaderCountryId, "country_id", "countryId");
 
         var roleNames = principal.FindAll("role")
             .Concat(principal.FindAll(ClaimTypes.Role))
@@ -99,7 +96,7 @@ public static class TenantIdentityParser
             orgId,
             orgBranchId,
             Field(principal, context, trustIdentityHeaders, HeaderBranchName, "branch_name", "branchName"),
-            countryId,
+            countryCode,
             Field(principal, context, trustIdentityHeaders, HeaderTimeZoneId, "timeZoneId", "tz"),
             userType,
             DisplayName(principal, context, trustIdentityHeaders),

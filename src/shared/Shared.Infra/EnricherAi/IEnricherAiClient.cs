@@ -4,13 +4,13 @@ namespace Shared.Infra.EnricherAi;
 public sealed record TenantRef(Guid Id, string? Name);
 
 /// <summary>Branch reference synced from enricher-ai-extension (Phase 3.2).</summary>
-public sealed record BranchRef(Guid Id, Guid? OrgId, string? Name, int? CountryId, string? TimeZoneId);
+public sealed record BranchRef(Guid Id, Guid? OrgId, string? Name, string? CountryCode, string? TimeZoneId);
 
 /// <summary>Identity context resolved by external subject (hybrid fallback, Phase 1).</summary>
 public sealed record IdentityContextDto(
     Guid OrgId,
     Guid? OrgBranchId,
-    int? CountryId,
+    string? CountryCode,
     string? Email,
     string? DisplayName,
     IReadOnlySet<Guid> RoleIds,

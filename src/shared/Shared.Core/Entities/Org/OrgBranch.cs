@@ -10,13 +10,12 @@ public class OrgBranch : BaseEntityAudit
 
     [StringLength(200)]
     public string? Name { get; set; }
-
-    public int CountryId { get; set; }
+    [StringLength(20)]
+    public string CountryCode { get; set; }
 
     [StringLength(100)]
     public string? TimeZoneId { get; set; }
     public bool ApplyDemoSeed { get; set; }
-
     public bool SeedApplied { get; set; }
     public DateTimeOffset? SeedAppliedAt { get; set; }
     public SeedStatus SeedStatusEnum { get; set; } = SeedStatus.None;

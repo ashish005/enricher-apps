@@ -41,9 +41,3 @@ public abstract class OrgBranchEntityAudit : OrgEntityAudit
 {
     public Guid OrgBranchId { get; set; }
 }
-
-/// <summary>Org-tenant + country scoped master (Tier C). Country filter applied in BAL queries.</summary>
-public abstract class OrgCountryEntityAudit : OrgEntityAudit
-{
-    public int CountryId { get; set; }
-}

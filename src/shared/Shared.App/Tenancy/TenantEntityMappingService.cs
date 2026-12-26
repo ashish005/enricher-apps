@@ -20,7 +20,7 @@ public sealed record TenantMappingInput(
     string? Name,
     string? Email,
     string? MobileNo,
-    int? CountryId,
+    string? CountryCode,
     string? TimeZoneId);
 
 /// <summary>
@@ -32,11 +32,11 @@ public sealed record TenantMappingResult(
     Guid InternalOrgId,
     Guid InternalUserId,
     Guid? InternalBranchId,
-    int? CountryId,
+    string? CountryCode,
     string? TimeZoneId);
 
 /// <summary>Internal org/branch ids for system/worker paths (no user, no membership check).</summary>
-public sealed record InternalTenantIds(Guid OrgId, Guid? BranchId, int? CountryId, string? TimeZoneId);
+public sealed record InternalTenantIds(Guid OrgId, Guid? BranchId, string? CountryCode, string? TimeZoneId);
 
 /// <summary>
 /// Maps JWT/header identity (org, branch, user) to this microservice's internal
@@ -123,8 +123,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
         return result;
     }
 
-    private static string CacheKey(TenantMappingInput input) =>
-        $"{input.OrgId:N}:{input.ExternalBranchId?.ToString("N") ?? "-"}:{input.ExternalUserId:N}";
+    private static string CacheKey(TenantMappingInput input) => $"{input.OrgId:N}:{input.ExternalBranchId?.ToString("N") ?? "-"}:{input.ExternalUserId:N}";
 
     private async Task<TenantMappingResult> MapUncachedAsync(IAppDbContext db, TenantMappingInput input, CancellationToken ct)
     {
@@ -136,18 +135,17 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
         var internalOrgId = supportsOrgUnit ? await MapOrgUnitAsync(db, input.OrgId, ct) : input.OrgId;
 
         Guid? internalBranchId;
-        int? countryId;
+        string? countryCode;
         string? timeZoneId;
         if (supportsBranch)
         {
-            (internalBranchId, countryId, timeZoneId) = await MapBranchAsync(
-                db, internalOrgId, input, ct);
+            (internalBranchId, countryCode, timeZoneId) = await MapBranchAsync(db, internalOrgId, input, ct);
         }
         else
         {
             // App opted out of branch mapping — keep claim ids (filters still org-scope).
             internalBranchId = input.ExternalBranchId;
-            countryId = input.CountryId;
+            countryCode = input.CountryCode;
             timeZoneId = input.TimeZoneId;
         }
 
@@ -155,7 +153,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
         if (supportsMember)
             await VerifyMembershipAsync(db, input, internalOrgId, internalBranchId, internalUserId, ct);
 
-        return new TenantMappingResult(internalOrgId, internalUserId, internalBranchId, countryId, timeZoneId);
+        return new TenantMappingResult(internalOrgId, internalUserId, internalBranchId, countryCode, timeZoneId);
     }
 
     private async Task<InternalTenantIds> MapTenantUncachedAsync(IAppDbContext db, Guid orgIdRef, Guid? externalBranchIdRef, CancellationToken ct)
@@ -165,15 +163,15 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
         var internalOrgId = supportsOrgUnit ? await MapOrgUnitAsync(db, orgIdRef, ct) : orgIdRef;
 
         Guid? internalBranchId = externalBranchIdRef;
-        int? countryId = null;
+        string? countryCode = null;
         string? timeZoneId = null;
         if (supportsBranch && externalBranchIdRef is { } branchRef && branchRef != Guid.Empty)
         {
             var input = new TenantMappingInput(orgIdRef, branchRef, Guid.Empty, null, null, null, null, null, null);
-            (internalBranchId, countryId, timeZoneId) = await MapBranchAsync(db, internalOrgId, input, ct);
+            (internalBranchId, countryCode, timeZoneId) = await MapBranchAsync(db, internalOrgId, input, ct);
         }
 
-        return new InternalTenantIds(internalOrgId, internalBranchId, countryId, timeZoneId);
+        return new InternalTenantIds(internalOrgId, internalBranchId, countryCode, timeZoneId);
     }
 
     /// <summary>external org claim → internal OrgUnit.Id (find-or-create by OrgIdRef).</summary>
@@ -220,8 +218,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
             if (!await SaveWithRaceRecoveryAsync(db, ct))
             {
                 _logger.LogDebug("OrgMember insert raced for user {OrgUserId} org {OrgUnitId}; re-reading winner", internalUserId, internalOrgId);
-                member = await db.Set<OrgMember>().FirstOrDefaultAsync(
-                    m => m.OrgUserId == internalUserId && m.OrgUnitId == internalOrgId, ct)
+                member = await db.Set<OrgMember>().FirstOrDefaultAsync(m => m.OrgUserId == internalUserId && m.OrgUnitId == internalOrgId, ct)
                     ?? throw new InvalidOperationException("OrgMember mapping race lost and winner not found.");
             }
             else
@@ -248,14 +245,12 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
     }
 
     /// <summary>external branch ref → internal OrgBranch.Id, scoped by internal OrgUnitId.</summary>
-    private async Task<(Guid? InternalBranchId, int? CountryId, string? TimeZoneId)> MapBranchAsync(
-        IAppDbContext db, Guid internalOrgId, TenantMappingInput input, CancellationToken ct)
+    private async Task<(Guid? InternalBranchId, string? CountryCode, string? TimeZoneId)> MapBranchAsync(IAppDbContext db, Guid internalOrgId, TenantMappingInput input, CancellationToken ct)
     {
         if (input.ExternalBranchId is not { } externalBranchId || externalBranchId == Guid.Empty)
-            return (null, input.CountryId, input.TimeZoneId);
+            return (null, input.CountryCode, input.TimeZoneId);
 
-        var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(
-            b => b.OrgUnitId == internalOrgId && b.OrgBranchIdRef == externalBranchId && !b.IsDeleted, ct);
+        var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.OrgUnitId == internalOrgId && b.OrgBranchIdRef == externalBranchId && !b.IsDeleted, ct);
         if (branch is null)
         {
             var fetched = await FetchBranchAsync(externalBranchId, ct);
@@ -265,7 +260,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
                 OrgUnitId = internalOrgId,
                 OrgBranchIdRef = externalBranchId,
                 Name = fetched?.Name ?? input.BranchName,
-                CountryId = fetched?.CountryId ?? input.CountryId ?? 0,
+                CountryCode = fetched?.CountryCode ?? input.CountryCode,
                 TimeZoneId = fetched?.TimeZoneId ?? input.TimeZoneId,
                 IsActive = true,
                 SeedStatusEnum = SeedStatus.None
@@ -275,8 +270,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
             if (!saved)
             {
                 _logger.LogDebug("OrgBranch insert raced for external branch {ExternalBranchId} org {OrgUnitId}; re-reading winner", externalBranchId, internalOrgId);
-                branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(
-                    b => b.OrgUnitId == internalOrgId && b.OrgBranchIdRef == externalBranchId && !b.IsDeleted, ct)
+                branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.OrgUnitId == internalOrgId && b.OrgBranchIdRef == externalBranchId && !b.IsDeleted, ct)
                     ?? throw new InvalidOperationException("OrgBranch mapping race lost and winner not found.");
             }
             else
@@ -289,22 +283,22 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
         {
             var changed = false;
             if (string.IsNullOrWhiteSpace(branch.Name) && !string.IsNullOrWhiteSpace(input.BranchName)) { branch.Name = input.BranchName; changed = true; }
-            if (input.CountryId is { } countryId && branch.CountryId != countryId) { branch.CountryId = countryId; changed = true; }
+            if (!string.IsNullOrWhiteSpace(input.CountryCode) && branch.CountryCode != input.CountryCode) { branch.CountryCode = input.CountryCode; changed = true; }
             if (!string.IsNullOrWhiteSpace(input.TimeZoneId) && branch.TimeZoneId != input.TimeZoneId) { branch.TimeZoneId = input.TimeZoneId; changed = true; }
 
-            if (string.IsNullOrWhiteSpace(branch.Name) || branch.CountryId == 0 || string.IsNullOrWhiteSpace(branch.TimeZoneId))
+            if (string.IsNullOrWhiteSpace(branch.Name) || string.IsNullOrWhiteSpace(branch.CountryCode) || string.IsNullOrWhiteSpace(branch.TimeZoneId))
             {
                 var fetched = await FetchBranchAsync(externalBranchId, ct);
                 if (fetched is not null)
                 {
                     if (string.IsNullOrWhiteSpace(branch.Name) && !string.IsNullOrWhiteSpace(fetched.Name)) { branch.Name = fetched.Name; changed = true; }
-                    if (branch.CountryId == 0 && fetched.CountryId is { } fetchedCountryId) { branch.CountryId = fetchedCountryId; changed = true; }
+                    if (string.IsNullOrWhiteSpace(branch.CountryCode) && !string.IsNullOrWhiteSpace(fetched.CountryCode)) { branch.CountryCode = fetched.CountryCode; changed = true; }
                     if (string.IsNullOrWhiteSpace(branch.TimeZoneId) && !string.IsNullOrWhiteSpace(fetched.TimeZoneId)) { branch.TimeZoneId = fetched.TimeZoneId; changed = true; }
                 }
             }
             if (changed) await db.SaveChangesAsync(ct);
         }
-        return (branch.Id, branch.CountryId == 0 ? null : branch.CountryId, branch.TimeZoneId);
+        return (branch.Id, branch.CountryCode, branch.TimeZoneId);
     }
 
     private async Task<Guid> MapUserAsync(IAppDbContext db, TenantMappingInput input, CancellationToken ct)
@@ -326,8 +320,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
             if (!saved)
             {
                 _logger.LogDebug("OrgUser insert raced for external user {ExternalUserRef}; re-reading winner", input.ExternalUserId);
-                user = await db.Set<OrgUser>().FirstOrDefaultAsync(
-                    u => u.ExternalUserRef == input.ExternalUserId, ct)
+                user = await db.Set<OrgUser>().FirstOrDefaultAsync(u => u.ExternalUserRef == input.ExternalUserId, ct)
                     ?? throw new InvalidOperationException("OrgUser mapping race lost and winner not found.");
             }
             else

@@ -27,34 +27,14 @@ public sealed partial class SeedTenantService(
 {
     public async Task SeedTenantAsync(SeedTenantReq request, CancellationToken ct = default)
     {
-        var orgId = request.OrgId;
-        var orgBranchId = request.OrgBranchId;
-
-        int countryId = await ResolveBranchCountryIdAsync(orgBranchId, ct);
-
         await SeedGlobalMastersAsync(request, ct);
-        await SeedCountryMastersAsync(request, countryId, ct);
+        await SeedCountryMastersAsync(request, ct);
 
         if (request.EnableDemo)
         {
-            await SeedDemoAsync(request, countryId, ct);
+            await SeedDemoAsync(request, ct);
         }
 
-        logger.LogInformation(
-            "Edu tenant seed completed for org {OrgId} branch {OrgBranchId} (country {CountryId})",
-            orgId, orgBranchId, countryId);
-    }
-
-    private async Task<int> ResolveBranchCountryIdAsync(Guid orgBranchId, CancellationToken ct)
-    {
-        var branch = await db.Set<OrgBranch>()
-            .FirstOrDefaultAsync(b => b.Id == orgBranchId, ct);
-
-        if (branch is null)
-        {
-            return 1; // launch country fallback
-        }
-
-        return branch.CountryId;
+        logger.LogInformation("Edu tenant seed completed for org {OrgId} branch {OrgBranchId} (country {CountryCode})", request.OrgId, request.OrgBranchId, request.CountryCode);
     }
 }

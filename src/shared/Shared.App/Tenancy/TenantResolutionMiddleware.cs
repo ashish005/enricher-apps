@@ -148,7 +148,7 @@ public sealed class TenantResolutionMiddleware
         {
             OrgId = orgId,
             OrgBranchId = result.OrgBranchId ?? identity.OrgBranchId,
-            CountryId = result.CountryId ?? identity.CountryId,
+            CountryCode = result.CountryCode ?? identity.CountryCode,
             RoleIds = result.RoleIds,
             Permissions = result.Permissions,
         };
@@ -174,7 +174,7 @@ public sealed class TenantResolutionMiddleware
         var internalOrgId = orgId;
         var userId = identity.UserId;
         var branchId = effectiveBranchId;
-        var countryId = identity.CountryId;
+        var countryCode = identity.CountryCode;
         var timeZoneId = identity.TimeZoneId;
 
         var db = context.RequestServices.GetService<IAppDbContext>();
@@ -199,14 +199,14 @@ public sealed class TenantResolutionMiddleware
                     identity.DisplayName,
                     identity.Email,
                     identity.Phone,
-                    identity.CountryId,
+                    identity.CountryCode,
                     identity.TimeZoneId),
                     context.RequestAborted);
 
                 internalOrgId = result.InternalOrgId;
                 userId = result.InternalUserId;
                 branchId = result.InternalBranchId ?? effectiveBranchId;
-                countryId = result.CountryId ?? identity.CountryId;
+                countryCode = result.CountryCode ?? identity.CountryCode;
                 timeZoneId = result.TimeZoneId ?? identity.TimeZoneId;
 
                 var elapsed = sw.Elapsed;
@@ -239,7 +239,7 @@ public sealed class TenantResolutionMiddleware
         }
 
         tenantContext.SetUserContext(userId, identity.ExternalSubject, internalOrgId, branchId,
-            identity.RoleIds, identity.Permissions, countryId, timeZoneId);
+            identity.RoleIds, identity.Permissions, countryCode, timeZoneId);
 
         return (userId, internalOrgId, branchId == Guid.Empty ? null : branchId);
     }

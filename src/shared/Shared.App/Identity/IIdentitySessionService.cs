@@ -22,7 +22,7 @@ public sealed class IdentityUserResult
     public bool IsLoggedIn { get; init; }
     public Guid? OrgId { get; init; }
     public Guid? OrgBranchId { get; init; }
-    public int? CountryId { get; init; }
+    public string? CountryCode { get; init; }
     public IReadOnlySet<Guid> RoleIds { get; init; } = new HashSet<Guid>();
     public IReadOnlySet<string> Permissions { get; init; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 }
@@ -32,10 +32,7 @@ public sealed class IdentityUserResult
 /// shared <see cref="IEnricherAiClient"/>. Bounds role/deactivation revocation latency;
 /// unreachable + no cache → null → middleware denies.
 /// </summary>
-public sealed class IdentitySessionService(
-    IConfiguration configuration,
-    IMemoryCache cache,
-    IEnricherAiClient enricherAi) : IIdentitySessionService
+public sealed class IdentitySessionService(IConfiguration configuration, IMemoryCache cache, IEnricherAiClient enricherAi) : IIdentitySessionService
 {
     public async Task<IdentityUserResult?> ValidateSessionAsync(string externalSubject, CancellationToken ct = default)
     {
@@ -56,7 +53,7 @@ public sealed class IdentitySessionService(
             IsLoggedIn = true,
             OrgId = dto.OrgId,
             OrgBranchId = dto.OrgBranchId,
-            CountryId = dto.CountryId,
+            CountryCode = dto.CountryCode,
             RoleIds = dto.RoleIds,
             Permissions = dto.Permissions,
         };

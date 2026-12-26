@@ -15,10 +15,10 @@ public sealed record StudyLevelDefinition(string Name, int SortOrder);
 public sealed record StudyProgramDefinition(string LevelName, string Name);
 
 /// <summary>Study program definition scoped to a country.</summary>
-public sealed record CountryStudyProgramDefinition(string LevelName, string Name, int CountryId);
+public sealed record CountryStudyProgramDefinition(string LevelName, string Name, string CountryCode);
 
 /// <summary>Study board definition (jurisdiction-specific rows live in seed data only).</summary>
-public sealed record StudyBoardDefinition(string Name, string ShortName, bool IsJuniorBoard, bool IsSeniorBoard, int CountryId);
+public sealed record StudyBoardDefinition(string Name, string ShortName, bool IsJuniorBoard, bool IsSeniorBoard, string CountryCode);
 
 /// <summary>Fee type definition scoped to a country (Tier C operational master).</summary>
 public sealed record FeeTypeDefinition(
@@ -32,7 +32,7 @@ public sealed record FeeTypeDefinition(
     int? DefaultMonth,
     string FrequencyType,
     string? DepositDurationType,
-    int CountryId);
+    string? CountryCode);
 
 /// <summary>Static edu master catalog (data only — the catalog way, mirroring
 /// enricher-ai-extension's Seeder/Catalogs). Jurisdiction-specific labels are seed
@@ -43,19 +43,29 @@ public static class EduMasterCatalog
 {
     public static IReadOnlyList<NamedMasterDefinition> ReservationCategories =>
     [
-        new("General"), new("Other Backward Classes"), new("Scheduled Caste"),
-        new("Scheduled Tribe"), new("Economically Weaker Section"),
+        new("General"),
+        new("Other Backward Classes"),
+        new("Scheduled Caste"),
+        new("Scheduled Tribe"),
+        new("Economically Weaker Section"),
     ];
 
     public static IReadOnlyList<StudyModeDefinition> StudyModes =>
     [
-        new("Regular", true, 1), new("Distance", false, 2), new("Online", false, 3),
+        new("Regular", true, 1),
+        new("Distance", false, 2),
+        new("Online", false, 3),
     ];
 
     public static IReadOnlyList<StudyLevelDefinition> StudyLevels =>
     [
-        new("Primary", 1), new("Secondary", 2), new("Senior Secondary", 3),
-        new("Diploma", 4), new("Undergraduate", 5), new("Postgraduate", 6), new("Doctorate", 7),
+        new("Primary", 1),
+        new("Secondary", 2),
+        new("Senior Secondary", 3),
+        new("Diploma", 4),
+        new("Undergraduate", 5),
+        new("Postgraduate", 6),
+        new("Doctorate", 7),
     ];
 
     public static IReadOnlyList<StudyProgramDefinition> StudyPrograms =>
@@ -72,14 +82,14 @@ public static class EduMasterCatalog
 
     public static IReadOnlyList<CountryStudyProgramDefinition> CountryStudyPrograms =>
     [
-        new("Primary", "Primary School", 1),
-        new("Primary", "Middle School", 1),
-        new("Secondary", "High School", 1),
-        new("Senior Secondary", "Intermediate", 1),
-        new("Diploma", "Diploma", 1),
-        new("Undergraduate", "Bachelor Degree", 1),
-        new("Postgraduate", "Master Degree", 1),
-        new("Doctorate", "PhD", 1),
+        new("Primary", "Primary School", "IN"),
+        new("Primary", "Middle School", "IN"),
+        new("Secondary", "High School", "IN"),
+        new("Senior Secondary", "Intermediate", "IN"),
+        new("Diploma", "Diploma", "IN"),
+        new("Undergraduate", "Bachelor Degree", "IN"),
+        new("Postgraduate", "Master Degree", "IN"),
+        new("Doctorate", "PhD", "IN"),
     ];
 
     public static IReadOnlyList<NamedMasterDefinition> StudyStreams =>
@@ -95,19 +105,19 @@ public static class EduMasterCatalog
 
     public static IReadOnlyList<StudyBoardDefinition> StudyBoards =>
     [
-        new("Central Board of Secondary Education", "CBSE", true, true, 1),
-        new("Council for the Indian School Certificate Examinations", "ICSE", true, true, 1),
-        new("State Board", "State Board", true, true, 1),
-        new("International Baccalaureate", "IB", false, true, 1),
-        new("Cambridge Assessment International Education", "Cambridge", false, true, 1),
+        new("Central Board of Secondary Education", "CBSE", true, true, "IN"),
+        new("Council for the Indian School Certificate Examinations", "ICSE", true, true, "IN"),
+        new("State Board", "State Board", true, true, "IN"),
+        new("International Baccalaureate", "IB", false, true, "IN"),
+        new("Cambridge Assessment International Education", "Cambridge", false, true, "IN"),
     ];
 
     public static IReadOnlyList<FeeTypeDefinition> FeeTypes =>
     [
-        new("Tuition Fee", 50000m, 0m, false, null, 1, null, null, "Monthly", "Monthly", 1),
-        new("Admission Fee", 10000m, 0m, false, null, 2, null, null, "Yearly", "Yearly", 1),
-        new("Examination Fee", 5000m, 0m, false, null, 3, null, null, "Yearly", "Yearly", 1),
-        new("Transport Fee", 12000m, 0m, false, null, 4, null, null, "Monthly", "Monthly", 1),
+        new("Tuition Fee", 50000m, 0m, false, null, 1, null, null, "Monthly", "Monthly", "IN"),
+        new("Admission Fee", 10000m, 0m, false, null, 2, null, null, "Yearly", "Yearly", "IN"),
+        new("Examination Fee", 5000m, 0m, false, null, 3, null, null, "Yearly", "Yearly", "IN"),
+        new("Transport Fee", 12000m, 0m, false, null, 4, null, null, "Monthly", "Monthly", "IN"),
     ];
 
     public static void ValidateCatalog()
@@ -123,21 +133,19 @@ public static class EduMasterCatalog
         foreach (var program in StudyPrograms)
         {
             if (!levelNames.Contains(Normalize(program.LevelName)))
-                throw new InvalidOperationException(
-                    $"StudyProgram '{program.Name}' references unknown level '{program.LevelName}' in EduMasterCatalog.");
+                throw new InvalidOperationException($"StudyProgram '{program.Name}' references unknown level '{program.LevelName}' in EduMasterCatalog.");
         }
 
         foreach (var program in CountryStudyPrograms)
         {
             if (!levelNames.Contains(Normalize(program.LevelName)))
-                throw new InvalidOperationException(
-                    $"CountryStudyProgram '{program.Name}' (country {program.CountryId}) references unknown level '{program.LevelName}' in EduMasterCatalog.");
+                throw new InvalidOperationException($"CountryStudyProgram '{program.Name}' (country {program.CountryCode}) references unknown level '{program.LevelName}' in EduMasterCatalog.");
         }
 
         foreach (var feeType in FeeTypes)
         {
-            if (feeType.CountryId <= 0)
-                throw new InvalidOperationException($"FeeType '{feeType.Name}' must have a valid CountryId.");
+            if (string.IsNullOrEmpty(feeType.CountryCode))
+                throw new InvalidOperationException($"FeeType '{feeType.Name}' must have a valid CountryCode.");
         }
     }
 

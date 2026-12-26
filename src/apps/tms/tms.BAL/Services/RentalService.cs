@@ -407,8 +407,7 @@ public sealed class RentalService(
         vehicle.ActiveAgreementId = null;
     }
 
-    private async Task<OrgBranch?> GetBranchAsync(Guid branchId, CancellationToken ct)
-        => await db.OrgBranches.AsNoTracking().FirstOrDefaultAsync(b => b.Id == branchId, ct);
+    private async Task<OrgBranch?> GetBranchAsync(Guid branchId, CancellationToken ct) => await db.OrgBranches.AsNoTracking().FirstOrDefaultAsync(b => b.Id == branchId, ct);
 
     internal static decimal InstallmentAmount(RentalAgreement agreement, int termMonths, int n)
     {
@@ -416,6 +415,5 @@ public sealed class RentalService(
         return n < termMonths ? baseAmount : agreement.TotalPayable - baseAmount * (termMonths - 1);
     }
 
-    internal static int? ParseInstallmentNumber(string idempotencyKey)
-        => int.TryParse(idempotencyKey.Split('-').LastOrDefault(), out var n) ? n : null;
+    internal static int? ParseInstallmentNumber(string idempotencyKey) => int.TryParse(idempotencyKey.Split('-').LastOrDefault(), out var n) ? n : null;
 }

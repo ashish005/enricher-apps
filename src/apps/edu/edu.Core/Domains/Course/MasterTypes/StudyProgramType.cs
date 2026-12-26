@@ -10,7 +10,6 @@ namespace Edu.CoreEntities
         public int Id { get; set; }
         public string Name { get; set; } = null!;
         public int StudyLevelId { get; set; }
-        public int CountryId { get; set; }
         public virtual StudyLevelType StudyLevel { get; set; } = null!;
         //public virtual ICollection<Course> Courses {get; set; }
     }

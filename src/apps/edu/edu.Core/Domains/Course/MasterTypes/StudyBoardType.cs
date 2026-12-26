@@ -11,6 +11,5 @@ namespace Edu.CoreEntities
         public bool IsJuniorBoard { get; set; }
         public bool IsSeniorBoard { get; set; }
         public bool IsGraduateBoard { get; set; }
-        public int CountryId { get; set; }
     }
 }
