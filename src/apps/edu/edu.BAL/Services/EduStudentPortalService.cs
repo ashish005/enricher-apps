@@ -1,3 +1,4 @@
+using Edu.BAL.Seed.Catalogs;
 using Edu.CoreEntities;
 using Microsoft.EntityFrameworkCore;
 using Shared.Core;
@@ -43,28 +44,33 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
 
         if (student is null)
         {
-            return new { error = "Student not found" };
+            return new { IsSuccess = false, Message = "Student not found" };
         }
 
         return new
         {
-            id = student.Id,
-            name = student.Name,
-            registrationNo = student.RegistrationNo,
-            externalSubject = student.ExternalSubject,
-            enrollment = student.StudentBatch.Select(sb => new
+            IsSuccess = true,
+            Message = "Student profile loaded",
+            Data = new
             {
-                id = sb.Id,
-                applicationFormNo = sb.ApplicationFormNo,
-                rollNo = sb.RollNo,
-                enrollmentDate = sb.EnrollmentDate,
-                feePlanId = sb.FeePlanId,
-                feeConcessionTypeId = sb.FeeConcessionTypeId,
-                @class = new { id = sb.OrgClassId, name = sb.OrgClass?.Name },
-                section = new { id = sb.ClassSectionId, name = sb.ClassSection?.Name },
-                course = new { id = sb.CourseId, name = sb.Course?.Name },
-                batch = new { id = sb.OrgBatchId, name = sb.OrgBatch?.Name }
-            })
+                id = student.Id,
+                name = student.Name,
+                registrationNo = student.RegistrationNo,
+                externalSubject = student.ExternalSubject,
+                enrollment = student.StudentBatch.Select(sb => new
+                {
+                    id = sb.Id,
+                    applicationFormNo = sb.ApplicationFormNo,
+                    rollNo = sb.RollNo,
+                    enrollmentDate = sb.EnrollmentDate,
+                    feePlanId = sb.FeePlanId,
+                    feeConcessionTypeId = sb.FeeConcessionTypeId,
+                    @class = new { id = sb.OrgClassId, name = sb.OrgClass?.Name },
+                    section = new { id = sb.ClassSectionId, name = sb.ClassSection?.Name },
+                    course = new { id = sb.CourseId, name = sb.Course?.Name },
+                    batch = new { id = sb.OrgBatchId, name = sb.OrgBatch?.Name }
+                })
+            }
         };
     }
 
@@ -78,7 +84,7 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
             .Include(c => c.ChallanReceipts)
             .ToListAsync(ct);
 
-        return challans.Select(c => new
+        var items = challans.Select(c => new
         {
             id = c.Id,
             challanNo = c.ChallanNo,
@@ -90,7 +96,15 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
             status = GetChallanStatus(c),
             overdueDays = GetOverdueDays(c),
             externalVoucherRef = c.ExternalVoucherRef
-        });
+        }).ToList();
+
+        return new
+        {
+            IsSuccess = true,
+            Message = "Challans loaded",
+            Entities = items,
+            Data = new { count = items.Count, hasNext = false, hasPrevious = false }
+        };
     }
 
     public async Task<object> GetChallanAsync(int id, CancellationToken ct = default)
@@ -107,40 +121,45 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
 
         if (challan is null)
         {
-            return new { error = "Challan not found" };
+            return new { IsSuccess = false, Message = "Challan not found" };
         }
 
         return new
         {
-            id = challan.Id,
-            challanNo = challan.ChallanNo,
-            studentBatchId = challan.StudentBatchId,
-            dueDate = challan.DueDate,
-            totalFee = challan.TotalFee,
-            paid = challan.Paid(),
-            balance = challan.TotalFee - challan.Paid(),
-            status = GetChallanStatus(challan),
-            overdueDays = GetOverdueDays(challan),
-            externalVoucherRef = challan.ExternalVoucherRef,
-            details = challan.Details.Select(d => new
+            IsSuccess = true,
+            Message = "Challan loaded",
+            Data = new
             {
-                id = d.Id,
-                feeStructureId = d.FeeStructureId,
-                feeTypeName = d.FeeStructure?.FeeType?.Name,
-                amount = d.Amount,
-                taxAmount = d.TaxAmount,
-                concession = d.Concession,
-                paid = d.Paid,
-                schDate = d.SchDate
-            }),
-            receipts = challan.ChallanReceipts.Select(r => new
-            {
-                id = r.Id,
-                dueAmount = r.DueAmount,
-                paid = r.Paid,
-                paidAt = r.PaidAt,
-                externalVoucherRef = r.ExternalVoucherRef
-            })
+                id = challan.Id,
+                challanNo = challan.ChallanNo,
+                studentBatchId = challan.StudentBatchId,
+                dueDate = challan.DueDate,
+                totalFee = challan.TotalFee,
+                paid = challan.Paid(),
+                balance = challan.TotalFee - challan.Paid(),
+                status = GetChallanStatus(challan),
+                overdueDays = GetOverdueDays(challan),
+                externalVoucherRef = challan.ExternalVoucherRef,
+                details = challan.Details.Select(d => new
+                {
+                    id = d.Id,
+                    feeStructureId = d.FeeStructureId,
+                    feeTypeName = d.FeeStructure?.FeeType?.Name,
+                    amount = d.Amount,
+                    taxAmount = d.TaxAmount,
+                    concession = d.Concession,
+                    paid = d.Paid,
+                    schDate = d.SchDate
+                }),
+                receipts = challan.ChallanReceipts.Select(r => new
+                {
+                    id = r.Id,
+                    dueAmount = r.DueAmount,
+                    paid = r.Paid,
+                    paidAt = r.PaidAt,
+                    externalVoucherRef = r.ExternalVoucherRef
+                })
+            }
         };
     }
 
@@ -153,7 +172,7 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
             .ThenInclude(sb => sb.Student)
             .ToListAsync(ct);
 
-        return receipts.Select(r => new
+        var items = receipts.Select(r => new
         {
             id = r.Id,
             challanNo = r.FeeChallan?.ChallanNo,
@@ -161,7 +180,15 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
             paid = r.Paid,
             paidAt = r.PaidAt,
             externalVoucherRef = r.ExternalVoucherRef
-        });
+        }).ToList();
+
+        return new
+        {
+            IsSuccess = true,
+            Message = "Receipts loaded",
+            Entities = items,
+            Data = new { count = items.Count, hasNext = false, hasPrevious = false }
+        };
     }
 
     public async Task<object> GetFeeSchedulesAsync(CancellationToken ct = default)
@@ -173,7 +200,7 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
             .ThenInclude(fs => fs.FeeType)
             .ToListAsync(ct);
 
-        return schedules.Select(s => new
+        var items = schedules.Select(s => new
         {
             id = s.Id,
             feePlanId = s.FeePlanId,
@@ -182,7 +209,15 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
             amount = s.Amount,
             taxAmount = s.TaxAmount,
             schDate = s.SchDate
-        });
+        }).ToList();
+
+        return new
+        {
+            IsSuccess = true,
+            Message = "Fee schedules loaded",
+            Entities = items,
+            Data = new { count = items.Count, hasNext = false, hasPrevious = false }
+        };
     }
 
     public async Task<object> GetFeeRemindersAsync(CancellationToken ct = default)
@@ -191,14 +226,22 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
             .AsNoTracking()
             .ToListAsync(ct);
 
-        return reminders.Select(r => new
+        var items = reminders.Select(r => new
         {
             id = r.Id,
             dueDate = r.DueDate,
             afterDueDate = r.AfterDueDate,
             firstRemainder = r.FirstRemainder,
             secondRemainder = r.SecondRemainder
-        });
+        }).ToList();
+
+        return new
+        {
+            IsSuccess = true,
+            Message = "Fee reminders loaded",
+            Entities = items,
+            Data = new { count = items.Count, hasNext = false, hasPrevious = false }
+        };
     }
 
     public async Task<object> GetTransportAsync(CancellationToken ct = default)
@@ -208,7 +251,7 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
             .Include(tu => tu.Vechile)
             .ToListAsync(ct);
 
-        return transportUsers.Select(tu => new
+        var items = transportUsers.Select(tu => new
         {
             id = tu.Id,
             externalSubject = tu.ExternalSubject,
@@ -220,7 +263,15 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
                 insuranceDueOn = tu.Vechile?.InsuranceDueOn,
                 roadTaxDueOn = tu.Vechile?.RoadTaxDueOn
             }
-        });
+        }).ToList();
+
+        return new
+        {
+            IsSuccess = true,
+            Message = "Transport loaded",
+            Entities = items,
+            Data = new { count = items.Count, hasNext = false, hasPrevious = false }
+        };
     }
 
     public async Task<object> GetAcademicsAsync(CancellationToken ct = default)
@@ -269,13 +320,24 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
             }
         }
 
-        return result;
+        return new
+        {
+            IsSuccess = true,
+            Message = "Academics loaded",
+            Entities = result,
+            Data = new { count = result.Count, hasNext = false, hasPrevious = false }
+        };
     }
 
     public async Task<object> GetNoticesAsync(CancellationToken ct = default)
     {
-        // Return all notices (PortalNotice entity doesn't exist yet, return empty for now)
-        return new List<object>();
+        return new
+        {
+            IsSuccess = true,
+            Message = "Notices loaded",
+            Entities = Array.Empty<object>(),
+            Data = new { count = 0, hasNext = false, hasPrevious = false }
+        };
     }
 
     public async Task<object> CreateReceiptAsync(int challanId, CreateReceiptRequest request, CancellationToken ct = default)
@@ -286,7 +348,7 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
 
         if (challan is null)
         {
-            return new { error = "Challan not found" };
+            return new { IsSuccess = false, Message = "Challan not found" };
         }
 
         var currentPaid = challan.Paid();
@@ -294,7 +356,11 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
 
         if (request.Amount > balance)
         {
-            return new { error = $"Payment amount {request.Amount} exceeds balance {balance}" };
+            return new
+        {
+                IsSuccess = false,
+                Message = $"Payment amount {request.Amount} exceeds balance {balance}"
+            };
         }
 
         var receipt = new FeeChallanReceipt
@@ -311,12 +377,17 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
 
         return new
         {
-            id = receipt.Id,
-            challanId = challanId,
-            amount = receipt.Paid,
-            paidAt = receipt.PaidAt,
-            reference = receipt.ExternalVoucherRef,
-            newBalance = challan.TotalFee - challan.Paid()
+            IsSuccess = true,
+            Message = "Receipt created",
+            Data = new
+            {
+                id = receipt.Id,
+                challanId = challanId,
+                amount = receipt.Paid,
+                paidAt = receipt.PaidAt,
+                reference = receipt.ExternalVoucherRef,
+                newBalance = challan.TotalFee - challan.Paid()
+            }
         };
     }
 

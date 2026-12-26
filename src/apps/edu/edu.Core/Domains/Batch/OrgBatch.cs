@@ -11,7 +11,7 @@ namespace Edu.CoreEntities
     {
         public int Id { get; set; }
         public string Name { get; set; } = null!;
-        public DateTime StartDate { get; set; }
+        public DateOnly StartDate { get; set; }
         public int OrgSessionId { get; set; }
         public int? StudyModeTypeId { get; set; }
         public virtual StudyModeType StudyModeType { get; set; } = null!;

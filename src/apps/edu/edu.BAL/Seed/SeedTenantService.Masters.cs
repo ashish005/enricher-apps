@@ -248,8 +248,8 @@ public sealed partial class SeedTenantService
             {
                 OrgUnitId = orgId,
                 Name = "2026-27",
-                StartDate = new DateTime(2026, 4, 1),
-                EndDate = new DateTime(2027, 3, 31)
+                StartDate = new DateOnly(2026, 4, 1),
+                EndDate = new DateOnly(2027, 3, 31)
             };
             db.Set<OrgSession>().Add(existingSession);
             await db.SaveChangesAsync(ct);
@@ -264,7 +264,7 @@ public sealed partial class SeedTenantService
                 OrgUnitId = orgId,
                 OrgBranchId = request.OrgBranchId,
                 Name = "Grade 10 - 2026-27",
-                StartDate = new DateTime(2026, 4, 1),
+                StartDate = new DateOnly(2026, 4, 1),
                 OrgSessionId = existingSession.Id,
                 StudyModeTypeId = await GetStudyModeTypeId(orgId, "Regular", ct),
                 IsDemo = true
