@@ -24,7 +24,7 @@ public sealed class BranchSeedWorker(
     : ResilientWorker(scopeFactory, logger)
 {
     protected override string WorkerName => nameof(BranchSeedWorker);
-    protected override TimeSpan PollInterval => TimeSpan.FromSeconds(configuration.GetValue("Worker__BranchSeedMinutes", 10));
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.GetValue("Worker__BranchSeedMinutes", 10));
     protected override int BatchSize => configuration.GetValue("Worker__BranchSeedBatchSize", 50);
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
@@ -34,8 +34,8 @@ public sealed class BranchSeedWorker(
         if (wasInitialized) tenantContext.Clear();
         tenantContext.SetSystemContext();
 
-        List<OrgBranch> branches;
-        try
+List<OrgBranch> branches = [];
+try
         {
             var db = services.GetRequiredService<IAppDbContext>();
             branches = await db.Set<OrgBranch>()
