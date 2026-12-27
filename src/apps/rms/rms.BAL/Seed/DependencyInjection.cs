@@ -11,7 +11,7 @@ public static partial class DependencyInjection
     {
         // Catalog-based seeders (ai-extension UnitOfWork pattern)
         //sservices.AddScoped<ICatalogSeeder, CatalogSeeder>();
-        services.AddScoped<ISeedTenantService, SeedTenantService>();
+        services.AddScoped<global::ISeedTenantService, SeedTenantService>();
         return services;
     }
 }

@@ -84,19 +84,3 @@ public class EntityService<T>(IAppDbContext db, ITenantContext tenant) : IEntity
         return true;
     }
 }
-
-/// <summary>Country-filtered variant for Tier C masters (Phase 5): rows visible only in the caller's country.</summary>
-public sealed class CountryEntityService<T>(IAppDbContext db, ITenantContext tenant)
-    : EntityService<T>(db, tenant) where T : OrgCountryEntityAudit
-{
-    protected override IQueryable<T> ScopedQuery() =>
-        Tenant.CountryId is { } countryId
-            ? Db.Set<T>().Where(e => !e.IsDeleted && e.CountryId == countryId)
-            : Db.Set<T>().Where(e => !e.IsDeleted);
-
-    public override async Task<T> CreateAsync(T entity, CancellationToken ct = default)
-    {
-        if (Tenant.CountryId is { } countryId) entity.CountryId = countryId;
-        return await base.CreateAsync(entity, ct);
-    }
-}

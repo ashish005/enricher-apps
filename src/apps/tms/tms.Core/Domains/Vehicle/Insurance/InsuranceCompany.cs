@@ -4,7 +4,7 @@ using Shared.Core;
 namespace TMS.DomainEntities;
 
 /// <summary>Insurance company master (Tier C — country-scoped seed).</summary>
-public class InsuranceCompany : OrgCountryEntityAudit
+public class InsuranceCompany : OrgEntityAudit
 {
     public int Id { get; set; }
 

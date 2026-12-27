@@ -219,9 +219,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
         builder.Entity<TripSheetLineType>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
         builder.Entity<TripSheetLineHead>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
         builder.Entity<VehicleInspectionHead>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
-        builder.Entity<LicenseType>().HasIndex(x => new { x.OrgUnitId, x.Code, x.CountryId }).IsUnique();
-        builder.Entity<VehicleCertificateType>().HasIndex(x => new { x.OrgUnitId, x.Code, x.CountryId }).IsUnique();
-        builder.Entity<InsuranceCompany>().HasIndex(x => new { x.OrgUnitId, x.Code, x.CountryId }).IsUnique();
+        builder.Entity<LicenseType>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<VehicleCertificateType>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
+        builder.Entity<InsuranceCompany>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
         builder.Entity<DriverPayoutHead>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
         builder.Entity<VehiclePayoutHead>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();
         builder.Entity<DriverPayoutPlan>().HasIndex(x => new { x.OrgUnitId, x.Code }).IsUnique();

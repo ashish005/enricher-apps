@@ -3,6 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
 using Shared.Core;
 
 namespace Edu.CoreEntities

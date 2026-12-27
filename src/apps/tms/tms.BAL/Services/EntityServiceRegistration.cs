@@ -15,10 +15,10 @@ public static class EntityServiceRegistration
         services.AddScoped<IEntityService<VehicleType>, EntityService<VehicleType>>();
         services.AddScoped<IEntityService<VehicleManufacturer>, EntityService<VehicleManufacturer>>();
         services.AddScoped<IEntityService<VehicleModel>, EntityService<VehicleModel>>();
-        services.AddScoped<IEntityService<VehicleCertificateType>, CountryEntityService<VehicleCertificateType>>();
-        services.AddScoped<IEntityService<InsuranceCompany>, CountryEntityService<InsuranceCompany>>();
+        services.AddScoped<IEntityService<VehicleCertificateType>, EntityService<VehicleCertificateType>>();
+        services.AddScoped<IEntityService<InsuranceCompany>, EntityService<InsuranceCompany>>();
         services.AddScoped<IEntityService<InsuranceType>, EntityService<InsuranceType>>();
-        services.AddScoped<IEntityService<LicenseType>, CountryEntityService<LicenseType>>();
+        services.AddScoped<IEntityService<LicenseType>, EntityService<LicenseType>>();
         services.AddScoped<IEntityService<ContractType>, EntityService<ContractType>>();
         services.AddScoped<IEntityService<MetricUnitType>, EntityService<MetricUnitType>>();
         services.AddScoped<IEntityService<Vehicle>, EntityService<Vehicle>>();

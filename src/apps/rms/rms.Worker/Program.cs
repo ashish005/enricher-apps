@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Hosting;
 using Shared.Worker;
+using RMS.Worker;
 
 var builder = Host.CreateApplicationBuilder(args);
 

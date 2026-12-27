@@ -21,6 +21,9 @@ public static partial class DependencyInjection
 {
     public static IServiceCollection RegisterSharedInfraServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddMemoryCache();
+        services.AddDistributedMemoryCache();
+
         services.RegistereInfraPersistenceServices(configuration);
         services.AddScoped<IEnricherAiClient, EnricherAiClient>();
 
@@ -30,7 +33,6 @@ public static partial class DependencyInjection
         services.AddSingleton(new CircuitBreaker(resilience));
 
         // ---------- Messaging ----------
-        services.AddMemoryCache();
         var messaging = configuration.GetSection(MessagingOptions.SectionName).Get<MessagingOptions>() ?? new MessagingOptions();
         services.AddSingleton(Microsoft.Extensions.Options.Options.Create(messaging));
         services.AddSingleton(messaging);

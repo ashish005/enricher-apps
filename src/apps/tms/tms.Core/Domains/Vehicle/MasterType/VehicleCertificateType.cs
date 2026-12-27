@@ -4,7 +4,7 @@ using Shared.Core;
 namespace TMS.DomainEntities;
 
 /// <summary>Vehicle certificate type master, e.g. registration/fitness/permit (Tier C).</summary>
-public class VehicleCertificateType : OrgCountryEntityAudit
+public class VehicleCertificateType : OrgEntityAudit
 {
     public int Id { get; set; }
     [StringLength(50)] public string Name { get; set; } = null!;
