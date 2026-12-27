@@ -18,26 +18,32 @@ public sealed class RmsWorker(IServiceScopeFactory scopeFactory, ILogger<RmsWork
         logger.LogInformation("Rms worker cycle started.");
 
         var db = services.GetRequiredService<IAppDbContext>();
+        var coreDb = (CoreDbContext)db;
 
-        // Automation 1: Auto-close projects whose EndDate has passed
-        var now = DateTimeOffset.UtcNow;
-        var overdueProjects = await db.Set<Project>()
-            .Where(p => !p.IsDeleted && p.EndDate.HasValue && p.EndDate <= now)
-            .ToListAsync(ct);
-
-        foreach (var project in overdueProjects)
+        // Distributed lock: ensure only one replica runs the cycle at a time.
+        await coreDb.ExecuteStrategyWithLockAsync("RmsWorker.Cycle", async (token) =>
         {
-            project.ModifiedBy = Guid.Empty;
-            project.ModifiedDate = now;
-            logger.LogInformation("Rms worker: project {ProjectId} ({Name}) auto-closed (EndDate {EndDate}).", project.Id, project.Name, project.EndDate);
-        }
-        await db.SaveChangesAsync(ct);
+            // Automation 1: Auto-close projects whose EndDate has passed
+            var now = DateTimeOffset.UtcNow;
+            var overdueProjects = await db.Set<Project>()
+                .Where(p => !p.IsDeleted && p.EndDate.HasValue && p.EndDate <= now)
+                .ToListAsync(token);
 
-        // Automation 2: Log phase tracking summary
-        var projectCount = await db.Set<Project>().CountAsync(p => !p.IsDeleted, ct);
-        var moduleCount = await db.Set<ProjectModule>().CountAsync(m => !m.IsDeleted, ct);
-        var resourceCount = await db.Set<ProjectResource>().CountAsync(r => !r.IsDeleted, ct);
+            foreach (var project in overdueProjects)
+            {
+                project.ModifiedBy = Guid.Empty;
+                project.ModifiedDate = now;
+                logger.LogInformation("Rms worker: project {ProjectId} ({Name}) auto-closed (EndDate {EndDate}).", project.Id, project.Name, project.EndDate);
+            }
+            await db.SaveChangesAsync(token);
 
-        logger.LogInformation("Rms worker cycle completed. Projects: {Projects}, Modules: {Modules}, Resources: {Resources}.", projectCount, moduleCount, resourceCount);
+            // Automation 2: Log phase tracking summary
+            var projectCount = await db.Set<Project>().CountAsync(p => !p.IsDeleted, token);
+            var moduleCount = await db.Set<ProjectModule>().CountAsync(m => !m.IsDeleted, token);
+            var resourceCount = await db.Set<ProjectResource>().CountAsync(r => !r.IsDeleted, token);
+
+            logger.LogInformation("Rms worker cycle completed. Projects: {Projects}, Modules: {Modules}, Resources: {Resources}.", projectCount, moduleCount, resourceCount);
+            return 0;
+        }, ct);
     }
 }

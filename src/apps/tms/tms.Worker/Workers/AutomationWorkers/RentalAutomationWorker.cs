@@ -49,7 +49,7 @@ public sealed class RentalAutomationWorker(
 
             try
             {
-                tenant.SetSystemBranchContext(branch.OrgUnitId, branch.Id, branch.CountryId, branch.TimeZoneId);
+                tenant.SetSystemBranchContext(branch.OrgUnitId, branch.Id, branch.CountryCode, branch.TimeZoneId);
 
                 await services.GetRequiredService<IRentalAutomationService>().RunBranchAsync(branch, ct);
             }

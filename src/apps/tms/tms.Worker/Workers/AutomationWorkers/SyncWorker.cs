@@ -54,7 +54,7 @@ public sealed class SyncWorker(IServiceScopeFactory scopeFactory, ILogger<SyncWo
 
             try
             {
-                tenant.SetSystemBranchContext(branch.OrgUnitId, branch.Id, branch.CountryId, branch.TimeZoneId);
+                tenant.SetSystemBranchContext(branch.OrgUnitId, branch.Id, branch.CountryCode, branch.TimeZoneId);
                 await SyncBranchAsync(db, services, branch, TimeSpan.FromSeconds(configuration.GetValue("Worker__SyncStepTimeoutSeconds", 120)), ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

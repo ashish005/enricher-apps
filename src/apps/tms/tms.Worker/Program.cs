@@ -2,7 +2,6 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Shared.Worker;
 using TMS.BAL.Services.OutboxHandlers;
-using TMS.Worker.Handlers;
 using TMS.Worker.Workers;
 
 var builder = Host.CreateApplicationBuilder(args);
