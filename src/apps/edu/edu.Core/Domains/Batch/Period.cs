@@ -3,7 +3,7 @@ using Shared.Core;
 
 namespace Edu.CoreEntities
 {
-    public class Period : OrgEntityAudit
+    public class Period : OrgBranchEntityAudit
     {
         public int Id { get; set; }
         public int ClassId { get; set; }

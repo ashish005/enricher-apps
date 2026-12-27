@@ -7,10 +7,12 @@ using Shared.Core;
 
 namespace Edu.CoreEntities
 {
-    public class OrgClassSection : OrgEntityAudit
+    public class OrgClassSection : OrgBranchEntityAudit
     {
         public int Id { get; set; }
-        public string Name { get; set; } = null!;
+        [StringLength(100)]
+        public required string Name { get; set; } = null!;
+        [StringLength(20)]
         public string? Code { get; set; }
         public int OrgClassId { get; set; }
         public virtual OrgClass OrgClass { get; set; } = null!;

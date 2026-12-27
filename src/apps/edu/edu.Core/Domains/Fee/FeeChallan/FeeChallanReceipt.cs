@@ -4,7 +4,7 @@ using Shared.Core;
 using IMS.Enums;
 namespace Edu.CoreEntities
 {
-    public class FeeChallanReceipt : OrgEntityAudit
+    public class FeeChallanReceipt : OrgBranchEntityAudit
     {
         public int Id { get; set; }
         public int FeeChallanId { get; set; }

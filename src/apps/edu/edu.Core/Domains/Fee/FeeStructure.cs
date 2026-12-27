@@ -7,7 +7,7 @@ using Shared.Core;
 using IMS.Enums;
 namespace Edu.CoreEntities
 {
-    public class FeeStructure : OrgEntityAudit
+    public class FeeStructure : OrgBranchEntityAudit
     {
         public int Id { get; set; }
         [ForeignKey("FeePlan")]

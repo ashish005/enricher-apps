@@ -8,7 +8,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core;
 namespace Edu.CoreEntities
 {
-    public class FeeChallanDetail : OrgEntityAudit
+    public class FeeChallanDetail : OrgBranchEntityAudit
     {
         public int Id { get; set; }
         public int ChallanId { get; set; }

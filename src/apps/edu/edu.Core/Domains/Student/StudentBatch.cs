@@ -7,7 +7,7 @@ using Shared.Core;
 using IMS.Enums;
 namespace Edu.CoreEntities
 {
-    public class StudentBatch : OrgEntityAudit
+    public class StudentBatch : OrgBranchEntityAudit
     {
         public Guid Id { get; set; }
         public Guid StudentId { get; set; }

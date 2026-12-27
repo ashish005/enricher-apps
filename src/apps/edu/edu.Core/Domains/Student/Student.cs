@@ -8,19 +8,18 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core;
 namespace Edu.CoreEntities
 {
-    public class Student : OrgEntityAudit
+    public class Student : OrgBranchEntityAudit
     {
         public Guid Id { get; set; }
-        [StringLength(200)]
+        [StringLength(100)]
         public string? ExternalSubject { get; set; }
-        [StringLength(200)]
+        [StringLength(100)]
         public string? ExternalAccountRef { get; set; }
         public string? Title { get; set; }
         public required string FName { get; set; }
         public required string LName { get; set; }
         public DateOnly? DOB { get; set; }
-        public int? NationalityId { get; set; }
-        public string RegistrationNo { get; set; } = null!;
+        public string? RegistrationNo { get; set; } = null!;
         public DateOnly? RegistrationDate { get; set; }
         public int? CasteId { get; set; }
         public int? ReservationCategoryId { get; set; }

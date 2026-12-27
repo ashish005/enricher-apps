@@ -8,10 +8,11 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Shared.Core;
 namespace Edu.CoreEntities
 {
-    public class FeeChallan : OrgEntityAudit
+    public class FeeChallan : OrgBranchEntityAudit
     {
         public int Id { get; set; }
-        public string ChallanNo { get; set; } = null!;
+        [StringLength(60)]
+        public required string ChallanNo { get; set; } = null!;
         public Guid StudentBatchId { get; set; }
         [StringLength(100)]
         public string? ExternalVoucherRef { get; set; }
@@ -21,20 +22,7 @@ namespace Edu.CoreEntities
 
         public virtual ICollection<FeeChallanDetail> Details { get; set; } = new List<FeeChallanDetail>();
         public virtual ICollection<FeeChallanReceipt> ChallanReceipts { get; set; } = new List<FeeChallanReceipt>();
-        // public ChallanBreakupSummary GetChallanSummary() 
-        // {
-        //     return new ChallanBreakupSummary(){
-        //         DueMonth = DueDate.Month,
-        //         DueYear = DueDate.Year,
 
-        //         TotalFee = TotalFee,
-        //         MonthPayAmount = MonthPayAmount,
-
-        //         PaidTillDate = PaidTillDate(),
-        //         Paid = Paid(),
-        //         DueAmount = DueFee()
-        //     };
-        // }
         // Calculates the total PaidTillDate (sum of Paid amounts from FeeChallanDetails)
         public decimal PaidTillDate
         {
