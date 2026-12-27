@@ -8,6 +8,7 @@ namespace Edu.CoreEntities
     {
         public int Id { get; set; }
         public string Name { get; set; } = null!;
+        public string? Code { get; set; }
         public CalculationTypeEnum? CalculationType { get; set; }
         public Double CalculationValue { get; set; }
         public string? Remark { get; set; }

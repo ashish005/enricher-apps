@@ -13,6 +13,7 @@ namespace Edu.CoreEntities
     {
         public int Id { get; set; }
         public string Name { get; set; } = null!;
+        public string? Code { get; set; }
         public int StudyModeTypeId { get; set; }
         public virtual ICollection<OrgClassSection> ClassSections { get; set; } = new List<OrgClassSection>();
         public bool? IsDemo { get; set; }

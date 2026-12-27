@@ -10,7 +10,7 @@ public static partial class DependencyInjection
     public static IServiceCollection RegisterEduSeedServices(this IServiceCollection services, IConfiguration configuration)
     {
         // Catalog-based seeders (ai-extension UnitOfWork pattern)
-        //sservices.AddScoped<ICatalogSeeder, CatalogSeeder>();
+        //services.AddScoped<ICatalogSeeder, CatalogSeeder>();
         services.AddScoped<ISeedTenantService, SeedTenantService>();
         return services;
     }

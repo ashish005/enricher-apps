@@ -15,6 +15,10 @@ public sealed partial class SeedTenantService(IAppDbContext db, ILogger<SeedTena
 {
     public async Task SeedTenantAsync(SeedTenantReq request, CancellationToken ct = default)
     {
+        // Country-scoped catalogs key off a real ISO code; branches may carry a
+        // blank CountryCode, so normalize once here for all seed stages.
+        Edu.BAL.Seed.Catalogs.EduMasterCatalog.ValidateCatalog();
+
         await SeedGlobalMastersAsync(request, ct);
         await SeedCountryMastersAsync(request, ct);
 

@@ -13,6 +13,7 @@ namespace Edu.CoreEntities
         public int Id { get; set; }
         [StringLength(100)]
         public string Name { get; set; } = null!;
+        public string? Code { get; set; }
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }
         public List<OrgBatch> OrgBatch { get; protected set; } = new List<OrgBatch>();

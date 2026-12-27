@@ -11,6 +11,7 @@ namespace Edu.CoreEntities
     {
         public int Id { get; set; }
         public string Name { get; set; } = null!;
+        public string? Code { get; set; }
         public int OrgClassId { get; set; }
         public virtual OrgClass OrgClass { get; set; } = null!;
         public bool? IsDemo { get; set; }

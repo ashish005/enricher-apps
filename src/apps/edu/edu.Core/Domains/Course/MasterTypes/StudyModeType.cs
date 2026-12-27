@@ -8,6 +8,7 @@ namespace Edu.CoreEntities
     {
         public int Id { get; set; }
         public string Name { get; set; } = null!;
+        public string? Code { get; set; }
         public bool? IsDefault { get; set; }
         public int? SortOrder { get; set; }
     }
