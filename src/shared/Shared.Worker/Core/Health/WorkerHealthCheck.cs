@@ -10,8 +10,7 @@ namespace Shared.Worker;
 /// </summary>
 public sealed class WorkerHealthCheck(IAppDbContext db) : IHealthCheck
 {
-    public async Task<HealthCheckResult> CheckHealthAsync(
-        HealthCheckContext context, CancellationToken ct = default)
+    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken ct = default)
     {
         try
         {

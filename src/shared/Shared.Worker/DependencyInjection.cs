@@ -2,6 +2,7 @@ using Shared.Worker;
 using Shared.Infra;
 using Shared.Infra.EnricherAi;
 using Shared.Infra.Services;
+using Shared.Infra.Handlers;
 
 namespace Microsoft.Extensions.DependencyInjection
 {
@@ -23,6 +24,10 @@ namespace Microsoft.Extensions.DependencyInjection
             services.AddDynamicChannelReconfiguration(configuration);
 
             services.AddHealthChecks().AddCheck<WorkerHealthCheck>("worker");
+
+            services.AddHostedService<BranchSeedWorker>();
+            services.AddOutboxHandler<TenantSeedHandler>();
+
             return services;
         }
     }

@@ -7,22 +7,15 @@ using Shared.Infra;
 using Shared.Infra.Messaging;
 using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Services.Abstraction;
-using Shared.Worker;
-using TMS.BAL.Services;
-using TMS.DomainEntities;
 
-namespace TMS.Worker.Workers;
+namespace Shared.Worker;
 
 /// <summary>
 /// Branch seed worker: on each cycle finds unseeded branches, rebuilds the tenant
 /// security context from a system envelope via <see cref="IMessageSecurityContextBuilder"/>,
 /// then delegates to <see cref="ITenantSeedService"/> for idempotent per-branch seeding.
 /// </summary>
-public sealed class BranchSeedWorker(
-    IServiceScopeFactory scopeFactory,
-    ILogger<BranchSeedWorker> logger,
-    IConfiguration configuration)
-    : ResilientWorker(scopeFactory, logger)
+public sealed class BranchSeedWorker(IServiceScopeFactory scopeFactory, ILogger<BranchSeedWorker> logger, IConfiguration configuration) : ResilientWorker(scopeFactory, logger)
 {
     protected override string WorkerName => nameof(BranchSeedWorker);
     protected override TimeSpan PollInterval => TimeSpan.FromSeconds(configuration.GetValue("Worker__BranchSeedMinutes", 10));
@@ -48,24 +41,13 @@ public sealed class BranchSeedWorker(
 
         foreach (var branch in branches)
         {
-            var request = new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id, ApplyDemoSeed = branch.ApplyDemoSeed };
-            logger.LogInformation(
-                "Processing branch {BranchId}: OrgId={OrgId}, SeedStatusEnum={SeedStatusEnum}, SeedApplied={SeedApplied}",
-                branch.Id, branch.OrgUnitId, branch.SeedStatusEnum, branch.SeedApplied);
+            logger.LogInformation("Processing branch {BranchId}: OrgId={OrgId}, SeedStatusEnum={SeedStatusEnum}, SeedApplied={SeedApplied}", branch.Id, branch.OrgUnitId, branch.SeedStatusEnum, branch.SeedApplied);
 
             try
             {
-                await seedHelper.SeedBranchAsync(request, async (req, ctx) =>
-                {
-                    logger.LogInformation(
-                        "onSeed invoked: OrgId={OrgId}, OrgBranchId={OrgBranchId}, CountryCode={CountryCode}, CurrencyCode={CurrencyCode}, TimeZoneId={TimeZoneId}, EnableDemo={EnableDemo}",
-                        req.OrgId, req.OrgBranchId, req.CountryCode, req.CurrencyCode, req.TimeZoneId, req.EnableDemo);
+                var request = new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id, ApplyDemoSeed = branch.ApplyDemoSeed };
+                await seedHelper.SeedBranchAsync(request, ct);
 
-                    var seeder = services.GetRequiredService<ISeedTenantService>();
-                    await seeder.SeedTenantAsync(req, ctx);
-
-                    logger.LogInformation("SeedTenantAsync completed for OrgId={OrgId}, OrgBranchId={OrgBranchId}", req.OrgId, req.OrgBranchId);
-                }, ct);
                 logger.LogInformation("Branch {BranchId} seeded (org {OrgId})", branch.Id, branch.OrgUnitId);
             }
             catch (Exception ex)

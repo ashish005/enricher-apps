@@ -11,24 +11,11 @@ using Shared.Infra.Services;
 
 namespace TMS.BAL.Services;
 
-public interface ISeedTenantService
-{
-    /// <summary>
-    /// Idempotent per-branch seed: EV global masters + the branch country's Tier C set
-    /// (+ demo data when Seed__DemoEnabled). Stamps OrgBranch.SeedAppliedAt/SeedStatus.
-    /// Runs under system-for-tenant context; every query is explicitly org-scoped.
-    /// </summary>
-    Task SeedTenantAsync(SeedTenantReq request, CancellationToken cancellationToken = default);
-}
-
 /// <summary>
 /// Automatic tenant onboarding seed (automation-first). Delegates to ISeedTenantService
 /// which follows the catalog-based pattern from enricher-ai-extension's UnitOfWork/Seeder.
 /// </summary>
-public sealed partial class SeedTenantService(
-    IAppDbContext db,
-    ICatalogSeeder catalogSeeder,
-    ILogger<SeedTenantService> logger) : ISeedTenantService
+public sealed partial class SeedTenantService(IAppDbContext db, ICatalogSeeder catalogSeeder, ILogger<SeedTenantService> logger) : ISeedTenantService
 {
     public async Task SeedTenantAsync(SeedTenantReq request, CancellationToken ct = default)
     {

@@ -11,7 +11,7 @@ public class OrgBranch : BaseEntityAudit
     [StringLength(200)]
     public string? Name { get; set; }
     [StringLength(20)]
-    public string CountryCode { get; set; }
+    public string? CountryCode { get; set; }
 
     [StringLength(100)]
     public string? TimeZoneId { get; set; }

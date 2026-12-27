@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
+using Shared.Infra;
 using Shared.Infra.Persistence.DbContext;
 
 namespace Shared.Infra.Services.Abstraction;
@@ -21,9 +22,7 @@ namespace Shared.Infra.Services.Abstraction;
 /// may retry the whole unit) and must not open its own transaction/execution strategy
 /// — it runs inside the helper's ambient transaction.
 /// </summary>
-public sealed class SeedHelper(
-    IAppDbContext db, ITenantContext tenantContext, ITimeZoneService clock,
-    ILogger<SeedHelper> logger)
+public sealed class SeedHelper(IAppDbContext db, ITenantContext tenantContext, ITimeZoneService clock, ISeedTenantService seederService, ILogger<SeedHelper> logger)
 {
     /// <summary>
     /// Seeds a branch atomically.
@@ -32,9 +31,9 @@ public sealed class SeedHelper(
     /// <param name="onSeed">App-supplied delegate that performs the actual data seeding.
     /// Runs inside the same transaction as the pending/seeded stamping.</param>
     /// <param name="ct">Cancellation token.</param>
-    public async Task SeedBranchAsync(SeedReq req, Func<SeedTenantReq, CancellationToken, Task> onSeed, CancellationToken ct = default)
+    public async Task SeedBranchAsync(SeedReq req, CancellationToken ct = default)
     {
-        ArgumentNullException.ThrowIfNull(onSeed);
+        ArgumentNullException.ThrowIfNull(req);
         if (req.OrgId == Guid.Empty)
             throw new ArgumentException("OrgId is required.", nameof(req));
         if (req.OrgBranchId == Guid.Empty)
@@ -56,8 +55,7 @@ public sealed class SeedHelper(
                 branch.MarkSeedPending(clock.UtcNow);
                 await db.SaveChangesAsync(ct);
 
-                // App-supplied seeding — idempotent, inside the ambient transaction.
-                await onSeed(new SeedTenantReq
+                var request = new SeedTenantReq
                 {
                     OrgId = req.OrgId,
                     OrgBranchId = req.OrgBranchId,
@@ -65,7 +63,10 @@ public sealed class SeedHelper(
                     CountryCode = branch.CountryCode ?? "IN",
                     CurrencyCode = "INR",
                     TimeZoneId = branch.TimeZoneId ?? "Asia/Kolkata"
-                }, ct);
+                };
+                // App-supplied seeding — idempotent, inside the ambient transaction.
+                //await onSeed(req, ct);
+                await seederService.SeedTenantAsync(request, ct);
 
                 branch.MarkSeeded(clock.UtcNow);
                 await db.SaveChangesAsync(ct);
@@ -80,8 +81,7 @@ public sealed class SeedHelper(
             {
                 tenantContext.Clear();
                 tenantContext.SetSystemForTenantContext(req.OrgId, req.OrgBranchId, RoboUser.UserId);
-                var branch = await db.Set<OrgBranch>()
-                    .FirstOrDefaultAsync(b => b.Id == req.OrgBranchId, ct);
+                var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.Id == req.OrgBranchId, ct);
                 if (branch is not null)
                 {
                     branch.MarkSeedFailed(clock.UtcNow, TimeSpan.FromMinutes(2));
