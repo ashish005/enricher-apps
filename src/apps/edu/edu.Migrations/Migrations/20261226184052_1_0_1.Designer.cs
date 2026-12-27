@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace edu.Migrations.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261226181115_1_0_4")]
-    partial class _1_0_4
+    [Migration("20261226184052_1_0_1")]
+    partial class _1_0_1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

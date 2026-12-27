@@ -21,9 +21,7 @@ public interface ISeedTenantService
 /// Automatic tenant onboarding seed (automation-first). Delegates to ISeedTenantService
 /// which follows the catalog-based pattern from enricher-ai-extension's UnitOfWork/Seeder.
 /// </summary>
-public sealed partial class SeedTenantService(
-    IAppDbContext db,
-    ILogger<SeedTenantService> logger) : ISeedTenantService
+public sealed partial class SeedTenantService(IAppDbContext db, ILogger<SeedTenantService> logger) : ISeedTenantService
 {
     public async Task SeedTenantAsync(SeedTenantReq request, CancellationToken ct = default)
     {

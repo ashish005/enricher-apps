@@ -260,7 +260,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
                 OrgUnitId = internalOrgId,
                 OrgBranchIdRef = externalBranchId,
                 Name = fetched?.Name ?? input.BranchName,
-                CountryCode = fetched?.CountryCode ?? input.CountryCode,
+                CountryCode = fetched?.CountryCode ?? input.CountryCode ?? string.Empty,
                 TimeZoneId = fetched?.TimeZoneId ?? input.TimeZoneId,
                 IsActive = true,
                 SeedStatusEnum = SeedStatus.None
@@ -270,8 +270,16 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
             if (!saved)
             {
                 _logger.LogDebug("OrgBranch insert raced for external branch {ExternalBranchId} org {OrgUnitId}; re-reading winner", externalBranchId, internalOrgId);
-                branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.OrgUnitId == internalOrgId && b.OrgBranchIdRef == externalBranchId && !b.IsDeleted, ct)
-                    ?? throw new InvalidOperationException("OrgBranch mapping race lost and winner not found.");
+                // Retry re-read a few times with small delays — the winner may still be committing.
+                OrgBranch? winner = null;
+                for (var attempt = 0; attempt < 5 && winner is null; attempt++)
+                {
+                    await Task.Delay(TimeSpan.FromMilliseconds(50 * (attempt + 1)), ct);
+                    winner = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.OrgUnitId == internalOrgId && b.OrgBranchIdRef == externalBranchId && !b.IsDeleted, ct);
+                }
+                if (winner is null)
+                    throw new InvalidOperationException("OrgBranch mapping race lost and winner not found.");
+                branch = winner!;
             }
             else
             {

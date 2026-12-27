@@ -32,10 +32,7 @@ public sealed class SeedHelper(
     /// <param name="onSeed">App-supplied delegate that performs the actual data seeding.
     /// Runs inside the same transaction as the pending/seeded stamping.</param>
     /// <param name="ct">Cancellation token.</param>
-    public async Task SeedBranchAsync(
-        SeedReq req,
-        Func<SeedTenantReq, CancellationToken, Task> onSeed,
-        CancellationToken ct = default)
+    public async Task SeedBranchAsync(SeedReq req, Func<SeedTenantReq, CancellationToken, Task> onSeed, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(onSeed);
         if (req.OrgId == Guid.Empty)
@@ -53,10 +50,8 @@ public sealed class SeedHelper(
         {
             await db.ExecuteStrategyAsync(async ct =>
             {
-                var branch = await db.Set<OrgBranch>()
-                    .FirstOrDefaultAsync(b => b.Id == req.OrgBranchId, ct)
-                    ?? throw new InvalidOperationException(
-                        $"Branch {req.OrgBranchId} not found in org {req.OrgId}.");
+                var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.Id == req.OrgBranchId, ct)
+                    ?? throw new InvalidOperationException($"Branch {req.OrgBranchId} not found in org {req.OrgId}.");
 
                 branch.MarkSeedPending(clock.UtcNow);
                 await db.SaveChangesAsync(ct);
@@ -67,17 +62,15 @@ public sealed class SeedHelper(
                     OrgId = req.OrgId,
                     OrgBranchId = req.OrgBranchId,
                     EnableDemo = req.ApplyDemoSeed,
-                    CountryCode = "IN",
+                    CountryCode = branch.CountryCode ?? "IN",
                     CurrencyCode = "INR",
-                    TimeZoneId = "Asia/Kolkata"
+                    TimeZoneId = branch.TimeZoneId ?? "Asia/Kolkata"
                 }, ct);
 
                 branch.MarkSeeded(clock.UtcNow);
                 await db.SaveChangesAsync(ct);
 
-                logger.LogInformation(
-                    "Branch {BranchId} seeded atomically (org {OrgId})",
-                    req.OrgBranchId, req.OrgId);
+                logger.LogInformation("Branch {BranchId} seeded atomically (org {OrgId})", req.OrgBranchId, req.OrgId);
             }, ct);
         }
         catch (Exception ex)
@@ -100,9 +93,7 @@ public sealed class SeedHelper(
                 // Swallow stamp failures; the original exception is what matters.
             }
 
-            logger.LogError(
-                ex, "Seed failed for branch {BranchId} (org {OrgId})",
-                req.OrgBranchId, req.OrgId);
+            logger.LogError(ex, "Seed failed for branch {BranchId} (org {OrgId})", req.OrgBranchId, req.OrgId);
             throw;
         }
         finally

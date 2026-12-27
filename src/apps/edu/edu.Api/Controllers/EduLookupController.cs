@@ -39,4 +39,30 @@ public class EduLookupController(ILookupService lookup) : ControllerBase
     [HttpGet("student/{version}")]
     public async Task<IActionResult> GetStudentLookup(string version, CancellationToken ct)
         => Ok(new RequestResponse { IsSuccess = true, Message = "Loaded", Data = await lookup.GetStudentLookup(version) });
+
+    // Resolver-compatible aliases matching the frontend lookup endpoints.
+
+    [HttpGet("course-master-type/{version}")]
+    public async Task<IActionResult> GetCourseMasterTypeLookup(string version, CancellationToken ct)
+        => Ok(new RequestResponse { IsSuccess = true, Message = "Loaded", Data = await lookup.GetCourseMasterLookup(version) });
+
+    [HttpGet("fee-master-type/{version}")]
+    public async Task<IActionResult> GetFeeMasterTypeLookup(string version, CancellationToken ct)
+        => Ok(new RequestResponse { IsSuccess = true, Message = "Loaded", Data = await lookup.GetFeeMasterLookup(version) });
+
+    [HttpGet("fee-payment/{version}")]
+    public async Task<IActionResult> GetFeePaymentLookup(string version, CancellationToken ct)
+        => Ok(new RequestResponse { IsSuccess = true, Message = "Loaded", Data = await lookup.GetFeeMasterLookup(version) });
+
+    [HttpGet("class/{version}")]
+    public async Task<IActionResult> GetClassLookup(string version, CancellationToken ct)
+        => Ok(new RequestResponse { IsSuccess = true, Message = "Loaded", Data = await lookup.GetClassMasterLookup(version) });
+
+    [HttpGet("org-batch-session/{version}")]
+    public async Task<IActionResult> GetOrgBatchSessionLookup(string version, CancellationToken ct)
+        => Ok(new RequestResponse { IsSuccess = true, Message = "Loaded", Data = await lookup.GetBatchSesssionLookup(version) });
+
+    [HttpGet("org-batch/{orgBatchId}")]
+    public async Task<IActionResult> GetOrgBatchLookupById(int orgBatchId, CancellationToken ct)
+        => Ok(new RequestResponse { IsSuccess = true, Message = "Loaded", Data = await lookup.GetOrgBatchLookup(orgBatchId) });
 }
