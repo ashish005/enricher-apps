@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using IMS.Enums;
 using Shared.Core;
 using Edu.CoreEntities;
+using System;
 using System.Linq;
 
 namespace Edu.BAL.Services;
@@ -476,9 +477,9 @@ public sealed partial class SeedTenantService
             {
                 FName = fname,
                 LName = lname,
-                DOB = new DateTime(2010, 6, 15),
+                DOB = new DateOnly(2010, 6, 15),
                 RegistrationNo = regNo,
-                RegistrationDate = new DateTime(2026, 3, 1),
+                RegistrationDate = new DateOnly(2026, 3, 1),
                 Address = "Demo Address, Bangalore",
                 Phone = $"9876543{regNo.Substring(3)}",
                 Email = email,
@@ -495,7 +496,7 @@ public sealed partial class SeedTenantService
                     StudentId = student.Id,
                     ApplicationFormNo = $"AF{regNo.Substring(3)}",
                     RollNo = regNo,
-                    EnrollmentDate = new DateTime(2026, 4, 1),
+                    EnrollmentDate = new DateOnly(2026, 4, 1),
                     OrgClassId = existingClass.Id,
                     ClassSectionId = existingSection.Id,
                     CourseId = existingCourse.Id,

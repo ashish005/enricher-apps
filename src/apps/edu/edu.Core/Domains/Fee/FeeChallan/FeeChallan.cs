@@ -6,7 +6,6 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 using Shared.Core;
-using IMS.Enums;
 namespace Edu.CoreEntities
 {
     public class FeeChallan : OrgEntityAudit
@@ -16,7 +15,7 @@ namespace Edu.CoreEntities
         public Guid StudentBatchId { get; set; }
         [StringLength(100)]
         public string? ExternalVoucherRef { get; set; }
-        public DateTime DueDate { get; set; }//LastDayOfDueDate
+        public DateOnly DueDate { get; set; }//LastDayOfDueDate
         public decimal TotalFee { get; set; } // The total fee for the challan details. => Amount + tax amount - Concession
         public StudentBatch StudentBatch { get; set; } = null!;
 
@@ -75,7 +74,7 @@ namespace Edu.CoreEntities
         {
             get
             {
-                return (DueDate <= DateTime.UtcNow) ? TotalFee : 0;
+                return (DueDate <= DateOnly.FromDateTime(DateTime.UtcNow)) ? TotalFee : 0;
             }
         }
     }

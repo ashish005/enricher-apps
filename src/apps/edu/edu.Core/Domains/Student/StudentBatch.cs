@@ -14,7 +14,7 @@ namespace Edu.CoreEntities
         public Guid? LastExamResultDocumentId { get; set; }
         public string ApplicationFormNo { get; set; } = null!;
         public string RollNo { get; set; } = null!;
-        public DateTime EnrollmentDate { get; set; }
+        public DateOnly? EnrollmentDate { get; set; }
         public int OrgClassId { get; set; }
         public int ClassSectionId { get; set; }
         public int CourseId { get; set; }

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -17,10 +18,10 @@ namespace Edu.CoreEntities
         public string? Title { get; set; }
         public required string FName { get; set; }
         public required string LName { get; set; }
-        public DateTime DOB { get; set; }
+        public DateOnly? DOB { get; set; }
         public int? NationalityId { get; set; }
         public string RegistrationNo { get; set; } = null!;
-        public DateTime RegistrationDate { get; set; }
+        public DateOnly? RegistrationDate { get; set; }
         public int? CasteId { get; set; }
         public int? ReservationCategoryId { get; set; }
         public string Address { get; set; } = null!;
@@ -33,9 +34,9 @@ namespace Edu.CoreEntities
         {
             get
             {
-                if (!DOB.Equals(null))
+                if (DOB is not null)
                 {
-                    return String.Format("{0}, {1}", DOB.ToString("DD"), DOB.ToString("MMMM"));
+                    return String.Format("{0}, {1}", DOB.Value.ToString("dd", CultureInfo.InvariantCulture), DOB.Value.ToString("MMMM", CultureInfo.InvariantCulture));
                 }
                 return string.Empty;
             }

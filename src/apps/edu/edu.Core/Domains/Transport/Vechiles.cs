@@ -11,7 +11,7 @@ namespace Edu.CoreEntities
         [StringLength(100)]
         public string No { get; set; } = null!;
         public int? TransportId { get; set; }
-        public DateTime InsuranceDueOn { get; set; }
-        public DateTime RoadTaxDueOn { get; set; }
+        public DateOnly? InsuranceDueOn { get; set; }
+        public DateOnly RoadTaxDueOn { get; set; }
     }
 }

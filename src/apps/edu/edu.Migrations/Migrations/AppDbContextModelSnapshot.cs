@@ -34,8 +34,8 @@ namespace edu.Migrations.Migrations
                     b.Property<string>("Abbreviation")
                         .HasColumnType("text");
 
-                    b.Property<DateTime?>("AccreditationDate")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly?>("AccreditationDate")
+                        .HasColumnType("date");
 
                     b.Property<string>("AccreditedByInsitute")
                         .HasColumnType("text");
@@ -301,8 +301,8 @@ namespace edu.Migrations.Migrations
                     b.Property<DateTimeOffset>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("DueDate")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date");
 
                     b.Property<string>("ExternalVoucherRef")
                         .HasMaxLength(100)
@@ -704,7 +704,7 @@ namespace edu.Migrations.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("AfterDueDate")
+                    b.Property<DateTimeOffset>("AfterDueDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("CreatedBy")
@@ -713,7 +713,7 @@ namespace edu.Migrations.Migrations
                     b.Property<DateTimeOffset>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("DueDate")
+                    b.Property<DateTimeOffset>("DueDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("FirstRemainder")
@@ -1285,8 +1285,8 @@ namespace edu.Migrations.Migrations
                     b.Property<DateTimeOffset>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("DOB")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly?>("DOB")
+                        .HasColumnType("date");
 
                     b.Property<string>("Email")
                         .IsRequired()
@@ -1343,8 +1343,8 @@ namespace edu.Migrations.Migrations
                     b.Property<int?>("PincodeId")
                         .HasColumnType("integer");
 
-                    b.Property<DateTime>("RegistrationDate")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly?>("RegistrationDate")
+                        .HasColumnType("date");
 
                     b.Property<string>("RegistrationNo")
                         .IsRequired()
@@ -1386,8 +1386,8 @@ namespace edu.Migrations.Migrations
                     b.Property<DateTimeOffset>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("EnrollmentDate")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly?>("EnrollmentDate")
+                        .HasColumnType("date");
 
                     b.Property<string>("FeeConcessionRemark")
                         .IsRequired()
@@ -2062,8 +2062,8 @@ namespace edu.Migrations.Migrations
                     b.Property<DateTimeOffset>("CreatedDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("InsuranceDueOn")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly?>("InsuranceDueOn")
+                        .HasColumnType("date");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -2093,8 +2093,8 @@ namespace edu.Migrations.Migrations
                     b.Property<Guid>("OrgUnitId")
                         .HasColumnType("uuid");
 
-                    b.Property<DateTime>("RoadTaxDueOn")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<DateOnly>("RoadTaxDueOn")
+                        .HasColumnType("date");
 
                     b.Property<int?>("TransportId")
                         .HasColumnType("integer");
@@ -2479,7 +2479,6 @@ namespace edu.Migrations.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<string>("CountryCode")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 

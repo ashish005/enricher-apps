@@ -23,40 +23,52 @@ public sealed class BranchSeedWorker(IServiceScopeFactory scopeFactory, ILogger<
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
+        var tenantContext = services.GetRequiredService<ITenantContext>();
+        var wasInitialized = tenantContext.IsInitialized;
+        if (wasInitialized) tenantContext.Clear();
+        tenantContext.SetSystemContext();
+
         var db = services.GetRequiredService<IAppDbContext>();
         var seedHelper = services.GetRequiredService<SeedHelper>();
 
-        var branches = await db.Set<OrgBranch>()
-            .Where(b => !b.IsDeleted && b.SeedStatusEnum != SeedStatus.Seeded)
-            .Take(BatchSize)
-            .ToListAsync(ct);
-
-        logger.LogInformation("Found {BranchCount} unseeded branches", branches.Count);
-
-        if (branches.Count == 0)
+        try
         {
-            logger.LogDebug("No unseeded branches found");
-            return;
+            var branches = await db.Set<OrgBranch>()
+                .Where(b => !b.IsDeleted && b.SeedStatusEnum != SeedStatus.Seeded)
+                .Take(BatchSize)
+                .ToListAsync(ct);
+
+            logger.LogInformation("Found {BranchCount} unseeded branches", branches.Count);
+
+            if (branches.Count == 0)
+            {
+                logger.LogDebug("No unseeded branches found");
+                return;
+            }
+
+            foreach (var branch in branches)
+            {
+                logger.LogInformation("Processing branch {BranchId}: OrgId={OrgId}, SeedStatusEnum={SeedStatusEnum}, SeedApplied={SeedApplied}", branch.Id, branch.OrgUnitId, branch.SeedStatusEnum, branch.SeedApplied);
+
+                try
+                {
+                    var request = new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id, ApplyDemoSeed = branch.ApplyDemoSeed };
+                    await seedHelper.SeedBranchAsync(request, ct);
+
+                    logger.LogInformation("Branch {BranchId} seeded (org {OrgId})", branch.Id, branch.OrgUnitId);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Branch seed failed for branch {BranchId} (org {OrgId}). Inner: {Inner}", branch.Id, branch.OrgUnitId, ex.InnerException?.Message ?? "none");
+                }
+                finally
+                {
+                }
+            }
         }
-
-        foreach (var branch in branches)
+        finally
         {
-            logger.LogInformation("Processing branch {BranchId}: OrgId={OrgId}, SeedStatusEnum={SeedStatusEnum}, SeedApplied={SeedApplied}", branch.Id, branch.OrgUnitId, branch.SeedStatusEnum, branch.SeedApplied);
-
-            try
-            {
-                var request = new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id, ApplyDemoSeed = branch.ApplyDemoSeed };
-                await seedHelper.SeedBranchAsync(request, ct);
-
-                logger.LogInformation("Branch {BranchId} seeded (org {OrgId})", branch.Id, branch.OrgUnitId);
-            }
-            catch (Exception ex)
-            {
-                logger.LogError(ex, "Branch seed failed for branch {BranchId} (org {OrgId}). Inner: {Inner}", branch.Id, branch.OrgUnitId, ex.InnerException?.Message ?? "none");
-            }
-            finally
-            {
-            }
+            if (!wasInitialized) tenantContext.Clear();
         }
     }
 }

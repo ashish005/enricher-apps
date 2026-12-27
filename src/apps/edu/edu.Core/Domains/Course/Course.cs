@@ -22,7 +22,7 @@ namespace Edu.CoreEntities
         public string? CourseCode { get; set; }
         public string? ReservationRemark { get; set; }
         public string? AccreditedByInsitute { get; set; }
-        public DateTime? AccreditationDate { get; set; }
+        public DateOnly? AccreditationDate { get; set; }
         public int? ParentId { get; set; }
         public int? DepartmentId { get; set; }
         public int? TotalSeat { get; set; }

@@ -397,16 +397,16 @@ public sealed class EduStudentPortalService(IAppDbContext db) : IEduStudentPorta
         var total = challan.TotalFee;
         if (paid >= total) return "Paid";
         if (paid > 0) return "Partially Paid";
-        if (challan.DueDate < DateTime.UtcNow) return "Overdue";
+        if (challan.DueDate < DateOnly.FromDateTime(DateTime.UtcNow)) return "Overdue";
         return "Open";
     }
 
     private static int GetOverdueDays(FeeChallan challan)
     {
         var now = DateTime.UtcNow;
-        if (challan.DueDate < now && challan.Paid() < challan.TotalFee)
+        if (challan.DueDate < DateOnly.FromDateTime(now) && challan.Paid() < challan.TotalFee)
         {
-            return (int)(now - challan.DueDate).TotalDays;
+            return (int)(now - challan.DueDate.ToDateTime(TimeOnly.MinValue)).TotalDays;
         }
         return 0;
     }
