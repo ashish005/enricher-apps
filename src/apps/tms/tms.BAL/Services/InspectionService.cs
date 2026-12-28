@@ -194,18 +194,18 @@ public sealed class InspectionService(
     {
         var today = BranchCalendar.Today(branch.TimeZoneId);
         var vehicles = await db.Set<Vehicle>().AsNoTracking()
-            .Where(v => v.OrgUnitId == branch.OrgUnitId && v.IsActive && !v.IsDeleted)
+            .Where(v => v.OrgUnitId == branch.OrgUnitIdRef && v.IsActive && !v.IsDeleted)
             .ToListAsync(ct);
         var heads = await db.Set<VehicleInspectionHead>().AsNoTracking()
-            .Where(h => h.OrgUnitId == branch.OrgUnitId && h.IsActive && !h.IsDeleted && h.RecurringMonths != null)
+            .Where(h => h.OrgUnitId == branch.OrgUnitIdRef && h.IsActive && !h.IsDeleted && h.RecurringMonths != null)
             .ToListAsync(ct);
         if (vehicles.Count == 0 || heads.Count == 0) return;
 
         var fuelMappings = await db.Set<InspectionHeadFuelType>().AsNoTracking()
-            .Where(m => m.OrgUnitId == branch.OrgUnitId)
+            .Where(m => m.OrgUnitId == branch.OrgUnitIdRef)
             .ToListAsync(ct);
         var schedules = await db.Set<VehicleInspectionSchedule>().AsNoTracking()
-            .Where(s => s.OrgUnitId == branch.OrgUnitId
+            .Where(s => s.OrgUnitId == branch.OrgUnitIdRef
                 && s.ServiceStatus != ServiceStatusEnum.Cancelled)
             .ToListAsync(ct);
 
@@ -223,7 +223,7 @@ public sealed class InspectionService(
                 if (open.Any(s => s.DueDate < today))
                 {
                     if (vehicle.ManagerExternalSubject is not null)
-                        await notifications.CreateOncePerDayAsync(branch.OrgUnitId, branch.Id, branch.TimeZoneId,
+                        await notifications.CreateOncePerDayAsync(branch.OrgUnitIdRef, branch.OrgBranchIdRef, branch.TimeZoneId,
                             RecipientKind.EmployeeSubject, vehicle.ManagerExternalSubject,
                             NotificationType.InspectionOverdue,
                             $"Inspection overdue {vehicle.VehicleNo} {head.Name}",
@@ -234,7 +234,6 @@ public sealed class InspectionService(
                 var dueDate = await ResolveDueDateAsync(vehicle.Id, head, today, ct);
                 var schedule = new VehicleInspectionSchedule
                 {
-                    OrgUnitId = branch.OrgUnitId,
                     VehicleId = vehicle.Id,
                     InspectionHeadId = head.Id,
                     Amount = 0m,
@@ -246,7 +245,7 @@ public sealed class InspectionService(
                 schedules.Add(schedule);
 
                 if (vehicle.ManagerExternalSubject is not null)
-                    await notifications.CreateAsync(branch.OrgUnitId, branch.Id, RecipientKind.EmployeeSubject,
+                    await notifications.CreateAsync(branch.OrgUnitIdRef, branch.OrgBranchIdRef, RecipientKind.EmployeeSubject,
                         vehicle.ManagerExternalSubject, NotificationType.InspectionDue,
                         $"Inspection due {vehicle.VehicleNo} {head.Name}",
                         $"Inspection '{head.Name}' for {vehicle.VehicleNo} is due {dueDate:yyyy-MM-dd}.", ct);
@@ -260,7 +259,7 @@ public sealed class InspectionService(
 
     private async Task ReconcileVehicleStatusAsync(OrgBranch branch, CancellationToken ct)
     {
-        var vehicles = await db.Set<Vehicle>().Where(v => v.OrgUnitId == branch.OrgUnitId && !v.IsDeleted).ToListAsync(ct);
+        var vehicles = await db.Set<Vehicle>().Where(v => v.OrgUnitId == branch.OrgUnitIdRef && !v.IsDeleted).ToListAsync(ct);
         var changed = false;
         foreach (var vehicle in vehicles)
         {
@@ -287,14 +286,14 @@ public sealed class InspectionService(
     private async Task CreateDueInspectionsAsync(OrgBranch branch, DateOnly today, CancellationToken ct)
     {
         var dueSchedules = await db.Set<VehicleInspectionSchedule>().AsNoTracking()
-            .Where(s => s.OrgUnitId == branch.OrgUnitId
+            .Where(s => s.OrgUnitId == branch.OrgUnitIdRef
                 && s.ServiceStatus == ServiceStatusEnum.Pending
                 && s.DueDate <= today)
             .ToListAsync(ct);
         if (dueSchedules.Count == 0) return;
 
         var existing = await db.Set<VehicleInspection>().AsNoTracking()
-            .Where(i => i.OrgUnitId == branch.OrgUnitId && i.DueDate <= today)
+            .Where(i => i.OrgUnitId == branch.OrgUnitIdRef && i.DueDate <= today)
             .Select(i => new { i.VehicleId, i.DueDate })
             .ToListAsync(ct);
         var existingKeys = existing.Select(e => (e.VehicleId, e.DueDate)).ToHashSet();
@@ -304,12 +303,12 @@ public sealed class InspectionService(
             if (existingKeys.Contains((group.Key.VehicleId, group.Key.DueDate))) continue;
 
             var vehicle = await db.Set<Vehicle>().AsNoTracking()
-                .FirstOrDefaultAsync(v => v.Id == group.Key.VehicleId && v.OrgUnitId == branch.OrgUnitId && v.IsActive && !v.IsDeleted, ct);
+                .FirstOrDefaultAsync(v => v.Id == group.Key.VehicleId && v.OrgUnitId == branch.OrgUnitIdRef && v.IsActive && !v.IsDeleted, ct);
             if (vehicle is null) continue;
 
             var inspection = new VehicleInspection
             {
-                OrgUnitId = branch.OrgUnitId,
+                OrgUnitId = branch.OrgUnitIdRef,
                 VehicleId = group.Key.VehicleId,
                 DueDate = group.Key.DueDate,
                 InspectionStatus = InspectionStatusEnum.Pending,
@@ -321,7 +320,7 @@ public sealed class InspectionService(
             {
                 db.Set<VehicleInspectionDetail>().Add(new VehicleInspectionDetail
                 {
-                    OrgUnitId = branch.OrgUnitId,
+                    OrgUnitId = branch.OrgUnitIdRef,
                     InspectionId = inspection.Id,
                     InspectionHeadId = schedule.InspectionHeadId,
                     InspectionScheduleId = schedule.Id,

@@ -36,8 +36,7 @@ public sealed class AccountSyncWorker(
 
         foreach (var branch in branches)
         {
-            tenant.SetSystemBranchContext(branch.OrgUnitId, branch.Id, branch.CountryCode, branch.TimeZoneId);
-
+            tenant.SetSystemBranchContext(branch);
             try
             {
                 await services.GetRequiredService<IAccountSyncService>().SyncBranchAsync(branch, ct);

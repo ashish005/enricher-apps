@@ -5,10 +5,10 @@ using Shared.Infra.Persistence.DbContext;
 namespace Shared.Infra.Messaging;
 
 /// <summary>
-/// Rebuilds the tenant context carried by a message envelope and validates that the
-/// claimed actor may act on that tenant/branch. System messages must come from the
-/// robot user; user messages require an active OrgMember row for the org (and branch
-/// when the envelope is branch-scoped).
+/// Rebuilds the tenant context carried by a message envelope.
+/// System messages must come from the robot user; the OrgBranch is validated
+/// against the system (OrgUnitIdRef + OrgBranchIdRef). No OrgUser/OrgMember
+/// lookup is performed (those entities are not used).
 /// </summary>
 public interface IMessageSecurityContextBuilder
 {
@@ -20,7 +20,6 @@ public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantConte
     public async Task InitializeAsync(MessageEnvelopeBase envelope, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(envelope);
-
         if (envelope.MessageId == Guid.Empty)
             throw SecurityErrors.InvalidMessage();
         if (envelope.OrgUnitId == Guid.Empty)
@@ -52,7 +51,7 @@ public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantConte
         if (envelope.OrgBranchId != Guid.Empty)
         {
             var branchActive = await db.Set<OrgBranch>().AsNoTracking().AnyAsync(b =>
-                b.Id == envelope.OrgBranchId && b.OrgUnitId == envelope.OrgUnitId &&
+                b.OrgBranchIdRef == envelope.OrgBranchId && b.OrgUnitIdRef == envelope.OrgUnitId &&
                 b.IsActive && !b.IsDeleted, ct);
             if (!branchActive)
                 throw SecurityErrors.InvalidBranch();
@@ -66,28 +65,12 @@ public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantConte
         if (envelope.UserId is not { } userId || userId == Guid.Empty)
             throw SecurityErrors.UserNotFound();
 
-        var user = await db.Set<OrgUser>().AsNoTracking()
-            .SingleOrDefaultAsync(u => u.Id == userId, ct)
-            ?? throw SecurityErrors.UserNotFound();
-
-        // OrgMember is the orgId verification record; IsActive=false / IsDeleted denies.
-        var member = await db.Set<OrgMember>().AsNoTracking()
-            .Where(m => m.OrgUserId == userId && m.OrgUnitId == envelope.OrgUnitId && m.IsActive && !m.IsDeleted)
-            .OrderByDescending(m => m.OrgBranchId == envelope.OrgBranchId)
-            .FirstOrDefaultAsync(ct)
-            ?? throw SecurityErrors.TenantAccessDenied();
-
-        if (envelope.OrgBranchId != Guid.Empty &&
-            member.OrgBranchId != Guid.Empty &&
-            member.OrgBranchId != envelope.OrgBranchId)
-            throw SecurityErrors.TenantAccessDenied();
-
         string? countryCode = null;
         string? timeZoneId = null;
         if (envelope.OrgBranchId != Guid.Empty)
         {
             var branch = await db.Set<OrgBranch>().AsNoTracking()
-                .Where(b => b.Id == envelope.OrgBranchId && b.OrgUnitId == envelope.OrgUnitId)
+                .Where(b => b.OrgBranchIdRef == envelope.OrgBranchId && b.OrgUnitIdRef == envelope.OrgUnitId)
                 .Select(b => new { b.CountryCode, b.TimeZoneId })
                 .SingleOrDefaultAsync(ct);
             countryCode = branch?.CountryCode;
@@ -95,10 +78,11 @@ public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantConte
         }
 
         // Permission/role claims are not resolvable off-request; handlers that need them
-        // must re-resolve via the identity service. Membership is verified above.
+        // must re-resolve via the identity service. Membership is no longer verified
+        // (OrgUser/OrgMember entities removed — tenant isolation via OrgBranch validation).
         tenantContext.SetUserContext(
             userId,
-            user.Email ?? user.ExternalUserRef.ToString(),
+            userId.ToString(),
             envelope.OrgUnitId,
             envelope.OrgBranchId,
             new HashSet<Guid>(),

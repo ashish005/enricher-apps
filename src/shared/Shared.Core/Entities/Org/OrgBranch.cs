@@ -5,7 +5,7 @@ namespace Shared.Core;
 public class OrgBranch : BaseEntityAudit
 {
     public Guid Id { get; set; }
-    public Guid OrgUnitId { get; set; }
+    public Guid OrgUnitIdRef { get; set; }
     public Guid OrgBranchIdRef { get; set; }
 
     [StringLength(200)]
@@ -60,6 +60,8 @@ public class OrgBranch : BaseEntityAudit
         Status = "Disabled";
         SeedNextAttemptAt = null;
     }
+
+    public SeedReq GetSeedReq() => new SeedReq { OrgId = OrgUnitIdRef, OrgBranchId = OrgBranchIdRef, ApplyDemoSeed = ApplyDemoSeed };
 }
 public enum SeedStatus
 {

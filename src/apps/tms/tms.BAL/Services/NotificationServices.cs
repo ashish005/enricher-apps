@@ -88,7 +88,7 @@ public sealed class NotificationDeliveryService(
     {
         var maxAttempts = Math.Max(1, configuration.GetValue("Notification:MaxAttempts", 3));
         var pending = await db.Notifications
-            .Where(n => n.OrgUnitId == branch.OrgUnitId && n.OrgBranchId == branch.Id
+            .Where(n => n.OrgUnitId == branch.OrgUnitIdRef && n.OrgBranchId == branch.OrgBranchIdRef
                 && n.DeliveryStatus == NotificationDeliveryStatus.Pending && !n.IsDeleted)
             .ToListAsync(ct);
 

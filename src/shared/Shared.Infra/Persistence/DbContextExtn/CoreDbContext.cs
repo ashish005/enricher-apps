@@ -19,12 +19,9 @@ public class CoreDbContext : DbCtx
 
     // Internal tenant-mapping projection (ai-ext org/branch/user). Every app context
     // inherits these — each service keeps its own local copy; no cross-service DB access.
-    // OrgUnit.Id / OrgBranch.Id / OrgUser.Id are the internal surrogates exposed through
-    // ITenantContext; OrgIdRef / OrgBranchIdRef / ExternalUserRef hold the external refs.
-    public DbSet<OrgUnit> OrgUnits => Set<OrgUnit>();
+    // OrgBranch.Id is the internal surrogate exposed through ITenantContext;
+    // OrgUnitIdRef / OrgBranchIdRef hold the external refs.
     public DbSet<OrgBranch> OrgBranches => Set<OrgBranch>();
-    public DbSet<OrgUser> OrgUsers => Set<OrgUser>();
-    public DbSet<OrgMember> OrgMembers => Set<OrgMember>();
 
     // Messaging — outbox (producer side), inbox (consumer dedup), routes (DB-driven dispatch)
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
@@ -157,15 +154,8 @@ public class CoreDbContext : DbCtx
     /// </summary>
     protected virtual void OnModelCreatingExtension(ModelBuilder builder)
     {
-        builder.Entity<OrgUnit>()
-            .HasIndex(x => x.OrgIdRef).IsUnique();
         builder.Entity<OrgBranch>()
-            .HasIndex(x => new { x.OrgUnitId, x.OrgBranchIdRef }).IsUnique()
-            .HasFilter("\"IsDeleted\" = false");
-        builder.Entity<OrgUser>()
-            .HasIndex(x => x.ExternalUserRef).IsUnique();
-        builder.Entity<OrgMember>()
-            .HasIndex(x => new { x.OrgUserId, x.OrgUnitId }).IsUnique()
+            .HasIndex(x => new { x.OrgUnitIdRef, x.OrgBranchIdRef }).IsUnique()
             .HasFilter("\"IsDeleted\" = false");
 
         // OutboxMessage configuration

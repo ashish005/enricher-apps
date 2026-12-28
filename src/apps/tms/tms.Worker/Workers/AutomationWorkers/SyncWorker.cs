@@ -54,7 +54,7 @@ public sealed class SyncWorker(IServiceScopeFactory scopeFactory, ILogger<SyncWo
 
             try
             {
-                tenant.SetSystemBranchContext(branch.OrgUnitId, branch.Id, branch.CountryCode, branch.TimeZoneId);
+                tenant.SetSystemBranchContext(branch);
                 await SyncBranchAsync(db, services, branch, TimeSpan.FromSeconds(configuration.GetValue("Worker__SyncStepTimeoutSeconds", 120)), ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
@@ -71,7 +71,7 @@ public sealed class SyncWorker(IServiceScopeFactory scopeFactory, ILogger<SyncWo
 
     private async Task SyncBranchAsync(AppDbContext db, IServiceProvider services, OrgBranch branch, TimeSpan stepTimeout, CancellationToken ct)
     {
-        var req = new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id, ApplyDemoSeed = branch.ApplyDemoSeed };
+        var req = new SeedReq { OrgId = branch.OrgUnitIdRef, OrgBranchId = branch.Id, ApplyDemoSeed = branch.ApplyDemoSeed };
         var steps = new (string Name, Func<CancellationToken, Task> Run)[]
         {
             ("accounts", token => services.GetRequiredService<IAccountSyncService>().SyncBranchAsync(branch, token)),

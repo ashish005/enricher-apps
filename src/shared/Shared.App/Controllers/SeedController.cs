@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Shared.App.Tenancy;
 using Shared.Core;
 using Shared.Infra;
@@ -9,69 +10,75 @@ using Shared.Infra.Persistence.DbContext;
 namespace Shared.App.Controllers;
 
 /// <summary>
-/// Tenant seeding endpoints consumed by the org-setup wizard. Org/branch rows are
-/// provisioned on demand via <see cref="ITenantEntityMappingService"/> (external refs
-/// in, internal surrogate ids out), the branch seed state is stamped, and a
-/// <see cref="SeedReq"/> is written to the transactional outbox — the worker's outbox
-/// processor hands it to TenantSeedHandler → SeedHelper → the app's
+/// Tenant seeding endpoints consumed by the org-setup wizard. Upserts OrgBranch
+/// (external OrgId / OrgBranchId from the request), stamps the branch seed state,
+/// and writes a <see cref="SeedReq"/> to the transactional outbox — the worker's
+/// outbox processor hands it to TenantSeedHandler → SeedHelper → the app's
 /// ISeedTenantService, so seeding itself never runs inside the request.
 /// </summary>
 [ApiController]
 [Route("api/v1/seed")]
-public sealed class SeedController(
-    IAppDbContext db,
-    ITenantEntityMappingService tenantMapping,
-    ITenantContext tenantContext,
-    IMessagePublisher publisher) : ControllerBase
+public sealed class SeedController(IAppDbContext db, ITenantEntityMappingService mappingService, IMessagePublisher publisher) : ControllerBase
 {
     /// <summary>Queues master (+ optional demo) seeding for a branch.</summary>
     [HttpPost("tenant")]
     public async Task<IActionResult> QueueTenantSeed([FromBody] SeedReq req, CancellationToken ct)
     {
-        if (req.OrgId == Guid.Empty || req.OrgBranchId == Guid.Empty)
+        if (!req.IsValid)
             return Ok(Fail("orgId and orgBranchId are required."));
         if (!SupportsSeed())
             return Ok(Fail("Tenant seeding is not supported by this application."));
 
         RequestResponse? result = null;
-        await tenantContext.WithSystemContextAsync(async ct =>
+
+        // Ensure OrgBranch exists via ITenantEntityMappingService (creates from enricher-ai-extension if missing).
+        var mapping = await mappingService.MapAsync(db, new TenantMappingInput(
+            req.OrgId,
+            req.OrgBranchId,
+            Guid.Empty,
+            null, null, null, null, null, null), ct);
+
+        if (mapping.InternalBranchId is null)
         {
-            // Find-or-create the OrgUnit/OrgBranch mapping rows for this microservice.
-            var ids = await tenantMapping.MapTenantAsync(db, req.OrgId, req.OrgBranchId, ct);
-            var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.Id == ids.BranchId && !b.IsDeleted, ct);
-            if (branch is null)
+            result = Fail("OrgBranch could not be resolved.");
+            return Ok(result);
+        }
+
+        // Fetch the OrgBranch entity to set seed-related fields.
+        var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.Id == mapping.InternalBranchId && !b.IsDeleted, ct);
+
+        if (branch is null)
+        {
+            result = Fail("OrgBranch could not be resolved.");
+            return Ok(result);
+        }
+
+        branch.ApplyDemoSeed = req.ApplyDemoSeed;
+
+        if (branch.SeedStatusEnum == SeedStatus.Disabled)
+        {
+            result = Fail("Seeding is disabled for this branch.");
+            return Ok(result);
+        }
+
+        if (branch.SeedStatusEnum != SeedStatus.Seeded)
+            branch.MarkSeedPending(DateTimeOffset.UtcNow);
+
+        // The outbox row commits atomically with the branch update.
+        await publisher.PublishAsync(branch.GetSeedReq(), ct);
+        await db.SaveChangesAsync(ct);
+
+        result = new RequestResponse
+        {
+            IsSuccess = true,
+            Message = "Seed request queued.",
+            Data = new
             {
-                result = Fail("Branch could not be provisioned for this organization.");
-                return;
+                orgBranchId = req.OrgBranchId,
+                status = StatusName(branch.SeedStatusEnum),
+                queuedAt = branch.SeedRequestedAt ?? DateTimeOffset.UtcNow
             }
-
-            if (branch.SeedStatusEnum == SeedStatus.Disabled)
-            {
-                result = Fail("Seeding is disabled for this branch.");
-                return;
-            }
-
-            branch.ApplyDemoSeed = req.ApplyDemoSeed;
-            if (branch.SeedStatusEnum != SeedStatus.Seeded)
-                branch.MarkSeedPending(DateTimeOffset.UtcNow);
-
-            // The outbox row commits atomically with the branch update.
-            await publisher.PublishAsync(
-                new SeedReq { OrgId = ids.OrgId, OrgBranchId = branch.Id, ApplyDemoSeed = req.ApplyDemoSeed }, ct);
-            await db.SaveChangesAsync(ct);
-
-            result = new RequestResponse
-            {
-                IsSuccess = true,
-                Message = "Seed request queued.",
-                Data = new
-                {
-                    orgBranchId = req.OrgBranchId,
-                    status = StatusName(branch.SeedStatusEnum),
-                    queuedAt = branch.SeedRequestedAt ?? DateTimeOffset.UtcNow
-                }
-            };
-        }, ct);
+        };
 
         return Ok(result!);
     }
@@ -84,20 +91,16 @@ public sealed class SeedController(
             return Ok(Fail("Tenant seeding is not supported by this application."));
 
         RequestResponse? result = null;
-        await tenantContext.WithSystemContextAsync(async ct =>
-        {
-            var branch = await db.Set<OrgBranch>().AsNoTracking()
+        var branch = await db.Set<OrgBranch>().AsNoTracking()
                 .FirstOrDefaultAsync(b => b.OrgBranchIdRef == orgBranchId && !b.IsDeleted, ct);
-
-            result = new RequestResponse
-            {
-                IsSuccess = true,
-                Message = branch is null ? "Branch not provisioned yet." : "Loaded",
-                Data = branch is null
-                    ? PendingStatus(orgBranchId)
-                    : SeedStatusData(orgBranchId, branch)
-            };
-        }, ct);
+        result = new RequestResponse
+        {
+            IsSuccess = true,
+            Message = branch is null ? "Branch not provisioned yet." : "Loaded",
+            Data = branch is null
+                ? PendingStatus(orgBranchId)
+                : SeedStatusData(orgBranchId, branch)
+        };
 
         return Ok(result!);
     }
@@ -107,7 +110,7 @@ public sealed class SeedController(
     /// path — the seed worker only picks up branches that are not Seeded.
     /// </summary>
     [HttpPut("success")]
-    public async Task<IActionResult> MarkSeedSuccess([FromBody] SeedBranchRefReq req, CancellationToken ct)
+    public async Task<IActionResult> MarkSeedSuccess([FromBody] SeedReq req, CancellationToken ct)
     {
         if (req.OrgBranchId == Guid.Empty)
             return Ok(Fail("orgBranchId is required."));
@@ -115,40 +118,35 @@ public sealed class SeedController(
             return Ok(Fail("Tenant seeding is not supported by this application."));
 
         RequestResponse? result = null;
-        await tenantContext.WithSystemContextAsync(async ct =>
+        var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.OrgUnitIdRef == req.OrgId && b.OrgBranchIdRef == req.OrgBranchId && !b.IsDeleted, ct);
+        if (branch is null)
         {
-            var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.OrgBranchIdRef == req.OrgBranchId && !b.IsDeleted, ct);
-            if (branch is null)
-            {
-                result = Fail("Branch not found for this organization.");
-                return;
-            }
+            result = Fail("Branch not found for this organization.");
+            return Ok(result);
+        }
 
-            if (branch.SeedStatusEnum != SeedStatus.Seeded)
-            {
-                branch.MarkSeeded(DateTimeOffset.UtcNow);
-                await db.SaveChangesAsync(ct);
-            }
+        if (branch.SeedStatusEnum != SeedStatus.Seeded)
+        {
+            branch.MarkSeeded(DateTimeOffset.UtcNow);
+            await db.SaveChangesAsync(ct);
+        }
 
-            result = new RequestResponse
+        result = new RequestResponse
+        {
+            IsSuccess = true,
+            Message = "Seed marked as completed.",
+            Data = new
             {
-                IsSuccess = true,
-                Message = "Seed marked as completed.",
-                Data = new
-                {
-                    orgBranchId = req.OrgBranchId,
-                    status = "Completed",
-                    completedAt = branch.SeedAppliedAt ?? DateTimeOffset.UtcNow
-                }
-            };
-        }, ct);
+                orgBranchId = req.OrgBranchId,
+                status = "Completed",
+                completedAt = branch.SeedAppliedAt ?? DateTimeOffset.UtcNow
+            }
+        };
 
         return Ok(result!);
     }
 
-    private bool SupportsSeed() =>
-        db.Model.FindEntityType(typeof(OrgUnit)) is not null &&
-        db.Model.FindEntityType(typeof(OrgBranch)) is not null;
+    private bool SupportsSeed() => db.Model.FindEntityType(typeof(OrgBranch)) is not null;
 
     private static RequestResponse Fail(string message) => new() { IsSuccess = false, Message = message };
 

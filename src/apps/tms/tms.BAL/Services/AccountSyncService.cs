@@ -33,7 +33,7 @@ public sealed class AccountSyncService(
     private async Task SyncDriversAsync(OrgBranch branch, CancellationToken ct)
     {
         var drivers = await db.Drivers
-            .Where(d => d.OrgUnitId == branch.OrgUnitId && d.ExternalSubject == null
+            .Where(d => d.OrgUnitId == branch.OrgUnitIdRef && d.ExternalSubject == null
                 && d.EmailId != null && d.IsActive && !d.IsDeleted)
             .ToListAsync(ct);
         foreach (var driver in drivers)
@@ -60,7 +60,7 @@ public sealed class AccountSyncService(
     private async Task SyncContractorsAsync(OrgBranch branch, CancellationToken ct)
     {
         var contractors = await db.VehicleContractors
-            .Where(c => c.OrgUnitId == branch.OrgUnitId && c.ExternalSubject == null
+            .Where(c => c.OrgUnitId == branch.OrgUnitIdRef && c.ExternalSubject == null
                 && c.EmailId != null && c.IsActive && !c.IsDeleted)
             .ToListAsync(ct);
         foreach (var contractor in contractors)
@@ -88,7 +88,7 @@ public sealed class AccountSyncService(
     private async Task SyncRidersAsync(OrgBranch branch, CancellationToken ct)
     {
         var riders = await db.Riders
-            .Where(r => r.OrgUnitId == branch.OrgUnitId && r.ExternalSubject == null
+            .Where(r => r.OrgUnitId == branch.OrgUnitIdRef && r.ExternalSubject == null
                 && r.IsActive && !r.IsDeleted)
             .ToListAsync(ct);
         foreach (var rider in riders)

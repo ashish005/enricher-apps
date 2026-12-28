@@ -15,11 +15,11 @@ public static class TenantContextExtensions
     /// Clears any existing tenant context and configures system context for the
     /// given branch, resolving country/timezone from the branch row.
     /// </summary>
-    public static void SetSystemBranchContext(this ITenantContext tenant, Guid orgId, Guid orgBranchId, string? countryCode, string? timeZoneId)
+    public static void SetSystemBranchContext(this ITenantContext tenant, OrgBranch branch)
     {
         tenant.Clear();
-        tenant.SetSystemForTenantContext(orgId, orgBranchId);
-        tenant.SetLocationContext(countryCode, timeZoneId);
+        tenant.SetSystemForTenantContext(branch.OrgUnitIdRef, branch.OrgBranchIdRef);
+        tenant.SetLocationContext(branch.CountryCode, branch.TimeZoneId);
     }
 
     /// <summary>

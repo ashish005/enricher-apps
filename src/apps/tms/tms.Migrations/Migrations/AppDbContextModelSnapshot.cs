@@ -465,8 +465,9 @@ namespace tms.Migrations.Migrations
                     b.Property<bool>("ApplyDemoSeed")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("CountryId")
-                        .HasColumnType("integer");
+                    b.Property<string>("CountryCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -490,7 +491,7 @@ namespace tms.Migrations.Migrations
                     b.Property<Guid>("OrgBranchIdRef")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("OrgUnitId")
+                    b.Property<Guid>("OrgUnitIdRef")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("SeedApplied")
@@ -517,96 +518,11 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrgUnitId", "OrgBranchIdRef")
+                    b.HasIndex("OrgUnitIdRef", "OrgBranchIdRef")
                         .IsUnique()
                         .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("OrgBranches", "tms");
-                });
-
-            modelBuilder.Entity("Shared.Core.OrgMember", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("CreatedDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsLocked")
-                        .HasColumnType("boolean");
-
-                    b.Property<Guid>("OrgBranchId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("OrgUnitId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("OrgUserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OrgUserId", "OrgUnitId")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
-
-                    b.ToTable("OrgMembers", "tms");
-                });
-
-            modelBuilder.Entity("Shared.Core.OrgUnit", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("OrgIdRef")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OrgIdRef")
-                        .IsUnique();
-
-                    b.ToTable("OrgUnits", "tms");
-                });
-
-            modelBuilder.Entity("Shared.Core.OrgUser", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<Guid>("ExternalUserRef")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("MobileNo")
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
-
-                    b.Property<string>("Name")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ExternalUserRef")
-                        .IsUnique();
-
-                    b.ToTable("OrgUsers", "tms");
                 });
 
             modelBuilder.Entity("Shared.Core.OutboxMessage", b =>
@@ -1522,9 +1438,6 @@ namespace tms.Migrations.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<int>("CountryId")
-                        .HasColumnType("integer");
-
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -1556,7 +1469,7 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrgUnitId", "Code", "CountryId")
+                    b.HasIndex("OrgUnitId", "Code")
                         .IsUnique();
 
                     b.ToTable("InsuranceCompanies", "tms");
@@ -1623,9 +1536,6 @@ namespace tms.Migrations.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<int>("CountryId")
-                        .HasColumnType("integer");
-
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -1657,7 +1567,7 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrgUnitId", "Code", "CountryId")
+                    b.HasIndex("OrgUnitId", "Code")
                         .IsUnique();
 
                     b.ToTable("LicenseTypes", "tms");
@@ -4113,9 +4023,6 @@ namespace tms.Migrations.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<int>("CountryId")
-                        .HasColumnType("integer");
-
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
 
@@ -4150,7 +4057,7 @@ namespace tms.Migrations.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrgUnitId", "Code", "CountryId")
+                    b.HasIndex("OrgUnitId", "Code")
                         .IsUnique();
 
                     b.ToTable("VehicleCertificateTypes", "tms");

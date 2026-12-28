@@ -38,7 +38,7 @@ public sealed class InspectionSweepWorker(
 
         foreach (var branch in branches)
         {
-            tenant.SetSystemBranchContext(branch.OrgUnitId, branch.Id, branch.CountryCode, branch.TimeZoneId);
+            tenant.SetSystemBranchContext(branch);
 
             try
             {

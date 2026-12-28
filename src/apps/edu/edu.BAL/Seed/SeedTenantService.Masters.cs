@@ -518,21 +518,6 @@ public sealed partial class SeedTenantService
         await db.SaveChangesAsync(ct);
 
         // ---- Employees ----
-        foreach (var emp in EduDemoCatalog.Employees)
-        {
-            var exists = await db.Set<OrgUser>().AnyAsync(u => u.Email == emp.Email && !string.IsNullOrEmpty(emp.Email), ct);
-            if (!exists)
-            {
-                db.Set<OrgUser>().Add(new OrgUser
-                {
-                    ExternalUserRef = Guid.NewGuid(),
-                    Name = emp.Name,
-                    Email = emp.Email,
-                    MobileNo = emp.Mobile
-                });
-            }
-        }
-        await db.SaveChangesAsync(ct);
 
         // ---- Students + batch enrollments ----
         var board = ByCodeOrNull(boardByCode, "BRD-CBSE");

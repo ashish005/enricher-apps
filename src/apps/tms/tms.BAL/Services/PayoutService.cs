@@ -45,7 +45,7 @@ public sealed class PayoutService(
     private async Task CalculateDriverPayoutsAsync(OrgBranch branch, DateOnly today, CancellationToken ct)
     {
         var drivers = await db.Drivers.AsNoTracking()
-            .Where(d => d.OrgUnitId == branch.OrgUnitId && d.IsActive && !d.IsDeleted)
+            .Where(d => d.IsActive && !d.IsDeleted)
             .ToListAsync(ct);
 
         foreach (var driver in drivers)
@@ -53,7 +53,7 @@ public sealed class PayoutService(
             try
             {
                 var plan = await db.DriverPayoutPlans.AsNoTracking()
-                    .FirstOrDefaultAsync(p => p.Id == driver.PlanId && p.OrgUnitId == branch.OrgUnitId, ct);
+                    .FirstOrDefaultAsync(p => p.Id == driver.PlanId && p.OrgUnitId == branch.OrgUnitIdRef, ct);
                 if (plan is null)
                 {
                     logger.LogWarning("Driver {DriverId} has no payout plan {PlanId}; skipping", driver.Id, driver.PlanId);
@@ -76,7 +76,7 @@ public sealed class PayoutService(
                 var inputs = await LoadDriverInputsAsync(branch, driver.Id, period, ct);
                 var payout = new DriverPayout
                 {
-                    OrgUnitId = branch.OrgUnitId,
+                    OrgUnitId = branch.OrgUnitIdRef,
                     DriverId = driver.Id,
                     Month = periodDate.Month,
                     Year = periodDate.Year,
@@ -96,7 +96,6 @@ public sealed class PayoutService(
                         inputs, () => DriverPlanIncludeMetAsync(driver.Id, head.RequiredPlanInclude, period, ct), ct);
                     payout.PayoutDetails.Add(new DriverPayoutDetail
                     {
-                        OrgUnitId = branch.OrgUnitId,
                         PayoutId = payout.Id,
                         PayoutHeadId = head.HeadId,
                         DueAmount = amount,
@@ -121,7 +120,7 @@ public sealed class PayoutService(
     private async Task CalculateVehiclePayoutsAsync(OrgBranch branch, DateOnly today, CancellationToken ct)
     {
         var vehicles = await db.Vehicles.AsNoTracking()
-            .Where(v => v.OrgUnitId == branch.OrgUnitId && v.IsActive && !v.IsDeleted)
+            .Where(v => v.IsActive && !v.IsDeleted)
             .ToListAsync(ct);
 
         foreach (var vehicle in vehicles)
@@ -129,9 +128,9 @@ public sealed class PayoutService(
             try
             {
                 var plan = vehicle.PlanId is { } planId
-                    ? await db.VehiclePayoutPlans.AsNoTracking().FirstOrDefaultAsync(p => p.Id == planId && p.OrgUnitId == branch.OrgUnitId, ct)
+                    ? await db.VehiclePayoutPlans.AsNoTracking().FirstOrDefaultAsync(p => p.Id == planId, ct)
                     : await db.VehiclePayoutPlans.AsNoTracking()
-                        .FirstOrDefaultAsync(p => p.IsDefault && p.OrgUnitId == branch.OrgUnitId && p.IsActive && !p.IsDeleted, ct);
+                        .FirstOrDefaultAsync(p => p.IsDefault && p.IsActive && !p.IsDeleted, ct);
                 if (plan is null) continue; // no explicit/default plan: skip silently (nothing to calculate against)
 
                 var heads = await db.VehiclePayoutPlanHeads.AsNoTracking()
@@ -152,7 +151,6 @@ public sealed class PayoutService(
                     var inputs = await LoadVehicleInputsAsync(branch, vehicle.Id, period, ct);
                     var payout = new VehiclePayout
                     {
-                        OrgUnitId = branch.OrgUnitId,
                         VehicleId = vehicle.Id,
                         Month = periodDate.Month,
                         Year = periodDate.Year,
@@ -172,7 +170,6 @@ public sealed class PayoutService(
                             inputs, () => VehiclePlanIncludeMetAsync(vehicle.Id, head.RequiredPlanInclude, period, ct), ct);
                         payout.PayoutDetails.Add(new VehiclePayoutDetail
                         {
-                            OrgUnitId = branch.OrgUnitId,
                             PayoutId = payout.Id,
                             PayoutHeadId = head.HeadId,
                             DueAmount = amount,
@@ -249,7 +246,7 @@ public sealed class PayoutService(
         var start = BranchCalendar.StartOfDay(period.Start, branch.TimeZoneId);
         var end = BranchCalendar.StartOfDay(period.EndExclusive, branch.TimeZoneId);
         var sheets = await db.TripSheets.AsNoTracking()
-            .Where(s => s.OrgUnitId == branch.OrgUnitId && s.DriverId == driverId && s.FromDate >= start && s.FromDate < end)
+            .Where(s => s.DriverId == driverId && s.FromDate >= start && s.FromDate < end)
             .ToListAsync(ct);
         var sheetIds = sheets.Select(s => s.Id).ToList();
 
@@ -279,7 +276,7 @@ public sealed class PayoutService(
         var start = BranchCalendar.StartOfDay(period.Start, branch.TimeZoneId);
         var end = BranchCalendar.StartOfDay(period.EndExclusive, branch.TimeZoneId);
         var sheets = await db.TripSheets.AsNoTracking()
-            .Where(s => s.OrgUnitId == branch.OrgUnitId && s.VehicleId == vehicleId && s.FromDate >= start && s.FromDate < end)
+            .Where(s => s.VehicleId == vehicleId && s.FromDate >= start && s.FromDate < end)
             .ToListAsync(ct);
         var sheetIds = sheets.Select(s => s.Id).ToList();
 
@@ -308,7 +305,6 @@ public sealed class PayoutService(
         System.Linq.Expressions.Expression<Func<RentalAgreement, bool>> predicate, DateTimeOffset start, DateTimeOffset end, CancellationToken ct)
     {
         var agreements = await db.RentalAgreements.AsNoTracking()
-            .Where(a => a.OrgUnitId == branch.OrgUnitId && a.OrgBranchId == branch.Id)
             .Where(predicate)
             .Where(a => (a.StartAt == null || a.StartAt < end) && (a.ExpiryAt == null || a.ExpiryAt > start))
             .Select(a => a.Id)
@@ -411,7 +407,7 @@ public sealed class PayoutService(
         string? currency = null;
         var driverPayouts = await db.DriverPayouts
             .Include(p => p.PayoutDetails)
-            .Where(p => p.OrgUnitId == branch.OrgUnitId && p.PaidDate == null && !p.IsDeleted)
+            .Where(p => p.PaidDate == null && !p.IsDeleted)
             .ToListAsync(ct);
         foreach (var payout in driverPayouts)
         {
@@ -441,7 +437,7 @@ public sealed class PayoutService(
                         await db.SaveChangesAsync(ct);
                     }, ct);
                 if (payout.PaidDate is not null)
-                    await notifications.CreateAsync(branch.OrgUnitId, branch.Id, RecipientKind.Driver,
+                    await notifications.CreateAsync(branch.OrgUnitIdRef, branch.OrgBranchIdRef, RecipientKind.Driver,
                         payout.DriverId.ToString(), NotificationType.PayoutPaid,
                         $"Payout paid {payout.Month}/{payout.Year}", "Driver payout confirmed paid.", ct);
             }
@@ -454,7 +450,7 @@ public sealed class PayoutService(
 
         var vehiclePayouts = await db.VehiclePayouts
             .Include(p => p.PayoutDetails)
-            .Where(p => p.OrgUnitId == branch.OrgUnitId && p.PaidDate == null && !p.IsDeleted)
+            .Where(p => p.PaidDate == null && !p.IsDeleted)
             .ToListAsync(ct);
         foreach (var payout in vehiclePayouts)
         {

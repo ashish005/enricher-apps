@@ -31,18 +31,12 @@ public interface IMessagePublisher
 /// the row, and stages it on the ambient IAppDbContext without saving — the row commits
 /// atomically with the caller's business write.
 /// </summary>
-public sealed class OutboxMessagePublisher(
-    IAppDbContext db,
-    ITenantContext tenantContext,
-    IMessageRouteResolver routeResolver,
-    IOptions<MessagingOptions> options,
-    ILogger<OutboxMessagePublisher> logger) : IMessagePublisher
+public sealed class OutboxMessagePublisher(IAppDbContext db, ITenantContext tenantContext, IMessageRouteResolver routeResolver, IOptions<MessagingOptions> options, ILogger<OutboxMessagePublisher> logger) : IMessagePublisher
 {
     private async Task PublishAsync<T>(MessageEnvelope<T> envelope, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(envelope);
-        var route = await routeResolver.ResolveAsync(
-            MessageDirection.Publish, new MessageRoutingContext(typeof(T)), ct);
+        var route = await routeResolver.ResolveAsync(MessageDirection.Publish, new MessageRoutingContext(typeof(T)), ct);
 
         var payloadTypeName = typeof(T).FullName ?? typeof(T).Name;
         var now = DateTimeOffset.UtcNow;

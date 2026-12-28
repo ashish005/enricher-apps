@@ -39,11 +39,11 @@ public sealed class PaymentSyncWorker(
 
         foreach (var branch in branches)
         {
-            tenant.SetSystemBranchContext(branch.OrgUnitId, branch.Id, branch.CountryCode, branch.TimeZoneId);
+            tenant.SetSystemBranchContext(branch);
 
             try
             {
-                await services.GetRequiredService<IPaymentService>().SyncBranchAsync(new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id, ApplyDemoSeed = branch.ApplyDemoSeed }, ct);
+                await services.GetRequiredService<IPaymentService>().SyncBranchAsync(branch.GetSeedReq(), ct);
                 await services.GetRequiredService<IPayoutService>().SyncBranchAsync(branch, ct);
             }
             catch (Exception ex)

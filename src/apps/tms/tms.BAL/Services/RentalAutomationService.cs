@@ -38,7 +38,7 @@ public sealed class RentalAutomationService(
     private async Task AccrueOverdueAndLateFeesAsync(OrgBranch branch, DateOnly today, CancellationToken ct)
     {
         var agreements = await db.RentalAgreements
-            .Where(a => a.OrgUnitId == branch.OrgUnitId && a.OrgBranchId == branch.Id && !a.IsDeleted
+            .Where(a => !a.IsDeleted
                 && (a.AgreementStatus == RentalStatus.Active || a.AgreementStatus == RentalStatus.Overdue)
                 && a.ExpiryAt != null)
             .ToListAsync(ct);
@@ -56,7 +56,7 @@ public sealed class RentalAutomationService(
                     await db.SaveChangesAsync(ct);
                 }
 
-                await notifications.CreateOncePerDayAsync(branch.OrgUnitId, branch.Id, branch.TimeZoneId,
+                await notifications.CreateOncePerDayAsync(branch.OrgUnitIdRef, branch.OrgBranchIdRef, branch.TimeZoneId,
                     await RenterRecipient.KindAsync(db, agreement.RenterId, ct), agreement.RenterId.ToString(), NotificationType.AgreementOverdue,
                     $"Agreement {agreement.AgreementRef} overdue",
                     $"Agreement {agreement.AgreementRef} expired on {expiryDate:yyyy-MM-dd}.", ct);
@@ -87,7 +87,7 @@ public sealed class RentalAutomationService(
                     await RequestFinanceDocumentAsync(payment, agreement, key, ct);
                 }
 
-                await notifications.CreateOncePerDayAsync(branch.OrgUnitId, branch.Id, branch.TimeZoneId,
+                await notifications.CreateOncePerDayAsync(branch.OrgUnitIdRef, branch.OrgBranchIdRef, branch.TimeZoneId,
                     await RenterRecipient.KindAsync(db, agreement.RenterId, ct), agreement.RenterId.ToString(), NotificationType.LateFeeAccrued,
                     $"Late fee accruing {agreement.AgreementRef}",
                     $"Daily late fees are accruing on agreement {agreement.AgreementRef}.", ct);
@@ -103,7 +103,7 @@ public sealed class RentalAutomationService(
     private async Task GenerateLeaseInstallmentsAsync(OrgBranch branch, DateOnly today, CancellationToken ct)
     {
         var agreements = await db.RentalAgreements
-            .Where(a => a.OrgUnitId == branch.OrgUnitId && a.OrgBranchId == branch.Id && !a.IsDeleted
+            .Where(a => !a.IsDeleted
                 && a.AgreementType == AgreementType.Lease && a.StartAt != null
                 && (a.AgreementStatus == RentalStatus.Active || a.AgreementStatus == RentalStatus.Overdue))
             .ToListAsync(ct);
@@ -176,7 +176,7 @@ public sealed class RentalAutomationService(
     private async Task RecomputeDamagesAsync(OrgBranch branch, CancellationToken ct)
     {
         var damages = await db.RentalDamages
-            .Where(d => d.OrgUnitId == branch.OrgUnitId && d.OrgBranchId == branch.Id && !d.IsDeleted
+            .Where(d => !d.IsDeleted
                 && d.SettlementStatus != DamageSettlement.Waived)
             .ToListAsync(ct);
         foreach (var damage in damages)
@@ -189,7 +189,7 @@ public sealed class RentalAutomationService(
     private async Task QueueCompletionRefundsAsync(OrgBranch branch, CancellationToken ct)
     {
         var agreements = await db.RentalAgreements.AsNoTracking()
-            .Where(a => a.OrgUnitId == branch.OrgUnitId && a.OrgBranchId == branch.Id && !a.IsDeleted
+            .Where(a => !a.IsDeleted
                 && (a.AgreementStatus == RentalStatus.Completed || a.AgreementStatus == RentalStatus.Terminated)
                 && a.SecurityDeposit > 0)
             .ToListAsync(ct);
@@ -237,7 +237,7 @@ public sealed class RentalAutomationService(
                     RefundAmount = refundAmount,
                     CurrencyCode = agreement.CurrencyCode,
                 });
-                await notifications.CreateAsync(branch.OrgUnitId, branch.Id,
+                await notifications.CreateAsync(branch.OrgUnitIdRef, branch.OrgBranchIdRef,
                     await RenterRecipient.KindAsync(db, agreement.RenterId, ct),
                     agreement.RenterId.ToString(), NotificationType.DepositRefund,
                     $"Deposit refund {agreement.AgreementRef}",

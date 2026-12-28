@@ -44,18 +44,17 @@ public sealed class BranchSeedWorker(IServiceScopeFactory scopeFactory, ILogger<
 
             foreach (var branch in branches)
             {
-                logger.LogInformation("Processing branch {BranchId}: OrgId={OrgId}, SeedStatusEnum={SeedStatusEnum}, SeedApplied={SeedApplied}", branch.Id, branch.OrgUnitId, branch.SeedStatusEnum, branch.SeedApplied);
+                logger.LogInformation("Processing branch {BranchId}: OrgId={OrgId}, SeedStatusEnum={SeedStatusEnum}, SeedApplied={SeedApplied}", branch.Id, branch.OrgUnitIdRef, branch.SeedStatusEnum, branch.SeedApplied);
 
                 try
                 {
-                    var request = new SeedReq { OrgId = branch.OrgUnitId, OrgBranchId = branch.Id, ApplyDemoSeed = branch.ApplyDemoSeed };
-                    await seedHelper.SeedBranchAsync(request, ct);
+                    await seedHelper.SeedBranchAsync(branch.GetSeedReq(), ct);
 
-                    logger.LogInformation("Branch {BranchId} seeded (org {OrgId})", branch.Id, branch.OrgUnitId);
+                    logger.LogInformation("Branch {BranchId} seeded (org {OrgId})", branch.Id, branch.OrgUnitIdRef);
                 }
                 catch (Exception ex)
                 {
-                    logger.LogError(ex, "Branch seed failed for branch {BranchId} (org {OrgId}). Inner: {Inner}", branch.Id, branch.OrgUnitId, ex.InnerException?.Message ?? "none");
+                    logger.LogError(ex, "Branch seed failed for branch {BranchId} (org {OrgId}). Inner: {Inner}", branch.Id, branch.OrgUnitIdRef, ex.InnerException?.Message ?? "none");
                 }
                 finally
                 {
