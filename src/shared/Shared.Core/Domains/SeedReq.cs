@@ -7,6 +7,12 @@ public sealed record SeedReq
     public bool ApplyDemoSeed { get; set; }
 }
 
+/// <summary>Branch reference for seed status/skip calls that only carry the external branch id.</summary>
+public sealed record SeedBranchRefReq
+{
+    public Guid OrgBranchId { get; init; }
+}
+
 /// <summary>
 /// Seed request for TMS master data - follows the same pattern as
 /// enricher-ai-extension's SeedTenantReq.

@@ -24,14 +24,10 @@ public sealed class BranchSeedWorker(IServiceScopeFactory scopeFactory, ILogger<
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
         var tenantContext = services.GetRequiredService<ITenantContext>();
-        var wasInitialized = tenantContext.IsInitialized;
-        if (wasInitialized) tenantContext.Clear();
-        tenantContext.SetSystemContext();
-
         var db = services.GetRequiredService<IAppDbContext>();
         var seedHelper = services.GetRequiredService<SeedHelper>();
 
-        try
+        await tenantContext.WithSystemContextAsync(async ct =>
         {
             var branches = await db.Set<OrgBranch>()
                 .Where(b => !b.IsDeleted && b.SeedStatusEnum != SeedStatus.Seeded)
@@ -65,10 +61,6 @@ public sealed class BranchSeedWorker(IServiceScopeFactory scopeFactory, ILogger<
                 {
                 }
             }
-        }
-        finally
-        {
-            if (!wasInitialized) tenantContext.Clear();
-        }
+        }, ct);
     }
 }

@@ -23,7 +23,7 @@ public interface ITenantContext
 
     void SetSystemContext();
     void SetUserContext(Guid userId, string externalSubject, Guid orgId, Guid orgBranchId, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions, string? countryCode = null, string? timeZoneId = null);
-    void SetSystemForTenantContext(Guid orgId, Guid orgBranchId, Guid systemUserId);
+    void SetSystemForTenantContext(Guid orgId, Guid orgBranchId);//, Guid systemUserId
     /// <summary>Sets country/zone resolved after init (worker branch-row resolution, identity fallback).</summary>
     void SetLocationContext(string? countryCode, string? timeZoneId);
 
@@ -104,29 +104,29 @@ public sealed class TenantContext : ITenantContext
         TimeZoneId = timeZoneId;
     }
 
-    public void SetSystemForTenantContext(Guid orgId, Guid orgBranchId, Guid systemUserId)
+    public void SetSystemForTenantContext(Guid orgId, Guid orgBranchId)//, Guid systemUserId
     {
         if (_initialized)
         {
             throw SecurityErrors.TenantContextReInitialized();
         }
 
-        if (systemUserId != RoboUser.UserId)
-        {
-            throw SecurityErrors.TenantAccessDenied();
-        }
+        // if (systemUserId != RoboUser.UserId)
+        // {
+        //     throw SecurityErrors.TenantAccessDenied();
+        // }
 
         ValidateTenant(orgId, orgBranchId);
 
-        if (systemUserId == Guid.Empty)
-        {
-            throw SecurityErrors.TenantAccessDenied();
-        }
+        // if (systemUserId == Guid.Empty)
+        // {
+        //     throw SecurityErrors.TenantAccessDenied();
+        // }
 
         IsAuthenticated = true;
         IsSystemContext = true;
 
-        UserId = systemUserId;
+        UserId = RoboUser.UserId;
         ExternalSubject = null;
         OrgId = orgId;
         OrgBranchId = orgBranchId;

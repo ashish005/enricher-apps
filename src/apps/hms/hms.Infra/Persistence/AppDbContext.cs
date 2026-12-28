@@ -6,8 +6,7 @@ using Shared.Infra;
 
 namespace Hms.Infra.Persistence;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenantContext, ILogger<AppDbContext> logger)
-    : CoreDbContext(options, tenantContext, logger), IAppDbContext
+public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenantContext, ILogger<AppDbContext> logger) : CoreDbContext(options, tenantContext, logger), IAppDbContext
 {
     private const string DefaultSchema = "hms";
 

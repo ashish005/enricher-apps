@@ -14,9 +14,7 @@ namespace Rms.Api.Controllers;
 [ApiController]
 [Route("api/rms/projects")]
 [Authorize]
-public sealed class ProjectsController(
-    IProjectService projectService,
-    ITenantContext tenant) : ControllerBase
+public sealed class ProjectsController(IProjectService projectService, ITenantContext tenant) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] string? search, CancellationToken ct)

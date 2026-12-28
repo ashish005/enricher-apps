@@ -190,7 +190,7 @@ public sealed class TenantResolutionMiddleware
             var sw = Stopwatch.StartNew();
             try
             {
-                tenantContext.SetSystemForTenantContext(orgId, effectiveBranchId, RoboUser.UserId);
+                tenantContext.SetSystemForTenantContext(orgId, effectiveBranchId);
                 var result = await mapping.MapAsync(db, new TenantMappingInput(
                     orgId,
                     externalBranchId,

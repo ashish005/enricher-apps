@@ -24,7 +24,7 @@ public sealed partial class SeedTenantService(
 
         // Set tenant context so AuditInterceptor populates OrgUnitId/OrgBranchId automatically.
         if (!tenantContext.IsInitialized)
-            tenantContext.SetSystemForTenantContext(request.OrgId, request.OrgBranchId, RoboUser.UserId);
+            tenantContext.SetSystemForTenantContext(request.OrgId, request.OrgBranchId);
 
         var orgId = request.OrgId;
         var branchId = request.OrgBranchId;

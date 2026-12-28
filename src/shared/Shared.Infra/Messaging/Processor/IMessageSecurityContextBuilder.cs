@@ -58,7 +58,7 @@ public sealed class MessageSecurityContextBuilder(IAppDbContext db, ITenantConte
                 throw SecurityErrors.InvalidBranch();
         }
 
-        tenantContext.SetSystemForTenantContext(envelope.OrgUnitId, envelope.OrgBranchId, RoboUser.UserId);
+        tenantContext.SetSystemForTenantContext(envelope.OrgUnitId, envelope.OrgBranchId);
     }
 
     private async Task InitializeUserAsync(MessageEnvelopeBase envelope, CancellationToken ct)

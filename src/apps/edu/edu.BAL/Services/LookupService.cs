@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Edu.CoreEntities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Distributed;
@@ -26,15 +25,13 @@ public interface ILookupService
 
 public partial class LookupService : CachedLookupService, ILookupService
 {
-    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
-
     public LookupService(IAppDbContext db, IDistributedCache cache, ITenantContext tenantContext,
         IConfiguration configuration, ILogger<LookupService> logger)
         : base(db, cache, tenantContext, configuration, logger, "edu:lookup", 30)
     {
     }
 
-    public new void ClearCache()
+    public void ClearCache()
     {
         base.ClearCache("fee", "fee-plan", "fee-master", "course-master", "class-master", "batch-session", "student", "org-batch");
     }
