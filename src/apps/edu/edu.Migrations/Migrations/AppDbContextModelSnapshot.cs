@@ -293,7 +293,8 @@ namespace edu.Migrations.Migrations
 
                     b.Property<string>("ChallanNo")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -325,6 +326,9 @@ namespace edu.Migrations.Migrations
 
                     b.Property<int?>("OrgBatchId")
                         .HasColumnType("integer");
+
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
 
                     b.Property<int?>("OrgClassId")
                         .HasColumnType("integer");
@@ -395,6 +399,9 @@ namespace edu.Migrations.Migrations
                     b.Property<DateTimeOffset?>("ModifiedDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("OrgUnitId")
                         .HasColumnType("uuid");
 
@@ -454,6 +461,9 @@ namespace edu.Migrations.Migrations
 
                     b.Property<DateTimeOffset?>("ModifiedDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("OrgUnitId")
                         .HasColumnType("uuid");
@@ -809,6 +819,9 @@ namespace edu.Migrations.Migrations
                     b.Property<DateTimeOffset?>("ModifiedDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("OrgUnitId")
                         .HasColumnType("uuid");
 
@@ -864,6 +877,9 @@ namespace edu.Migrations.Migrations
 
                     b.Property<DateTimeOffset?>("ModifiedDate")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("OrgUnitId")
                         .HasColumnType("uuid");
@@ -1138,7 +1154,8 @@ namespace edu.Migrations.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Code")
-                        .HasColumnType("text");
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -1166,7 +1183,11 @@ namespace edu.Migrations.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("OrgClassId")
                         .HasColumnType("integer");
@@ -1190,7 +1211,8 @@ namespace edu.Migrations.Migrations
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Code")
-                        .HasColumnType("text");
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<Guid>("CreatedBy")
                         .HasColumnType("uuid");
@@ -1220,6 +1242,9 @@ namespace edu.Migrations.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("OrgUnitId")
                         .HasColumnType("uuid");
@@ -1276,6 +1301,9 @@ namespace edu.Migrations.Migrations
                     b.Property<int>("OrgBatchId")
                         .HasColumnType("integer");
 
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid>("OrgUnitId")
                         .HasColumnType("uuid");
 
@@ -1317,12 +1345,12 @@ namespace edu.Migrations.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("ExternalAccountRef")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("ExternalSubject")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("FName")
                         .IsRequired()
@@ -1354,8 +1382,8 @@ namespace edu.Migrations.Migrations
                     b.Property<DateTimeOffset?>("ModifiedDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int?>("NationalityId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("OrgUnitId")
                         .HasColumnType("uuid");
@@ -1371,7 +1399,6 @@ namespace edu.Migrations.Migrations
                         .HasColumnType("date");
 
                     b.Property<string>("RegistrationNo")
-                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int?>("ReservationCategoryId")
@@ -1454,6 +1481,9 @@ namespace edu.Migrations.Migrations
 
                     b.Property<int>("OrgBatchId")
                         .HasColumnType("integer");
+
+                    b.Property<Guid>("OrgBranchId")
+                        .HasColumnType("uuid");
 
                     b.Property<int>("OrgClassId")
                         .HasColumnType("integer");
@@ -1887,11 +1917,11 @@ namespace edu.Migrations.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
-                    b.Property<Guid>("OrgUnitId")
+                    b.Property<Guid>("OrgBranchId")
                         .HasColumnType("uuid");
 
-                    b.Property<int?>("VendorId")
-                        .HasColumnType("integer");
+                    b.Property<Guid>("OrgUnitId")
+                        .HasColumnType("uuid");
 
                     b.HasKey("Id");
 
