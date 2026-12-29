@@ -63,21 +63,17 @@ public sealed class TenantResolutionMiddleware
                 return;
             }
 
-            var identity = parse.Identity;
-            _logger.LogDebug(
-                "Tenant identity parsed [{TraceId}] {Path}: UserId={UserId} OrgId={OrgId} BranchId={BranchId} IsRoot={IsRoot}",
-                traceId, path, identity.UserId, identity.OrgId, identity.OrgBranchId, identity.IsRootUser);
-
+            TenantIdentity identity = parse.Identity;
             // Root/system users carry no tenant — grant system context.
-            if (identity.IsRootUser && !identity.HasTenant)
-            {
-                tenantContext.SetSystemContext();
-                _logger.LogDebug("System context set for root user {UserId} [{TraceId}] {Path}", identity.UserId, traceId, path);
-                await _next(context);
-                return;
-            }
+            // if (identity.IsRootUser && !identity.HasTenant)
+            // {
+            //     tenantContext.SetSystemContext();
+            //     _logger.LogDebug("System context set for root user {UserId} [{TraceId}] {Path}", identity.UserId, traceId, path);
+            //     await _next(context);
+            //     return;
+            // }
 
-            if (!identity.HasTenant || identity.OrgId is null)
+            if (!identity.HasTenant)
             {
                 _logger.LogWarning("Tenant resolution failed [{TraceId}] {Path}: user {UserId} has no tenant claim", traceId, path, identity.UserId);
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -85,50 +81,38 @@ public sealed class TenantResolutionMiddleware
                 return;
             }
 
-            var orgId = identity.OrgId.Value;
-            var externalBranchId = identity.OrgBranchId;
+            var externalOrgId = identity.OrgId.Value;
+            var externalBranchId = identity.OrgBranchId.Value;
 
-            // Validate OrgBranch exists in the system (OrgSeed provisions branches).
-            // Middleware never creates OrgBranch — fail closed when missing.
-            var branchId = Guid.Empty;
-            if (externalBranchId is { } && externalBranchId != Guid.Empty)
+            var db = context.RequestServices.GetService<IAppDbContext>();
+            var ct = context.RequestAborted;
+
+            if (db is null || db.Model.FindEntityType(typeof(OrgBranch)) is null)
             {
-                var db = context.RequestServices.GetService<IAppDbContext>();
-                var ct = context.RequestAborted;
-                if (db is not null && db.Model.FindEntityType(typeof(OrgBranch)) is not null)
-                {
-                    var orgBranch = await db.Set<OrgBranch>().AsNoTracking()
-                        .FirstOrDefaultAsync(b =>
-                            b.OrgUnitIdRef == orgId &&
-                            b.OrgBranchIdRef == externalBranchId.Value &&
-                            !b.IsDeleted, ct);
+                throw SecurityErrors.InvalidBranch();
+            }
 
-                    if (orgBranch is null)
-                    {
-                        _logger.LogWarning("OrgBranch not found in system [{TraceId}] {Path}: OrgId={OrgId}, BranchId={BranchId}",
-                            traceId, path, orgId, externalBranchId.Value);
-                        throw SecurityErrors.InvalidBranch();
-                    }
-                    branchId = orgBranch.Id;
-                }
-                else
-                {
-                    branchId = externalBranchId.Value;
-                }
+            var branch = await db.Set<OrgBranch>().AsNoTracking()
+                .FirstOrDefaultAsync(b => b.OrgUnitIdRef == externalOrgId && b.OrgBranchIdRef == externalBranchId && !b.IsDeleted, ct);
+
+            if (branch is null)
+            {
+                _logger.LogWarning("OrgBranch not found in system [{TraceId}] {Path}: OrgId={externalOrgId}, BranchId={externalBranchId}", traceId, path, externalOrgId, externalBranchId);
+                throw SecurityErrors.InvalidBranch();
             }
 
             tenantContext.SetUserContext(
                 identity.UserId,
                 identity.ExternalSubject,
-                orgId,
-                branchId,
+                externalOrgId,
+                externalBranchId,
                 identity.RoleIds,
                 identity.Permissions,
                 identity.CountryCode,
                 identity.TimeZoneId);
 
             _logger.LogDebug("Tenant context resolved [{TraceId}] {Path}: UserId={UserId}, OrgId={OrgId}, BranchId={BranchId}",
-                traceId, path, identity.UserId, orgId, branchId == Guid.Empty ? null : branchId);
+                traceId, path, identity.UserId, identity.OrgId, identity.OrgBranchId);
 
             await _next(context);
         }

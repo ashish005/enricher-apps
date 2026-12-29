@@ -32,7 +32,7 @@ public sealed record TenantIdentity(
     bool IsRootUser)
 {
     /// <summary>True when a usable tenant (org) id is present.</summary>
-    public bool HasTenant => OrgId is { } orgId && orgId != Guid.Empty;
+    public bool HasTenant => OrgId is { } orgId && orgId != Guid.Empty && orgId != null;
 }
 
 /// <summary>
