@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Shared.Infra;
+using Shared.Infra.Services;
 using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
 using TMS.Infra.Persistence;
@@ -33,7 +34,7 @@ public interface ITripSheetService
     Task<TripSheetLine> RejectLineAsync(int lineId, CancellationToken ct = default);
 }
 
-public sealed class TripSheetService(IAppDbContext db, ITenantContext tenant) : ITripSheetService
+public sealed class TripSheetService(IAppDbContext db) : ITripSheetService
 {
     public async Task<TripSheet> StartAsync(StartTripRequest request, CancellationToken ct = default)
     {
@@ -46,7 +47,7 @@ public sealed class TripSheetService(IAppDbContext db, ITenantContext tenant) : 
                 ?? throw new InvalidOperationException($"Ride booking {bookingId} not found.");
             if (booking.TripSheetId is not null)
                 throw new InvalidOperationException($"Booking {bookingId} already has trip sheet {booking.TripSheetId}.");
-            var travelDate = BranchCalendar.ZonedDate(booking.TravelDateFrom, tenant.TimeZoneId);
+            var travelDate = BranchCalendar.ZonedDate(booking.TravelDateFrom, null);
             var assignment = await db.Set<VehicleAssignment>().AsNoTracking()
                 .Where(a => a.ValidFrom <= travelDate && a.ValidTill >= travelDate)
                 .OrderByDescending(a => a.ValidFrom)
@@ -61,7 +62,6 @@ public sealed class TripSheetService(IAppDbContext db, ITenantContext tenant) : 
 
         var sheet = new TripSheet
         {
-            OrgUnitId = tenant.OrgId ?? throw new InvalidOperationException("Tenant org is required."),
             TrackerNo = string.Empty, // stamped after insert
             DriverId = driverId.Value,
             VehicleId = vehicleId.Value,

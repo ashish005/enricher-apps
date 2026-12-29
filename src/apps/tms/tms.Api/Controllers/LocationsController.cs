@@ -19,7 +19,7 @@ public sealed record LocationDto(
 [ApiController]
 [AllowAnonymous]
 [Route("api/locations")]
-public class LocationsController(AppDbContext db, ITenantContext tenant) : ControllerBase
+public class LocationsController(AppDbContext db) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<LocationDto>>> Get(
@@ -28,8 +28,6 @@ public class LocationsController(AppDbContext db, ITenantContext tenant) : Contr
         List<LocationDto> locations;
         try
         {
-            tenant.Clear();
-            tenant.SetSystemContext();
             var rows = await db.ServiceLocations.AsNoTracking()
                 .Where(l => l.IsActive && !l.IsDeleted)
                 .ToListAsync(ct);
@@ -41,7 +39,6 @@ public class LocationsController(AppDbContext db, ITenantContext tenant) : Contr
         }
         finally
         {
-            tenant.Clear();
         }
 
         locations.Sort((a, b) =>

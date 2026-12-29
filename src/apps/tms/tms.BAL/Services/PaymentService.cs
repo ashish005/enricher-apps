@@ -32,9 +32,7 @@ public interface IPaymentService
     Task RecomputeDamageAsync(RentalDamage damage, CancellationToken ct = default);
 }
 
-public sealed class PaymentService(
-    IAppDbContext db, ITenantContext tenant, IEnricherAiClient aiClient,
-    INotificationService notifications, ILogger<PaymentService> logger) : IPaymentService
+public sealed class PaymentService(IAppDbContext db, IEnricherAiClient aiClient, INotificationService notifications, ILogger<PaymentService> logger) : IPaymentService
 {
     private static readonly string[] SuccessStatuses = ["Success", "Succeeded", "Completed", "Confirmed", "Paid"];
 
@@ -83,7 +81,6 @@ public sealed class PaymentService(
 
         await ApplySuccessSideEffectsAsync(payment, ct);
         await db.SaveChangesAsync(ct);
-        _ = tenant;
         return payment;
     }
 
@@ -170,7 +167,7 @@ public sealed class PaymentService(
             await db.SaveChangesAsync(ct);
             await ApplySuccessSideEffectsAsync(payment, ct);
             await db.SaveChangesAsync(ct);
-            await notifications.CreateAsync(payment.OrgUnitId, payment.OrgBranchId,
+            await notifications.CreateAsync(
                 await RenterRecipient.KindAsync(db, payment.RenterId, ct),
                 payment.RenterId.ToString(), NotificationType.PaymentConfirmed,
                 $"Payment confirmed {payment.TransactionId}", $"{payment.Type} payment of {payment.Amount} confirmed.", ct);

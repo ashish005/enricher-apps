@@ -9,12 +9,12 @@ namespace Rms.Api.Controllers;
 [ApiController]
 [Route("api/rms/modules")]
 [Authorize]
-public sealed class ModulesController(IModuleService moduleService, ITenantContext tenant) : ControllerBase
+public sealed class ModulesController(IModuleService moduleService, ITenantContextService tenantContextService) : ControllerBase
 {
     [HttpGet("project/{projectId:guid}")]
     public async Task<IActionResult> GetByProject(Guid projectId, CancellationToken ct)
     {
-        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("RMS.projects.read"))
+        if (tenantContextService.ForbiddenAccess("RMS.projects.read"))
             return Forbid();
         var items = await moduleService.GetModules(projectId, ct);
         return Ok(items.Select(m => m.GetGridRow()));
@@ -30,7 +30,7 @@ public sealed class ModulesController(IModuleService moduleService, ITenantConte
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] ProjectModule module, CancellationToken ct)
     {
-        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("RMS.projects.write"))
+        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
             return Forbid();
         var created = await moduleService.CreateModule(module, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
@@ -39,7 +39,7 @@ public sealed class ModulesController(IModuleService moduleService, ITenantConte
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] ProjectModule module, CancellationToken ct)
     {
-        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("RMS.projects.write"))
+        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
             return Forbid();
         try
         {
@@ -55,7 +55,7 @@ public sealed class ModulesController(IModuleService moduleService, ITenantConte
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
-        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("RMS.projects.write"))
+        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
             return Forbid();
         var deleted = await moduleService.DeleteModule(id, ct);
         return deleted ? NoContent() : NotFound();

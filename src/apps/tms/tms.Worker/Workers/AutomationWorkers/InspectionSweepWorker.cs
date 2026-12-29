@@ -29,7 +29,7 @@ public sealed class InspectionSweepWorker(
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
         var db = services.GetRequiredService<AppDbContext>();
-        var tenant = services.GetRequiredService<ITenantContext>();
+        var tenantContextService = services.GetRequiredService<ITenantContextService>();
         var timeService = services.GetRequiredService<ITimeZoneService>();
 
         var branches = await db.OrgBranches
@@ -38,7 +38,7 @@ public sealed class InspectionSweepWorker(
 
         foreach (var branch in branches)
         {
-            tenant.SetSystemBranchContext(branch);
+            tenantContextService.SetWorkerBranchContext(branch);
 
             try
             {

@@ -15,8 +15,7 @@ namespace Shared.Infra.Persistence.DbContext;
 /// reached through the existing lease-based <see cref="OutboxProcessor"/>, giving
 /// eventually-consistent, exactly-once-ish delivery without distributed transactions.
 /// </summary>
-public sealed class DomainEventOutboxInterceptor(ITenantContext tenantContext, ILogger<DomainEventOutboxInterceptor> logger)
-    : SaveChangesInterceptor
+public sealed class DomainEventOutboxInterceptor(ITenantContext tenantContext, ILogger<DomainEventOutboxInterceptor> logger) : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
@@ -50,8 +49,8 @@ public sealed class DomainEventOutboxInterceptor(ITenantContext tenantContext, I
 
         if (events.Count == 0) return;
 
-        var orgId = tenantContext.OrgId ?? Guid.Empty;
-        var orgBranchId = tenantContext.OrgBranchId ?? Guid.Empty;
+        var orgId = tenantContext.OrgId;
+        var orgBranchId = tenantContext.OrgBranchId;
 
         foreach (var (payloadType, evt) in events)
         {

@@ -32,7 +32,7 @@ public abstract class CachedLookupService
     protected CachedLookupService(
         IAppDbContext db,
         IDistributedCache cache,
-        ITenantContext tenantContext,
+        ITenantContextService tenantContextService,
         IConfiguration configuration,
         ILogger logger,
         string cachePrefix = DefaultCachePrefix,
@@ -40,7 +40,7 @@ public abstract class CachedLookupService
     {
         Db = db;
         Cache = cache;
-        TenantContext = tenantContext;
+        TenantContext = tenantContextService.Context;
         Configuration = configuration;
         Logger = logger;
         CachePrefix = cachePrefix;
@@ -50,7 +50,7 @@ public abstract class CachedLookupService
     protected string CachePrefix { get; }
 
     /// <summary>Builds an org-scoped cache key: {prefix}:{type}:{orgId}.</summary>
-    protected string Key(string type) => $"{CachePrefix}:{type}:{TenantContext.OrgId ?? Guid.Empty:N}";
+    protected string Key(string type) => $"{CachePrefix}:{type}:{TenantContext.OrgId:N}";
 
     /// <summary>Builds an org+branch-scoped cache key: {prefix}:{type}:{orgId}:{branchId}.</summary>
     protected string BranchKey(string type) => $"{CachePrefix}:{type}:{TenantContext.OrgId ?? Guid.Empty:N}:{TenantContext.OrgBranchId ?? Guid.Empty:N}";

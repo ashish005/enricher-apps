@@ -38,13 +38,13 @@ public sealed record ReportOwnDamageRequest(
 /// </summary>
 [ApiController]
 [Route("api/customers")]
-public class CustomerAccountsController(AppDbContext db, ITenantContext tenant, IRentalService rental) : ControllerBase
+public class CustomerAccountsController(AppDbContext db, ITenantContextService tenantContextService, IRentalService rental) : ControllerBase
 {
     /// <summary>Staff customer directory for agreement pickers (tenant-scoped).</summary>
     [HttpGet]
     public async Task<ActionResult<object>> GetAll([FromQuery] string? search, CancellationToken ct)
     {
-        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("TMS.customers.read"))
+        if (tenantContextService.ForbiddenAccess("TMS.customers.read"))
             return Forbid();
 
         var query = db.Customers.AsNoTracking().AsQueryable();
@@ -62,9 +62,8 @@ public class CustomerAccountsController(AppDbContext db, ITenantContext tenant, 
     [HttpPost("register")]
     public async Task<ActionResult<Customer>> Register([FromBody] RegisterCustomerRequest request, CancellationToken ct)
     {
-        var subject = tenant.ExternalSubject;
-        var orgId = tenant.OrgId;
-        if (string.IsNullOrWhiteSpace(subject) || orgId is null)
+        var subject = tenantContextService.ExternalSubject;
+        if (string.IsNullOrWhiteSpace(subject))
             return Unauthorized("Customer subject/tenant context is required (complete OTP verification first).");
 
         var existing = await db.Customers.FirstOrDefaultAsync(c => c.ExternalSubject == subject, ct);
@@ -73,15 +72,14 @@ public class CustomerAccountsController(AppDbContext db, ITenantContext tenant, 
         var location = await db.ServiceLocations.AsNoTracking()
             .FirstOrDefaultAsync(l => l.Id == request.ServiceLocationId && l.IsActive && !l.IsDeleted, ct);
         if (location is null) return NotFound($"Service location {request.ServiceLocationId} not found.");
-        if (location.OrgUnitId != orgId.Value)
+        if (location.OrgUnitId != orgId)
             return Conflict("The selected location belongs to a different org than your account.");
 
         var customer = new Customer
         {
             Id = Guid.NewGuid(),
-            OrgUnitId = orgId.Value,
             ExternalSubject = subject,
-            UserId = tenant.UserId != Guid.Empty ? tenant.UserId : null,
+            UserId = tenantContextService.UserId,
             Name = request.Name,
             MobileNo = request.MobileNo,
             EmailId = request.EmailId,
@@ -98,7 +96,6 @@ public class CustomerAccountsController(AppDbContext db, ITenantContext tenant, 
 
         db.CustomerActivities.Add(new CustomerActivity
         {
-            OrgUnitId = orgId.Value,
             CustomerId = customer.Id,
             Action = "Registered",
             Details = $"Registered at {location.Name}",
@@ -118,7 +115,7 @@ public class CustomerAccountsController(AppDbContext db, ITenantContext tenant, 
     [HttpPut("me")]
     public async Task<ActionResult<Customer>> UpdateMe([FromBody] UpdateCustomerProfileRequest request, CancellationToken ct)
     {
-        var subject = tenant.ExternalSubject;
+        var subject = tenantContextService.ExternalSubject;
         if (string.IsNullOrWhiteSpace(subject)) return Unauthorized();
         var customer = await db.Customers.FirstOrDefaultAsync(c => c.ExternalSubject == subject, ct);
         if (customer is null) return NotFound();
@@ -309,7 +306,7 @@ public class CustomerAccountsController(AppDbContext db, ITenantContext tenant, 
 
     private async Task<Customer?> CurrentCustomerAsync(CancellationToken ct)
     {
-        var subject = tenant.ExternalSubject;
+        var subject = tenantContextService.ExternalSubject;
         if (string.IsNullOrWhiteSpace(subject)) return null;
         return await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.ExternalSubject == subject, ct);
     }

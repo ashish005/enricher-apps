@@ -14,12 +14,12 @@ namespace Rms.Api.Controllers;
 [ApiController]
 [Route("api/rms/projects")]
 [Authorize]
-public sealed class ProjectsController(IProjectService projectService, ITenantContext tenant) : ControllerBase
+public sealed class ProjectsController(IProjectService projectService, ITenantContextService tenantContextService) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] string? search, CancellationToken ct)
     {
-        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("RMS.projects.read"))
+        if (tenantContextService.ForbiddenAccess("RMS.projects.read"))
             return Forbid();
         var items = await projectService.GetProjects(search, ct);
         return Ok(items.Select(p => p.GetGridRow()));
@@ -35,7 +35,7 @@ public sealed class ProjectsController(IProjectService projectService, ITenantCo
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] Project project, CancellationToken ct)
     {
-        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("RMS.projects.write"))
+        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
             return Forbid();
         var created = await projectService.CreateProject(project, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
@@ -44,7 +44,7 @@ public sealed class ProjectsController(IProjectService projectService, ITenantCo
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] Project project, CancellationToken ct)
     {
-        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("RMS.projects.write"))
+        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
             return Forbid();
         try
         {
@@ -60,7 +60,7 @@ public sealed class ProjectsController(IProjectService projectService, ITenantCo
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
-        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("RMS.projects.write"))
+        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
             return Forbid();
         var deleted = await projectService.DeleteProject(id, ct);
         return deleted ? NoContent() : NotFound();

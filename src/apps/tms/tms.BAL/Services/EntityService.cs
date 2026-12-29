@@ -5,12 +5,6 @@ using Shared.Infra.Persistence.DbContext;
 
 namespace TMS.BAL.Services;
 
-/// <summary>
-/// Tenant-scoped CRUD over an <see cref="OrgEntityAudit"/> entity. EF query filters
-/// (shared CoreDbContext) already restrict org/branch; this service adds soft-delete
-/// visibility, country filtering for Tier C masters, visibility re-checks for
-/// primary-key lookups (Find bypasses query filters), and tenant stamping on create.
-/// </summary>
 public interface IEntityService<T> where T : OrgEntityAudit
 {
     Task<List<T>> ListAsync(CancellationToken ct = default);
@@ -21,10 +15,9 @@ public interface IEntityService<T> where T : OrgEntityAudit
     IQueryable<T> Query();
 }
 
-public class EntityService<T>(IAppDbContext db, ITenantContext tenant) : IEntityService<T> where T : OrgEntityAudit
+public class EntityService<T>(IAppDbContext db) : IEntityService<T> where T : OrgEntityAudit
 {
     protected IAppDbContext Db { get; } = db;
-    protected ITenantContext Tenant { get; } = tenant;
 
     /// <summary>Base scoped query: excludes soft-deleted rows. EF applies org/branch filters on top.</summary>
     protected virtual IQueryable<T> ScopedQuery() => Db.Set<T>().Where(e => !e.IsDeleted);
@@ -38,7 +31,7 @@ public class EntityService<T>(IAppDbContext db, ITenantContext tenant) : IEntity
     {
         var entity = await Db.Set<T>().FindAsync([id], ct);
         if (entity is null || entity.IsDeleted) return null;
-        return IsVisible(entity) ? entity : null;
+        return entity;
     }
 
     public virtual async Task<T> CreateAsync(T entity, CancellationToken ct = default)
@@ -53,12 +46,7 @@ public class EntityService<T>(IAppDbContext db, ITenantContext tenant) : IEntity
         var tracked = await GetAsync(id, ct);
         if (tracked is null) return null;
 
-        var orgUnitId = tracked.OrgUnitId;
-        var orgBranchId = (tracked as OrgBranchEntityAudit)?.OrgBranchId;
         Db.Entry(tracked).CurrentValues.SetValues(payload);
-        tracked.OrgUnitId = orgUnitId; // tenant ownership is never client-writable
-        if (tracked is OrgBranchEntityAudit branch && orgBranchId is not null)
-            branch.OrgBranchId = orgBranchId.Value;
         await Db.SaveChangesAsync(ct);
         return tracked;
     }
@@ -70,17 +58,6 @@ public class EntityService<T>(IAppDbContext db, ITenantContext tenant) : IEntity
         tracked.IsDeleted = true;
         tracked.IsActive = false;
         await Db.SaveChangesAsync(ct);
-        return true;
-    }
-
-    /// <summary>Visibility re-check for PK lookups (FindAsync bypasses EF query filters).</summary>
-    protected bool IsVisible(T entity)
-    {
-        if (!Tenant.IsInitialized || Tenant.IsSystemContext) return true;
-        if (Tenant.OrgId is { } orgId && entity.OrgUnitId != orgId) return false;
-        if (entity is OrgBranchEntityAudit branch
-            && Tenant.OrgBranchId is { } branchId && branchId != Guid.Empty
-            && branch.OrgBranchId != branchId) return false;
         return true;
     }
 }

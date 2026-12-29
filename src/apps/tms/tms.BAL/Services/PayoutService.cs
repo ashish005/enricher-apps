@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra.EnricherAi;
+using Shared.Infra.Services;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
@@ -376,7 +377,7 @@ public sealed class PayoutService(
             payout.ExternalPaymentRef = created.ExternalPaymentRef;
             await db.SaveChangesAsync(ct);
         }
-        await notifications.CreateAsync(payout.OrgUnitId, branch.Id, RecipientKind.Driver,
+        await notifications.CreateAsync(RecipientKind.Driver,
             payout.DriverId.ToString(), NotificationType.PayoutCalculated,
             $"Payout calculated {payout.Month}/{payout.Year}", $"Driver payout of {netDue} calculated.", ct);
     }
@@ -437,7 +438,7 @@ public sealed class PayoutService(
                         await db.SaveChangesAsync(ct);
                     }, ct);
                 if (payout.PaidDate is not null)
-                    await notifications.CreateAsync(branch.OrgUnitIdRef, branch.OrgBranchIdRef, RecipientKind.Driver,
+                    await notifications.CreateAsync(RecipientKind.Driver,
                         payout.DriverId.ToString(), NotificationType.PayoutPaid,
                         $"Payout paid {payout.Month}/{payout.Year}", "Driver payout confirmed paid.", ct);
             }

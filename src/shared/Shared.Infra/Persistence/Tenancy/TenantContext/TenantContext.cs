@@ -3,7 +3,7 @@ using System.Security;
 using System.Security.Claims;
 namespace Shared.Infra;
 
-public interface ITenantContext
+internal interface ITenantContext
 {
     bool IsInitialized { get; }
     bool IsAuthenticated { get; }
@@ -14,23 +14,24 @@ public interface ITenantContext
     Guid? OrgBranchId { get; }
     string? CountryCode { get; }
     string? TimeZoneId { get; }
-
-    IReadOnlySet<Guid> RoleIds { get; }
-    IReadOnlySet<string> Permissions { get; }
+    // IReadOnlySet<Guid> RoleIds { get; }
+    // IReadOnlySet<string> Permissions { get; }
 
     bool HasPermission(string permission);
     void EnsureInitialized();
+    void SetSystemForTenantContext(Guid orgId, Guid orgBranchId);
 
     void SetSystemContext();
-    void SetUserContext(Guid userId, string externalSubject, Guid orgId, Guid orgBranchId, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions, string? countryCode = null, string? timeZoneId = null);
-    void SetSystemForTenantContext(Guid orgId, Guid orgBranchId);//, Guid systemUserId
-    /// <summary>Sets country/zone resolved after init (worker branch-row resolution, identity fallback).</summary>
     void SetLocationContext(string? countryCode, string? timeZoneId);
+
+
+    void SetTenantContext(Guid orgId, Guid orgBranchId);
+    void SetIdentityContext(Guid userId, string externalSubject, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions);
 
     void Clear();
 }
 
-public sealed class TenantContext : ITenantContext
+internal sealed class TenantContext : ITenantContext
 {
     private readonly HashSet<string> _permissions = new(StringComparer.OrdinalIgnoreCase);
     private HashSet<Guid> _roleIds = [];
@@ -50,8 +51,8 @@ public sealed class TenantContext : ITenantContext
     public string? CountryCode { get; private set; }
     public string? TimeZoneId { get; private set; }
 
-    public IReadOnlySet<Guid> RoleIds => _roleIds;
-    public IReadOnlySet<string> Permissions => _permissions;
+    // public IReadOnlySet<Guid> RoleIds => _roleIds;
+    // public IReadOnlySet<string> Permissions => _permissions;
 
     public bool HasPermission(string permission)
     {
@@ -60,7 +61,26 @@ public sealed class TenantContext : ITenantContext
         return _permissions.Contains(permission);
     }
 
-    public void SetUserContext(Guid userId, string externalSubject, Guid orgId, Guid orgBranchId, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions, string? countryCode = null, string? timeZoneId = null)
+    public void SetIdentityContext(Guid userId, string externalSubject, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions)
+    {
+        if (userId == Guid.Empty)
+        {
+            throw SecurityErrors.UserNotFound();
+        }
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(externalSubject);
+        ArgumentNullException.ThrowIfNull(roleIds);
+        ArgumentNullException.ThrowIfNull(permissions);
+        SetUserContext(userId, externalSubject, roleIds, permissions);
+    }
+
+    public void SetLocationContext(string? countryCode, string? timeZoneId)
+    {
+        CountryCode = countryCode;
+        TimeZoneId = timeZoneId;
+    }
+
+    public void SetTenantContext(Guid orgId, Guid orgBranchId)//, Guid systemUserId
     {
         if (_initialized)
         {
@@ -69,39 +89,16 @@ public sealed class TenantContext : ITenantContext
 
         ValidateTenant(orgId, orgBranchId);
 
-        if (userId == Guid.Empty)
-        {
-            throw SecurityErrors.UserNotFound();
-        }
-
-        ArgumentException.ThrowIfNullOrWhiteSpace(externalSubject);
-
-        ArgumentNullException.ThrowIfNull(roleIds);
-        ArgumentNullException.ThrowIfNull(permissions);
-
         IsAuthenticated = true;
         IsSystemContext = false;
 
-        UserId = userId;
-        ExternalSubject = externalSubject;
         OrgId = orgId;
         OrgBranchId = orgBranchId;
-        CountryCode = countryCode;
-        TimeZoneId = timeZoneId;
 
-        _roleIds.Clear();
-        _roleIds.UnionWith(roleIds);
-
-        _permissions.Clear();
-        _permissions.UnionWith(permissions);
+        SetUserContext(null, null, new HashSet<Guid>(), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+        SetLocationContext(null, null);
 
         _initialized = true;
-    }
-
-    public void SetLocationContext(string? countryCode, string? timeZoneId)
-    {
-        CountryCode = countryCode;
-        TimeZoneId = timeZoneId;
     }
 
     public void SetSystemForTenantContext(Guid orgId, Guid orgBranchId)//, Guid systemUserId
@@ -111,30 +108,16 @@ public sealed class TenantContext : ITenantContext
             throw SecurityErrors.TenantContextReInitialized();
         }
 
-        // if (systemUserId != RoboUser.UserId)
-        // {
-        //     throw SecurityErrors.TenantAccessDenied();
-        // }
-
         ValidateTenant(orgId, orgBranchId);
-
-        // if (systemUserId == Guid.Empty)
-        // {
-        //     throw SecurityErrors.TenantAccessDenied();
-        // }
 
         IsAuthenticated = true;
         IsSystemContext = true;
 
-        UserId = RoboUser.UserId;
-        ExternalSubject = null;
         OrgId = orgId;
         OrgBranchId = orgBranchId;
-        CountryCode = null;
-        TimeZoneId = null;
 
-        _roleIds.Clear();
-        _permissions.Clear();
+        SetUserContext(RoboUser.UserId, null, new HashSet<Guid>(), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+        SetLocationContext(null, null);
 
         _initialized = true;
     }
@@ -149,17 +132,25 @@ public sealed class TenantContext : ITenantContext
         IsAuthenticated = true;
         IsSystemContext = true;
 
-        UserId = RoboUser.UserId;
-        ExternalSubject = null;
         OrgId = null;
         OrgBranchId = null;
-        CountryCode = null;
-        TimeZoneId = null;
 
-        _roleIds.Clear();
-        _permissions.Clear();
+        SetUserContext(RoboUser.UserId, null, new HashSet<Guid>(), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+        SetLocationContext(null, null);
 
         _initialized = true;
+    }
+
+    private void SetUserContext(Guid userId, string externalSubject, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions)
+    {
+        UserId = userId;
+        ExternalSubject = externalSubject;
+
+        _roleIds.Clear();
+        _roleIds.UnionWith(roleIds);
+
+        _permissions.Clear();
+        _permissions.UnionWith(permissions);
     }
 
     public void Clear()
@@ -171,8 +162,8 @@ public sealed class TenantContext : ITenantContext
 
         UserId = Guid.Empty;
         ExternalSubject = null;
-        OrgId = Guid.Empty;
-        OrgBranchId = Guid.Empty;
+        OrgId = null;
+        OrgBranchId = null;
         CountryCode = null;
         TimeZoneId = null;
 
@@ -187,8 +178,6 @@ public sealed class TenantContext : ITenantContext
             throw SecurityErrors.TenantContextNotInitialized();
         }
 
-        ValidateTenant(OrgId, OrgBranchId);
-
         if (IsSystemContext)
         {
             if (UserId != RoboUser.UserId)
@@ -198,7 +187,9 @@ public sealed class TenantContext : ITenantContext
             return;
         }
 
-        if (UserId == Guid.Empty)
+        ValidateTenant(OrgId, OrgBranchId);
+
+        if (null == UserId || UserId == Guid.Empty)
         {
             throw SecurityErrors.TenantAccessDenied();
         }
@@ -212,8 +203,10 @@ public sealed class TenantContext : ITenantContext
             throw SecurityErrors.InvalidTenant();
         }
 
-        // OrgBranchId may be Guid.Empty for org-level users (no specific branch).
-        // Null is also acceptable for system context transitions.
-        // Branch-scoped entities will simply not match Guid.Empty in query filters.
+        // OrgBranchId is required for tenant context.
+        if (null == orgBranchId || orgBranchId == Guid.Empty)
+        {
+            throw SecurityErrors.InvalidBranch();
+        }
     }
 }

@@ -2,18 +2,16 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra;
+using Shared.Infra.Services;
 using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
 using TMS.Enums;
 
 namespace TMS.BAL.Services;
 
-public sealed record InspectionDetailInput(
-    int InspectionHeadId, bool IsInspected, InspectionStatusEnum Status,
-    bool RepairRequired, string? Remark = null, int? ScheduleId = null);
+public sealed record InspectionDetailInput(int InspectionHeadId, bool IsInspected, InspectionStatusEnum Status, bool RepairRequired, string? Remark = null, int? ScheduleId = null);
 
-public sealed record CompleteInspectionRequest(
-    List<InspectionDetailInput> Details, DateOnly? CertificateValidityFrom, DateOnly? CertificateValidityTill);
+public sealed record CompleteInspectionRequest(List<InspectionDetailInput> Details, DateOnly? CertificateValidityFrom, DateOnly? CertificateValidityTill);
 
 /// <summary>
 /// Vehicle inspections (Phase 6d.1): the sweep worker generates missing Pending
@@ -29,20 +27,17 @@ public interface IInspectionService
     Task SweepAsync(OrgBranch branch, CancellationToken ct = default);
 }
 
-public sealed class InspectionService(
-    IAppDbContext db, ITenantContext tenant, INotificationService notifications) : IInspectionService
+public sealed class InspectionService(IAppDbContext db, INotificationService notifications) : IInspectionService
 {
     public async Task<VehicleInspection> CreateFromScheduleAsync(int scheduleId, CancellationToken ct = default)
     {
         var schedule = await db.Set<VehicleInspectionSchedule>().AsNoTracking().FirstOrDefaultAsync(s => s.Id == scheduleId, ct)
             ?? throw new InvalidOperationException($"Inspection schedule {scheduleId} not found.");
 
-        var existingDetail = await db.Set<VehicleInspectionDetail>().AsNoTracking()
-            .FirstOrDefaultAsync(d => d.InspectionScheduleId == scheduleId, ct);
+        var existingDetail = await db.Set<VehicleInspectionDetail>().AsNoTracking().FirstOrDefaultAsync(d => d.InspectionScheduleId == scheduleId, ct);
         if (existingDetail is not null)
         {
-            return await db.Set<VehicleInspection>().AsNoTracking().Include(i => i.Details)
-                .FirstOrDefaultAsync(i => i.Id == existingDetail.InspectionId, ct)
+            return await db.Set<VehicleInspection>().AsNoTracking().Include(i => i.Details).FirstOrDefaultAsync(i => i.Id == existingDetail.InspectionId, ct)
                 ?? throw new InvalidOperationException("Linked inspection missing.");
         }
 
@@ -124,14 +119,13 @@ public sealed class InspectionService(
 
         await db.SaveChangesAsync(ct);
 
-        var allDetails = await db.Set<VehicleInspectionDetail>().AsNoTracking()
-            .Where(d => d.InspectionId == inspection.Id).ToListAsync(ct);
+        var allDetails = await db.Set<VehicleInspectionDetail>().AsNoTracking().Where(d => d.InspectionId == inspection.Id).ToListAsync(ct);
         var anyFailed = allDetails.Any(d => d.InspectionStatus == InspectionStatusEnum.Failed);
         var allInspected = allDetails.Count > 0 && allDetails.All(d => d.IsInspected);
         inspection.InspectionStatus = anyFailed
             ? InspectionStatusEnum.Failed
             : allInspected ? InspectionStatusEnum.Completed : InspectionStatusEnum.InProgress;
-        inspection.InspectorExternalSubject = tenant.ExternalSubject;
+        //inspection.InspectorExternalSubject = tenant.ExternalSubject;
         await db.SaveChangesAsync(ct);
 
         if (inspection.InspectionStatus == InspectionStatusEnum.Completed)
@@ -145,8 +139,8 @@ public sealed class InspectionService(
         {
             inspection.Details = allDetails;
             var recipient = vehicle.ManagerExternalSubject ?? inspection.InspectorExternalSubject;
-            if (recipient is not null && tenant.OrgBranchId is { } branchId && branchId != Guid.Empty)
-                await notifications.CreateAsync(inspection.OrgUnitId, branchId, RecipientKind.EmployeeSubject, recipient,
+            if (recipient is not null)
+                await notifications.CreateAsync(RecipientKind.EmployeeSubject, recipient,
                     NotificationType.InspectionRepairRequired,
                     $"Repair required for {vehicle.VehicleNo}",
                     $"Inspection {inspection.Id} flagged repair-required items.", ct);
@@ -159,19 +153,16 @@ public sealed class InspectionService(
     {
         foreach (var detail in details.Where(d => d.IsInspected && d.InspectionStatus != InspectionStatusEnum.Failed))
         {
-            var head = await db.Set<VehicleInspectionHead>().AsNoTracking()
-                .FirstOrDefaultAsync(h => h.Id == detail.InspectionHeadId, ct);
+            var head = await db.Set<VehicleInspectionHead>().AsNoTracking().FirstOrDefaultAsync(h => h.Id == detail.InspectionHeadId, ct);
             if (head?.RecurringMonths is not { } months) continue;
 
             var previous = detail.InspectionScheduleId is { } scheduleId
                 ? await db.Set<VehicleInspectionSchedule>().AsNoTracking().FirstOrDefaultAsync(s => s.Id == scheduleId, ct)
-                : await db.Set<VehicleInspectionSchedule>().AsNoTracking()
-                    .Where(s => s.VehicleId == inspection.VehicleId && s.InspectionHeadId == head.Id)
+                : await db.Set<VehicleInspectionSchedule>().AsNoTracking().Where(s => s.VehicleId == inspection.VehicleId && s.InspectionHeadId == head.Id)
                     .OrderByDescending(s => s.DueDate).FirstOrDefaultAsync(ct);
+
             var nextDue = (previous?.DueDate ?? inspection.DueDate).AddMonths(months);
-            var exists = await db.Set<VehicleInspectionSchedule>().AsNoTracking().AnyAsync(s =>
-                s.VehicleId == inspection.VehicleId && s.InspectionHeadId == head.Id && s.DueDate == nextDue
-                && s.ServiceStatus != ServiceStatusEnum.Cancelled, ct);
+            var exists = await db.Set<VehicleInspectionSchedule>().AsNoTracking().AnyAsync(s => s.VehicleId == inspection.VehicleId && s.InspectionHeadId == head.Id && s.DueDate == nextDue && s.ServiceStatus != ServiceStatusEnum.Cancelled, ct);
             if (exists) continue;
 
             db.Set<VehicleInspectionSchedule>().Add(new VehicleInspectionSchedule
@@ -223,8 +214,7 @@ public sealed class InspectionService(
                 if (open.Any(s => s.DueDate < today))
                 {
                     if (vehicle.ManagerExternalSubject is not null)
-                        await notifications.CreateOncePerDayAsync(branch.OrgUnitIdRef, branch.OrgBranchIdRef, branch.TimeZoneId,
-                            RecipientKind.EmployeeSubject, vehicle.ManagerExternalSubject,
+                        await notifications.CreateOncePerDayAsync(branch.TimeZoneId, RecipientKind.EmployeeSubject, vehicle.ManagerExternalSubject,
                             NotificationType.InspectionOverdue,
                             $"Inspection overdue {vehicle.VehicleNo} {head.Name}",
                             $"Inspection '{head.Name}' for {vehicle.VehicleNo} is overdue.", ct);
@@ -245,7 +235,7 @@ public sealed class InspectionService(
                 schedules.Add(schedule);
 
                 if (vehicle.ManagerExternalSubject is not null)
-                    await notifications.CreateAsync(branch.OrgUnitIdRef, branch.OrgBranchIdRef, RecipientKind.EmployeeSubject,
+                    await notifications.CreateAsync(RecipientKind.EmployeeSubject,
                         vehicle.ManagerExternalSubject, NotificationType.InspectionDue,
                         $"Inspection due {vehicle.VehicleNo} {head.Name}",
                         $"Inspection '{head.Name}' for {vehicle.VehicleNo} is due {dueDate:yyyy-MM-dd}.", ct);

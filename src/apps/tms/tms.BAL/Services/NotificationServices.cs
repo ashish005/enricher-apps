@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra;
+using Shared.Infra.Services;
 using TMS.DomainEntities;
 using TMS.Enums;
 using TMS.Infra.Persistence;
@@ -17,23 +18,18 @@ namespace TMS.BAL.Services;
 /// </summary>
 public interface INotificationService
 {
-    Task CreateAsync(Guid orgUnitId, Guid orgBranchId, RecipientKind kind, string recipientRef,
-        NotificationType type, string title, string message, CancellationToken ct = default);
+    Task CreateAsync(RecipientKind kind, string recipientRef, NotificationType type, string title, string message, CancellationToken ct = default);
 
     /// <summary>Creates the notification only when no identical title was already sent to the recipient today (branch zone).</summary>
-    Task<bool> CreateOncePerDayAsync(Guid orgUnitId, Guid orgBranchId, string? timeZoneId, RecipientKind kind, string recipientRef,
-        NotificationType type, string title, string message, CancellationToken ct = default);
+    Task<bool> CreateOncePerDayAsync(string? timeZoneId, RecipientKind kind, string recipientRef, NotificationType type, string title, string message, CancellationToken ct = default);
 }
 
-public sealed class NotificationService(AppDbContext db, ITenantContext tenant) : INotificationService
+public sealed class NotificationService(AppDbContext db) : INotificationService
 {
-    public async Task CreateAsync(Guid orgUnitId, Guid orgBranchId, RecipientKind kind, string recipientRef,
-        NotificationType type, string title, string message, CancellationToken ct = default)
+    public async Task CreateAsync(RecipientKind kind, string recipientRef, NotificationType type, string title, string message, CancellationToken ct = default)
     {
         db.Notifications.Add(new Notification
         {
-            OrgUnitId = orgUnitId,
-            OrgBranchId = orgBranchId,
             RecipientKind = kind,
             RecipientRef = recipientRef,
             Channel = NotificationChannel.App,
@@ -43,29 +39,24 @@ public sealed class NotificationService(AppDbContext db, ITenantContext tenant) 
             CreatedAt = DateTimeOffset.UtcNow,
             DeliveryStatus = NotificationDeliveryStatus.Pending,
         });
-        _ = tenant; // audit stamping handled by interceptor; explicit ids above satisfy worker context
         await db.SaveChangesAsync(ct);
     }
 
-    public async Task<bool> CreateOncePerDayAsync(Guid orgUnitId, Guid orgBranchId, string? timeZoneId, RecipientKind kind, string recipientRef,
-        NotificationType type, string title, string message, CancellationToken ct = default)
+    public async Task<bool> CreateOncePerDayAsync(string? timeZoneId, RecipientKind kind, string recipientRef, NotificationType type, string title, string message, CancellationToken ct = default)
     {
         var today = BranchCalendar.Today(timeZoneId);
-        var alreadySent = await db.Notifications.AsNoTracking().AnyAsync(n =>
-            n.OrgUnitId == orgUnitId && n.OrgBranchId == orgBranchId
-            && n.RecipientKind == kind && n.RecipientRef == recipientRef && n.Title == title, ct);
+        var alreadySent = await db.Notifications.AsNoTracking().AnyAsync(n => n.RecipientKind == kind && n.RecipientRef == recipientRef && n.Title == title, ct);
         if (alreadySent)
         {
             var sentToday = await db.Notifications.AsNoTracking()
-                .Where(n => n.OrgUnitId == orgUnitId && n.OrgBranchId == orgBranchId
-                    && n.RecipientKind == kind && n.RecipientRef == recipientRef && n.Title == title)
+                .Where(n => n.RecipientKind == kind && n.RecipientRef == recipientRef && n.Title == title)
                 .Select(n => n.CreatedAt)
                 .ToListAsync(ct);
             if (sentToday.Any(created => BranchCalendar.ZonedDate(created, timeZoneId) == today))
                 return false;
         }
 
-        await CreateAsync(orgUnitId, orgBranchId, kind, recipientRef, type, title, message, ct);
+        await CreateAsync(kind, recipientRef, type, title, message, ct);
         return true;
     }
 }
@@ -80,9 +71,7 @@ public interface INotificationDeliveryService
     Task ProcessBranchAsync(OrgBranch branch, CancellationToken ct = default);
 }
 
-public sealed class NotificationDeliveryService(
-    AppDbContext db, IConfiguration configuration, ILogger<NotificationDeliveryService> logger)
-    : INotificationDeliveryService
+public sealed class NotificationDeliveryService(AppDbContext db, IConfiguration configuration, ILogger<NotificationDeliveryService> logger) : INotificationDeliveryService
 {
     public async Task ProcessBranchAsync(OrgBranch branch, CancellationToken ct = default)
     {

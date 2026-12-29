@@ -32,18 +32,12 @@ public sealed class SeedController(IAppDbContext db, ITenantEntityMappingService
         RequestResponse? result = null;
 
         // Ensure OrgBranch exists via ITenantEntityMappingService (creates from enricher-ai-extension if missing).
-        var mapping = await mappingService.MapAsync(db, new TenantMappingInput(
-            req.OrgId,
-            req.OrgBranchId,
-            Guid.Empty,
-            null, null, null, null, null, null), ct);
-
+        var mapping = await mappingService.MapTenantAsync(db, req.OrgId, req.OrgBranchId, ct);
         if (mapping.InternalBranchId is null)
         {
             result = Fail("OrgBranch could not be resolved.");
             return Ok(result);
         }
-
         // Fetch the OrgBranch entity to set seed-related fields.
         var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.Id == mapping.InternalBranchId && !b.IsDeleted, ct);
 
@@ -52,7 +46,6 @@ public sealed class SeedController(IAppDbContext db, ITenantEntityMappingService
             result = Fail("OrgBranch could not be resolved.");
             return Ok(result);
         }
-
         branch.ApplyDemoSeed = req.ApplyDemoSeed;
 
         if (branch.SeedStatusEnum == SeedStatus.Disabled)
@@ -75,8 +68,8 @@ public sealed class SeedController(IAppDbContext db, ITenantEntityMappingService
             Data = new
             {
                 orgBranchId = req.OrgBranchId,
-                status = StatusName(branch.SeedStatusEnum),
-                queuedAt = branch.SeedRequestedAt ?? DateTimeOffset.UtcNow
+                status = branch.Status,
+                queuedAt = branch.SeedRequestedAt
             }
         };
 
@@ -91,8 +84,7 @@ public sealed class SeedController(IAppDbContext db, ITenantEntityMappingService
             return Ok(Fail("Tenant seeding is not supported by this application."));
 
         RequestResponse? result = null;
-        var branch = await db.Set<OrgBranch>().AsNoTracking()
-                .FirstOrDefaultAsync(b => b.OrgBranchIdRef == orgBranchId && !b.IsDeleted, ct);
+        var branch = await db.Set<OrgBranch>().AsNoTracking().FirstOrDefaultAsync(b => b.OrgBranchIdRef == orgBranchId && !b.IsDeleted, ct);
         result = new RequestResponse
         {
             IsSuccess = true,
@@ -164,22 +156,11 @@ public sealed class SeedController(IAppDbContext db, ITenantEntityMappingService
     private static object SeedStatusData(Guid orgBranchId, OrgBranch branch) => new
     {
         orgBranchId,
-        status = StatusName(branch.SeedStatusEnum),
+        status = branch.Status,
         attemptCount = 0,
         requestedAt = branch.SeedRequestedAt,
         completedAt = branch.SeedAppliedAt,
         nextAttemptAt = branch.SeedNextAttemptAt,
         lastError = (string?)null
-    };
-
-    /// <summary>Maps the internal enum onto the wizard's status vocabulary.</summary>
-    private static string StatusName(SeedStatus status) => status switch
-    {
-        SeedStatus.Seeded => "Completed",
-        SeedStatus.SeedFailed => "Failed",
-        SeedStatus.Queued => "Queued",
-        // Disabled means seeding was intentionally switched off — terminal for the UI.
-        SeedStatus.Disabled => "Completed",
-        _ => "Pending"
     };
 }

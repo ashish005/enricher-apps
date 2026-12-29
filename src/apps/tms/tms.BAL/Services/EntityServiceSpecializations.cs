@@ -10,16 +10,15 @@ namespace TMS.BAL.Services;
 /// org's IsDefault driver plan is assigned (auto-seed guarantees one per org).
 /// Creation without any resolvable plan is rejected — payouts must never guess.
 /// </summary>
-public sealed class DriverEntityService(IAppDbContext db, ITenantContext tenant)
-    : EntityService<Driver>(db, tenant)
+public sealed class DriverEntityService(IAppDbContext db)
+    : EntityService<Driver>(db)
 {
     public override async Task<Driver> CreateAsync(Driver entity, CancellationToken ct = default)
     {
         if (entity.PlanId == 0)
         {
-            var orgId = Tenant.OrgId ?? entity.OrgUnitId;
             var defaultPlan = await Db.Set<DriverPayoutPlan>().AsNoTracking()
-                .FirstOrDefaultAsync(p => p.OrgUnitId == orgId && p.IsDefault && p.IsActive && !p.IsDeleted, ct);
+                .FirstOrDefaultAsync(p => p.IsDefault && p.IsActive && !p.IsDeleted, ct);
             entity.PlanId = defaultPlan?.Id
                 ?? throw new InvalidOperationException(
                     "No default driver payout plan exists for this org; create/seed a default plan before adding drivers.");
@@ -32,8 +31,8 @@ public sealed class DriverEntityService(IAppDbContext db, ITenantContext tenant)
 /// VehicleAssignment overlap guard (Phase 6.2): a vehicle or a driver may not hold
 /// two assignments covering the same calendar date; adjacent ranges are allowed.
 /// </summary>
-public sealed class VehicleAssignmentEntityService(IAppDbContext db, ITenantContext tenant)
-    : EntityService<VehicleAssignment>(db, tenant)
+public sealed class VehicleAssignmentEntityService(IAppDbContext db)
+    : EntityService<VehicleAssignment>(db)
 {
     public override async Task<VehicleAssignment> CreateAsync(VehicleAssignment entity, CancellationToken ct = default)
     {

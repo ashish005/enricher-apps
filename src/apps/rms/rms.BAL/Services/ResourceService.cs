@@ -20,14 +20,14 @@ public interface IResourceService
     Task<List<object>> GetResourceGrid(CancellationToken ct = default);
 }
 
-public sealed class ResourceService(IAppDbContext db, ITenantContext tenant) : IResourceService
+public sealed class ResourceService(IAppDbContext db) : IResourceService
 {
     private DbSet<ProjectResource> Set => db.Set<ProjectResource>();
 
     public async Task<List<ProjectResource>> GetResources(Guid? moduleId = null, CancellationToken ct = default)
     {
         IQueryable<ProjectResource> query = Set.AsNoTracking()
-            .Where(r => r.OrgUnitId == tenant.OrgId!.Value && !r.IsDeleted)
+            .Where(r => !r.IsDeleted)
             .Include(r => r.Module)
             .Include(r => r.ResourceType)
             .Include(r => r.BillingType)
@@ -43,12 +43,10 @@ public sealed class ResourceService(IAppDbContext db, ITenantContext tenant) : I
             .Include(r => r.ResourceType)
             .Include(r => r.BillingType)
             .Include(r => r.EmpExecutive)
-            .FirstOrDefaultAsync(r => r.Id == id && r.OrgUnitId == tenant.OrgId!.Value && !r.IsDeleted, ct);
+            .FirstOrDefaultAsync(r => r.Id == id && !r.IsDeleted, ct);
 
     public async Task<ProjectResource> CreateResource(ProjectResource resource, CancellationToken ct = default)
     {
-        resource.CreatedBy = tenant.UserId;
-        resource.CreatedDate = DateTimeOffset.UtcNow;
         resource.IsActive = true;
         resource.IsDeleted = false;
         Set.Add(resource);
@@ -58,7 +56,7 @@ public sealed class ResourceService(IAppDbContext db, ITenantContext tenant) : I
 
     public async Task<ProjectResource> UpdateResource(Guid id, ProjectResource resource, CancellationToken ct = default)
     {
-        var existing = await Set.FirstOrDefaultAsync(r => r.Id == id && r.OrgUnitId == tenant.OrgId!.Value && !r.IsDeleted, ct)
+        var existing = await Set.FirstOrDefaultAsync(r => r.Id == id && !r.IsDeleted, ct)
             ?? throw new KeyNotFoundException($"Resource {id} not found.");
         existing.Name = resource.Name;
         existing.Description = resource.Description;
@@ -76,19 +74,15 @@ public sealed class ResourceService(IAppDbContext db, ITenantContext tenant) : I
         existing.AuditedById = resource.AuditedById;
         existing.AuditedDate = resource.AuditedDate;
         existing.AuditerRemark = resource.AuditerRemark;
-        existing.ModifiedBy = tenant.UserId;
-        existing.ModifiedDate = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         return existing;
     }
 
     public async Task<bool> DeleteResource(Guid id, CancellationToken ct = default)
     {
-        var existing = await Set.FirstOrDefaultAsync(r => r.Id == id && r.OrgUnitId == tenant.OrgId!.Value && !r.IsDeleted, ct);
+        var existing = await Set.FirstOrDefaultAsync(r => r.Id == id && !r.IsDeleted, ct);
         if (existing is null) return false;
         existing.IsDeleted = true;
-        existing.ModifiedBy = tenant.UserId;
-        existing.ModifiedDate = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         return true;
     }

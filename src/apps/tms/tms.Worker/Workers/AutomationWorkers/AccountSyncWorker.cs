@@ -27,7 +27,7 @@ public sealed class AccountSyncWorker(
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
         var db = services.GetRequiredService<AppDbContext>();
-        var tenant = services.GetRequiredService<ITenantContext>();
+        var tenantContextService = services.GetRequiredService<ITenantContextService>();
         var timeService = services.GetRequiredService<ITimeZoneService>();
 
         var branches = await db.OrgBranches
@@ -36,7 +36,7 @@ public sealed class AccountSyncWorker(
 
         foreach (var branch in branches)
         {
-            tenant.SetSystemBranchContext(branch);
+            tenantContextService.SetWorkerBranchContext(branch);
             try
             {
                 await services.GetRequiredService<IAccountSyncService>().SyncBranchAsync(branch, ct);

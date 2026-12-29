@@ -53,7 +53,6 @@ public sealed class RentalAgreementStatusChangedHandler(
         };
 
         await notifications.CreateAsync(
-            agreement.OrgUnitId, agreement.OrgBranchId,
             await RenterRecipient.KindAsync(db, payload.RenterId, ct),
             payload.RenterId.ToString(), type,
             $"Agreement {agreement.AgreementRef} is now {payload.NewStatus}",
@@ -104,7 +103,6 @@ public sealed class LeaseInstallmentGeneratedHandler(
             $"Lease installment {payload.InstallmentNumber} for agreement {agreement.AgreementRef}"), ct);
 
         await notifications.CreateAsync(
-            agreement.OrgUnitId, agreement.OrgBranchId,
             await RenterRecipient.KindAsync(db, agreement.RenterId, ct),
             agreement.RenterId.ToString(), NotificationType.PaymentConfirmed,
             $"Lease installment {payload.InstallmentNumber} due",
@@ -148,7 +146,6 @@ public sealed class DepositRefundQueuedHandler(
         }
 
         await notifications.CreateAsync(
-            agreement.OrgUnitId, agreement.OrgBranchId,
             await RenterRecipient.KindAsync(db, payload.RenterId, ct),
             payload.RenterId.ToString(), NotificationType.DepositRefund,
             $"Deposit refund {agreement.AgreementRef}",

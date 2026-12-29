@@ -13,9 +13,9 @@ namespace Shared.App.Tenancy;
 /// Resolves tenant context from JWT claims after authentication.
 /// Pipeline: skip (health/swagger/anonymous/already-initialized) → parse identity →
 /// root user → tenant claims → validate OrgBranch exists in system → set tenant context.
-/// Missing tenant claims → deny. Fail closed. No identity-service fallback,
-/// no OrgUser/OrgMember lookup, no ITenantEntityMappingService here.
+/// Missing tenant claims → deny. Fail closed.
 /// Must run after UseAuthentication() and before UseAuthorization().
+/// Only place where tenant context is set from identity details (API path).
 /// </summary>
 public sealed class TenantResolutionMiddleware
 {
@@ -39,14 +39,14 @@ public sealed class TenantResolutionMiddleware
         _logger = logger;
     }
 
-    public async Task InvokeAsync(HttpContext context, ITenantContext tenantContext)
+    public async Task InvokeAsync(HttpContext context, ITenantContextService tenantContextService)
     {
         var path = context.Request.Path.Value ?? string.Empty;
         var traceId = context.TraceIdentifier;
 
         if (SkippedPaths.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase))
             || context.User?.Identity?.IsAuthenticated != true
-            || tenantContext.IsInitialized)
+            )//|| tenantContextService.Context.IsInitialized
         {
             await _next(context);
             return;
@@ -63,17 +63,18 @@ public sealed class TenantResolutionMiddleware
                 return;
             }
 
-            TenantIdentity identity = parse.Identity;
+            var identity = parse.Identity;
+
             // Root/system users carry no tenant — grant system context.
             // if (identity.IsRootUser && !identity.HasTenant)
             // {
-            //     tenantContext.SetSystemContext();
+            //     tenantContextService.SetSystemContext();
             //     _logger.LogDebug("System context set for root user {UserId} [{TraceId}] {Path}", identity.UserId, traceId, path);
             //     await _next(context);
             //     return;
             // }
 
-            if (!identity.HasTenant)
+            if (!identity.HasTenant || identity.OrgId is null)
             {
                 _logger.LogWarning("Tenant resolution failed [{TraceId}] {Path}: user {UserId} has no tenant claim", traceId, path, identity.UserId);
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -81,38 +82,19 @@ public sealed class TenantResolutionMiddleware
                 return;
             }
 
-            var externalOrgId = identity.OrgId.Value;
-            var externalBranchId = identity.OrgBranchId.Value;
+            var orgId = identity.OrgId.Value;
+            var externalBranchId = identity.OrgBranchId;
 
-            var db = context.RequestServices.GetService<IAppDbContext>();
-            var ct = context.RequestAborted;
-
-            if (db is null || db.Model.FindEntityType(typeof(OrgBranch)) is null)
+            if (externalBranchId is null || externalBranchId == Guid.Empty)
             {
-                throw SecurityErrors.InvalidBranch();
+                _logger.LogWarning("Tenant resolution failed [{TraceId}] {Path}: user {UserId} has no branch claim", traceId, path, identity.UserId);
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                await context.Response.WriteAsync("Account has no branch.");
+                return;
             }
 
-            var branch = await db.Set<OrgBranch>().AsNoTracking()
-                .FirstOrDefaultAsync(b => b.OrgUnitIdRef == externalOrgId && b.OrgBranchIdRef == externalBranchId && !b.IsDeleted, ct);
-
-            if (branch is null)
-            {
-                _logger.LogWarning("OrgBranch not found in system [{TraceId}] {Path}: OrgId={externalOrgId}, BranchId={externalBranchId}", traceId, path, externalOrgId, externalBranchId);
-                throw SecurityErrors.InvalidBranch();
-            }
-
-            tenantContext.SetUserContext(
-                identity.UserId,
-                identity.ExternalSubject,
-                externalOrgId,
-                externalBranchId,
-                identity.RoleIds,
-                identity.Permissions,
-                identity.CountryCode,
-                identity.TimeZoneId);
-
-            _logger.LogDebug("Tenant context resolved [{TraceId}] {Path}: UserId={UserId}, OrgId={OrgId}, BranchId={BranchId}",
-                traceId, path, identity.UserId, identity.OrgId, identity.OrgBranchId);
+            await tenantContextService.InitializeIdentityUser(identity, context.RequestAborted);
+            _logger.LogDebug("Tenant context resolved [{TraceId}] {Path}: UserId={UserId}, OrgId={OrgId}, BranchId={BranchId}", traceId, path, identity.UserId, orgId, orgBranch.Id);
 
             await _next(context);
         }

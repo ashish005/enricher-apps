@@ -16,13 +16,12 @@ public interface IDashboardService
     Task<List<object>> GetRecentProjects(int take, CancellationToken ct = default);
 }
 
-public sealed class DashboardService(IAppDbContext db, ITenantContext tenant) : IDashboardService
+public sealed class DashboardService(IAppDbContext db) : IDashboardService
 {
     public async Task<object> GetSummary(CancellationToken ct = default)
     {
-        var orgId = tenant.OrgId!.Value;
         var projects = await db.Set<Project>().AsNoTracking()
-            .Where(p => p.OrgUnitId == orgId && !p.IsDeleted)
+            .Where(p => !p.IsDeleted)
             .Include(p => p.Modules).ThenInclude(m => m.StatusTrackers).ThenInclude(s => s.OrgWorkflowPhase)
             .ToListAsync(ct);
 
@@ -52,9 +51,8 @@ public sealed class DashboardService(IAppDbContext db, ITenantContext tenant) : 
 
     public async Task<List<object>> GetRecentProjects(int take, CancellationToken ct = default)
     {
-        var orgId = tenant.OrgId!.Value;
         var projects = await db.Set<Project>().AsNoTracking()
-            .Where(p => p.OrgUnitId == orgId && !p.IsDeleted)
+            .Where(p => !p.IsDeleted)
             .Include(p => p.Customer)
             .Include(p => p.ProjectType)
             .Include(p => p.Division)

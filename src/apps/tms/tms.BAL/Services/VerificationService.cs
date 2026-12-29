@@ -23,7 +23,7 @@ public interface IVerificationService
     Task<RenterIdentityVerification> SetBackgroundCheckAsync(Guid riderId, bool done, CancellationToken ct = default);
 }
 
-public sealed class VerificationService(AppDbContext db, ITenantContext tenant, INotificationService notifications)
+public sealed class VerificationService(AppDbContext db, ITenantContextService tenantContextService, INotificationService notifications)
     : IVerificationService
 {
     public async Task<RenterIdentityVerification?> GetForRiderAsync(Guid riderId, CancellationToken ct = default)
@@ -41,7 +41,7 @@ public sealed class VerificationService(AppDbContext db, ITenantContext tenant, 
     {
         var document = await LoadDocumentAsync(documentId, ct);
         document.Status = VerificationDocumentStatus.Verified;
-        document.VerifiedBy = tenant.ExternalSubject;
+        document.VerifiedBy = tenantContextService.ExternalSubject;
         document.VerifiedAt = DateTimeOffset.UtcNow;
         document.RejectionReason = null;
         await db.SaveChangesAsync(ct);
@@ -56,7 +56,7 @@ public sealed class VerificationService(AppDbContext db, ITenantContext tenant, 
         var document = await LoadDocumentAsync(documentId, ct);
         document.Status = VerificationDocumentStatus.Rejected;
         document.RejectionReason = reason;
-        document.VerifiedBy = tenant.ExternalSubject;
+        document.VerifiedBy = tenantContextService.ExternalSubject;
         document.VerifiedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         await RecomputeAsync(document, ct);
@@ -64,7 +64,7 @@ public sealed class VerificationService(AppDbContext db, ITenantContext tenant, 
         var rider = await db.Riders.AsNoTracking().FirstOrDefaultAsync(r => r.Id == document.RenterId, ct);
         if (rider is not null)
         {
-            await notifications.CreateAsync(rider.OrgUnitId, tenant.OrgBranchId ?? Guid.Empty, RecipientKind.Rider,
+            await notifications.CreateAsync(RecipientKind.Rider,
                     rider.Id.ToString(), NotificationType.General,
                     "Document rejected", $"A verification document was rejected: {reason}", ct);
         }
@@ -138,7 +138,6 @@ public sealed class VerificationService(AppDbContext db, ITenantContext tenant, 
 
     private async Task<Guid?> ResolveRiderBranchAsync(TMS.DomainEntities.Rider rider, CancellationToken ct)
     {
-        if (tenant.OrgBranchId is { } b && b != Guid.Empty) return b;
         return await db.ServiceLocations.AsNoTracking()
             .Where(l => l.OrgUnitId == rider.OrgUnitId)
             .Select(l => (Guid?)l.OrgBranchId)

@@ -14,7 +14,7 @@ namespace TMS.Api.Controllers;
 [ApiController]
 [Route("api/rental-payments")]
 public class RentalPaymentsController(
-    IEntityService<RentalPayment> service, IPaymentService payments, ITenantContext tenant) : ControllerBase
+    IEntityService<RentalPayment> service, IPaymentService payments, ITenantContextService tenantContextService) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<RentalPayment>>> GetAll(CancellationToken ct)
@@ -30,7 +30,7 @@ public class RentalPaymentsController(
     [HttpPost("{id:int}/record-cash")]
     public async Task<ActionResult<RentalPayment>> RecordCash(int id, CancellationToken ct)
     {
-        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("TMS.payments.record"))
+        if (tenantContextService.ForbiddenAccess("TMS.payments.record"))
             return Forbid();
         try { return Ok(await payments.RecordCashAsync(id, ct)); }
         catch (InvalidOperationException ex) { return Conflict(ex.Message); }

@@ -20,14 +20,14 @@ public interface IProjectService
     Task<List<object>> GetProjectGrid(string? search, CancellationToken ct = default);
 }
 
-public sealed class ProjectService(IAppDbContext db, ITenantContext tenant) : IProjectService
+public sealed class ProjectService(IAppDbContext db) : IProjectService
 {
     private DbSet<Project> Set => db.Set<Project>();
 
     public async Task<List<Project>> GetProjects(string? search, CancellationToken ct = default)
     {
         IQueryable<Project> query = Set.AsNoTracking()
-            .Where(p => p.OrgUnitId == tenant.OrgId!.Value && !p.IsDeleted)
+            .Where(p => !p.IsDeleted)
             .Include(p => p.Modules)
             .Include(p => p.Customer)
             .Include(p => p.Manager)
@@ -50,12 +50,10 @@ public sealed class ProjectService(IAppDbContext db, ITenantContext tenant) : IP
             .Include(p => p.ProjectType)
             .Include(p => p.Division)
             .Include(p => p.BillingType)
-            .FirstOrDefaultAsync(p => p.Id == id && p.OrgUnitId == tenant.OrgId!.Value && !p.IsDeleted, ct);
+            .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted, ct);
 
     public async Task<Project> CreateProject(Project project, CancellationToken ct = default)
     {
-        project.CreatedBy = tenant.UserId;
-        project.CreatedDate = DateTimeOffset.UtcNow;
         project.IsActive = true;
         project.IsDeleted = false;
 
@@ -66,7 +64,7 @@ public sealed class ProjectService(IAppDbContext db, ITenantContext tenant) : IP
 
     public async Task<Project> UpdateProject(Guid id, Project project, CancellationToken ct = default)
     {
-        var existing = await Set.FirstOrDefaultAsync(p => p.Id == id && p.OrgUnitId == tenant.OrgId!.Value && !p.IsDeleted, ct)
+        var existing = await Set.FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted, ct)
             ?? throw new KeyNotFoundException($"Project {id} not found.");
 
         existing.Name = project.Name;
@@ -93,8 +91,6 @@ public sealed class ProjectService(IAppDbContext db, ITenantContext tenant) : IP
         existing.ExternalVoucherRef = project.ExternalVoucherRef;
         existing.ExternalInvoiceId = project.ExternalInvoiceId;
         existing.ExternalPaymentRef = project.ExternalPaymentRef;
-        existing.ModifiedBy = tenant.UserId;
-        existing.ModifiedDate = DateTimeOffset.UtcNow;
 
         await db.SaveChangesAsync(ct);
         return existing;
@@ -102,11 +98,9 @@ public sealed class ProjectService(IAppDbContext db, ITenantContext tenant) : IP
 
     public async Task<bool> DeleteProject(Guid id, CancellationToken ct = default)
     {
-        var existing = await Set.FirstOrDefaultAsync(p => p.Id == id && p.OrgUnitId == tenant.OrgId!.Value && !p.IsDeleted, ct);
+        var existing = await Set.FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted, ct);
         if (existing is null) return false;
         existing.IsDeleted = true;
-        existing.ModifiedBy = tenant.UserId;
-        existing.ModifiedDate = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         return true;
     }

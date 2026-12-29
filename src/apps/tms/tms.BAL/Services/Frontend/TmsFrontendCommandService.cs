@@ -32,7 +32,6 @@ public interface ITmsFrontendCommandService
 
 public sealed class TmsFrontendCommandService(
     IAppDbContext db,
-    ITenantContext tenant,
     IInspectionService inspections,
     IEnricherAiClient aiClient) : ITmsFrontendCommandService
 {
@@ -45,7 +44,7 @@ public sealed class TmsFrontendCommandService(
 
         var vehicle = id.HasValue
             ? await db.Set<Vehicle>().FirstOrDefaultAsync(v => v.Id == id.Value && !v.IsDeleted, ct)
-            : new Vehicle { OrgUnitId = tenant.OrgId ?? Guid.Empty };
+            : new Vehicle { };
         if (vehicle is null) return RequestResponse.Fail("Vehicle not found.");
         var isNew = !id.HasValue;
 
@@ -88,7 +87,7 @@ public sealed class TmsFrontendCommandService(
 
         var driver = id.HasValue
             ? await db.Set<Driver>().FirstOrDefaultAsync(d => d.Id == id.Value && !d.IsDeleted, ct)
-            : new Driver { OrgUnitId = tenant.OrgId ?? Guid.Empty, Id = Guid.NewGuid() };
+            : new Driver { Id = Guid.NewGuid() };
         if (driver is null) return RequestResponse.Fail("Driver not found.");
         var isNew = !id.HasValue;
 
@@ -117,9 +116,7 @@ public sealed class TmsFrontendCommandService(
             driver.PlanId = req.PlanId > 0 ? req.PlanId : 0;
             if (driver.PlanId == 0)
             {
-                var orgId = tenant.OrgId ?? driver.OrgUnitId;
-                var defaultPlan = await db.Set<DriverPayoutPlan>().AsNoTracking()
-                    .FirstOrDefaultAsync(p => p.OrgUnitId == orgId && p.IsDefault && p.IsActive && !p.IsDeleted, ct);
+                var defaultPlan = await db.Set<DriverPayoutPlan>().AsNoTracking().FirstOrDefaultAsync(p => p.IsDefault && p.IsActive && !p.IsDeleted, ct);
                 driver.PlanId = defaultPlan?.Id
                     ?? throw new InvalidOperationException(
                         "No default driver payout plan exists for this org; create/seed a default plan before adding drivers.");
@@ -143,7 +140,7 @@ public sealed class TmsFrontendCommandService(
         var plan = id.HasValue
             ? await db.Set<DriverPayoutPlan>().Include(p => p.PlanHeads)
                 .FirstOrDefaultAsync(p => p.Id == id.Value && !p.IsDeleted, ct)
-            : new DriverPayoutPlan { OrgUnitId = tenant.OrgId ?? Guid.Empty };
+            : new DriverPayoutPlan { };
         if (plan is null) return RequestResponse.Fail("Plan not found.");
         var isNew = plan.Id == 0;
 
@@ -170,7 +167,7 @@ public sealed class TmsFrontendCommandService(
         var plan = id.HasValue
             ? await db.Set<VehiclePayoutPlan>().Include(p => p.PlanHeads)
                 .FirstOrDefaultAsync(p => p.Id == id.Value && !p.IsDeleted, ct)
-            : new VehiclePayoutPlan { OrgUnitId = tenant.OrgId ?? Guid.Empty };
+            : new VehiclePayoutPlan { };
         if (plan is null) return RequestResponse.Fail("Plan not found.");
         var isNew = plan.Id == 0;
 

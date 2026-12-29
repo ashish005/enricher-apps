@@ -24,7 +24,7 @@ namespace Shared.Infra.Services.Abstraction;
 /// Tenant context is centralized via <see cref="ITenantContextExtensions.WithSystemForTenantContextAsync"/>
 /// — entry-point level, run once per seed cycle.
 /// </summary>
-public sealed class SeedHelper(IAppDbContext db, ITenantContext tenantContext, ITimeZoneService clock, ISeedTenantService seederService, ILogger<SeedHelper> logger)
+public sealed class SeedHelper(IAppDbContext db, ITimeZoneService clock, ISeedTenantService seederService, ILogger<SeedHelper> logger)
 {
     /// <summary>
     /// Seeds a branch atomically.
@@ -39,58 +39,53 @@ public sealed class SeedHelper(IAppDbContext db, ITenantContext tenantContext, I
         if (req.OrgBranchId == Guid.Empty)
             throw new ArgumentException("OrgBranchId is required.", nameof(req));
 
-        // Operate as system-for-tenant so tenant query filters do not hide the branch
-        // and the app delegate's org-scoped queries resolve correctly.
-        await tenantContext.WithSystemForTenantContextAsync(req.OrgId, req.OrgBranchId, async ct =>
+        try
         {
+            await db.ExecuteStrategyAsync(async ct =>
+            {
+                var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.Id == req.OrgBranchId, ct)
+                    ?? throw new InvalidOperationException($"Branch {req.OrgBranchId} not found in org {req.OrgId}.");
+
+                branch.MarkSeedPending(clock.UtcNow);
+                await db.SaveChangesAsync(ct);
+
+                var request = new SeedTenantReq
+                {
+                    OrgId = req.OrgId,
+                    OrgBranchId = req.OrgBranchId,
+                    EnableDemo = req.ApplyDemoSeed,
+                    CountryCode = branch.CountryCode ?? "IN",
+                    CurrencyCode = "INR",
+                    TimeZoneId = branch.TimeZoneId ?? "Asia/Kolkata"
+                };
+                // App-supplied seeding — idempotent, inside the ambient transaction.
+                await seederService.SeedTenantAsync(request, ct);
+
+                branch.MarkSeeded(clock.UtcNow);
+                await db.SaveChangesAsync(ct);
+
+                logger.LogInformation("Branch {BranchId} seeded atomically (org {OrgId})", req.OrgBranchId, req.OrgId);
+            }, ct);
+        }
+        catch (Exception ex)
+        {
+            // Best-effort failure stamp so the worker retries on the next cycle.
             try
             {
-                await db.ExecuteStrategyAsync(async ct =>
+                var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.Id == req.OrgBranchId, ct);
+                if (branch is not null)
                 {
-                    var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.Id == req.OrgBranchId, ct)
-                        ?? throw new InvalidOperationException($"Branch {req.OrgBranchId} not found in org {req.OrgId}.");
-
-                    branch.MarkSeedPending(clock.UtcNow);
+                    branch.MarkSeedFailed(clock.UtcNow, TimeSpan.FromMinutes(2));
                     await db.SaveChangesAsync(ct);
-
-                    var request = new SeedTenantReq
-                    {
-                        OrgId = req.OrgId,
-                        OrgBranchId = req.OrgBranchId,
-                        EnableDemo = req.ApplyDemoSeed,
-                        CountryCode = branch.CountryCode ?? "IN",
-                        CurrencyCode = "INR",
-                        TimeZoneId = branch.TimeZoneId ?? "Asia/Kolkata"
-                    };
-                    // App-supplied seeding — idempotent, inside the ambient transaction.
-                    await seederService.SeedTenantAsync(request, ct);
-
-                    branch.MarkSeeded(clock.UtcNow);
-                    await db.SaveChangesAsync(ct);
-
-                    logger.LogInformation("Branch {BranchId} seeded atomically (org {OrgId})", req.OrgBranchId, req.OrgId);
-                }, ct);
+                }
             }
-            catch (Exception ex)
+            catch
             {
-                // Best-effort failure stamp so the worker retries on the next cycle.
-                try
-                {
-                    var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.Id == req.OrgBranchId, ct);
-                    if (branch is not null)
-                    {
-                        branch.MarkSeedFailed(clock.UtcNow, TimeSpan.FromMinutes(2));
-                        await db.SaveChangesAsync(ct);
-                    }
-                }
-                catch
-                {
-                    // Swallow stamp failures; the original exception is what matters.
-                }
-
-                logger.LogError(ex, "Seed failed for branch {BranchId} (org {OrgId})", req.OrgBranchId, req.OrgId);
-                throw;
+                // Swallow stamp failures; the original exception is what matters.
             }
-        }, ct);
+
+            logger.LogError(ex, "Seed failed for branch {BranchId} (org {OrgId})", req.OrgBranchId, req.OrgId);
+            throw;
+        }
     }
 }

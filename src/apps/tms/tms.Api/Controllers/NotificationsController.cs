@@ -13,15 +13,15 @@ namespace TMS.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/notifications")]
-public class NotificationsController(AppDbContext db, ITenantContext tenant) : ControllerBase
+public class NotificationsController(AppDbContext db) : ControllerBase
 {
     [HttpGet("me")]
     public async Task<ActionResult<List<Notification>>> GetMine(CancellationToken ct)
     {
-        var subject = tenant.ExternalSubject;
-        if (string.IsNullOrWhiteSpace(subject)) return Unauthorized("No subject in tenant context.");
+        // var subject = tenant.ExternalSubject;
+        // if (string.IsNullOrWhiteSpace(subject)) return Unauthorized("No subject in tenant context.");
         var mine = await db.Notifications.AsNoTracking()
-            .Where(n => n.RecipientKind == RecipientKind.EmployeeSubject && n.RecipientRef == subject && !n.IsDeleted)
+            .Where(n => n.RecipientKind == RecipientKind.EmployeeSubject && !n.IsDeleted)// && n.RecipientRef == subject
             .OrderByDescending(n => n.CreatedAt)
             .Take(100)
             .ToListAsync(ct);
@@ -31,10 +31,10 @@ public class NotificationsController(AppDbContext db, ITenantContext tenant) : C
     [HttpPost("me/{id:int}/read")]
     public async Task<IActionResult> MarkRead(int id, CancellationToken ct)
     {
-        var subject = tenant.ExternalSubject;
-        if (string.IsNullOrWhiteSpace(subject)) return Unauthorized("No subject in tenant context.");
+        // var subject = tenant.ExternalSubject;
+        // if (string.IsNullOrWhiteSpace(subject)) return Unauthorized("No subject in tenant context.");
         var notification = await db.Notifications.FirstOrDefaultAsync(
-            n => n.Id == id && n.RecipientKind == RecipientKind.EmployeeSubject && n.RecipientRef == subject, ct);
+            n => n.Id == id && n.RecipientKind == RecipientKind.EmployeeSubject, ct); //&& n.RecipientRef == subject
         if (notification is null) return NotFound();
         notification.IsRead = true;
         notification.ReadAt = DateTimeOffset.UtcNow;

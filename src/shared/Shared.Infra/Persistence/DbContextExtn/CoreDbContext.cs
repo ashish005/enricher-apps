@@ -53,10 +53,10 @@ public class CoreDbContext : DbCtx
     /// <summary>Whether this context is executing as a system context, resolved per query.</summary>
     public bool CurrentIsSystemContext => _tenantContext.IsSystemContext;
 
-    public CoreDbContext(DbContextOptions options, ITenantContext tenantContext, ILogger logger) : base(options)
+    public CoreDbContext(DbContextOptions options, ITenantContextService tenantContextService, ILogger logger) : base(options)
     {
         _logger = logger;
-        _tenantContext = tenantContext;
+        _tenantContext = tenantContextService.Context;
     }
 
     /// <summary>Schema owning this context's tables (e.g. "tms", "edu", "enricher").</summary>

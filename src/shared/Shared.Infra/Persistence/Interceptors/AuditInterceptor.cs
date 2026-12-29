@@ -65,7 +65,7 @@ public sealed class AuditInterceptor(ITenantContext tenantContext) : SaveChanges
         {
             if (orgId is not null && orgId != Guid.Empty)
                 orgAudit.OrgUnitId = orgId.Value;
-            else if (orgAudit.OrgUnitId == Guid.Empty)
+            else
                 throw new InvalidOperationException($"OrgId cannot be empty when creating {entry.Entity.GetType().Name}.");
         }
         // OrgBranchId for OrgBranchEntityAudit types
@@ -73,7 +73,7 @@ public sealed class AuditInterceptor(ITenantContext tenantContext) : SaveChanges
         {
             if (orgBranchId is not null && orgBranchId != Guid.Empty)
                 orgBranchAudit.OrgBranchId = orgBranchId.Value;
-            else if (orgBranchAudit.OrgBranchId == Guid.Empty)
+            else
                 throw new InvalidOperationException($"OrgBranchId cannot be empty when creating {entry.Entity.GetType().Name}.");
         }
     }

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Shared.Core;
 using HMS.BAL.Services;
 
 namespace Microsoft.Extensions.DependencyInjection;

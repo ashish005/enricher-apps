@@ -29,40 +29,39 @@ public interface ILookupService
 
 public partial class LookupService : CachedLookupService, ILookupService
 {
-    public LookupService(IAppDbContext db, IDistributedCache cache, ITenantContext tenantContext,
-        IConfiguration configuration, ILogger<LookupService> logger)
-        : base(db, cache, tenantContext, configuration, logger, "rms:lookup", 30)
+    public LookupService(IAppDbContext db, IDistributedCache cache, ITenantContextService tenantContextService, IConfiguration configuration, ILogger<LookupService> logger)
+        : base(db, cache, tenantContextService, configuration, logger, "rms:lookup", 30)
     {
     }
 
     public Task<List<ProjectType>> GetProjectTypes(CancellationToken ct = default) =>
         GetCachedListAsync("project-types", async c =>
-            await Db.Set<ProjectType>().Where(x => x.OrgUnitId == TenantContext.OrgId!.Value && x.IsActive && !x.IsDeleted)
+            await Db.Set<ProjectType>().Where(x => x.IsActive && !x.IsDeleted)
                 .OrderBy(x => x.Name).ToListAsync(c), ct);
 
     public Task<List<ProjectCategory>> GetProjectCategories(CancellationToken ct = default) =>
         GetCachedListAsync("project-categories", async c =>
-            await Db.Set<ProjectCategory>().Where(x => x.OrgUnitId == TenantContext.OrgId!.Value && x.IsActive && !x.IsDeleted)
+            await Db.Set<ProjectCategory>().Where(x => x.IsActive && !x.IsDeleted)
                 .OrderBy(x => x.Name).ToListAsync(c), ct);
 
     public Task<List<ProjectDivision>> GetProjectDivisions(CancellationToken ct = default) =>
         GetCachedListAsync("project-divisions", async c =>
-            await Db.Set<ProjectDivision>().Where(x => x.OrgUnitId == TenantContext.OrgId!.Value && x.IsActive && !x.IsDeleted)
+            await Db.Set<ProjectDivision>().Where(x => x.IsActive && !x.IsDeleted)
                 .OrderBy(x => x.Name).ToListAsync(c), ct);
 
     public Task<List<ProjectBillingType>> GetProjectBillingTypes(CancellationToken ct = default) =>
         GetCachedListAsync("project-billing-types", async c =>
-            await Db.Set<ProjectBillingType>().Where(x => x.OrgUnitId == TenantContext.OrgId!.Value && x.IsActive && !x.IsDeleted)
+            await Db.Set<ProjectBillingType>().Where(x => x.IsActive && !x.IsDeleted)
                 .OrderBy(x => x.Name).ToListAsync(c), ct);
 
     public Task<List<ProjectResourceType>> GetProjectResourceTypes(CancellationToken ct = default) =>
         GetCachedListAsync("project-resource-types", async c =>
-            await Db.Set<ProjectResourceType>().Where(x => x.OrgUnitId == TenantContext.OrgId!.Value && x.IsActive && !x.IsDeleted)
+            await Db.Set<ProjectResourceType>().Where(x => x.IsActive && !x.IsDeleted)
                 .OrderBy(x => x.Name).ToListAsync(c), ct);
 
     public Task<List<OrgWorkflow>> GetWorkflows(CancellationToken ct = default) =>
         GetCachedListAsync("workflows", async c =>
-            await Db.Set<OrgWorkflow>().Where(x => x.OrgUnitId == TenantContext.OrgId!.Value && x.IsActive && !x.IsDeleted)
+            await Db.Set<OrgWorkflow>().Where(x => x.IsActive && !x.IsDeleted)
                 .OrderBy(x => x.Name).ToListAsync(c), ct);
 
     public Task<List<OrgWorkflowPhase>> GetWorkflowPhases(int? workflowId = null, CancellationToken ct = default)
@@ -70,7 +69,7 @@ public partial class LookupService : CachedLookupService, ILookupService
         var key = $"workflow-phases:{workflowId ?? 0}";
         return GetCachedListAsync(key, async c =>
         {
-            var query = Db.Set<OrgWorkflowPhase>().Where(x => x.OrgUnitId == TenantContext.OrgId!.Value && x.IsActive && !x.IsDeleted);
+            var query = Db.Set<OrgWorkflowPhase>().Where(x => x.IsActive && !x.IsDeleted);
             if (workflowId.HasValue) query = query.Where(x => x.OrgWorkflowId == workflowId.Value);
             return await query.OrderBy(x => x.SortOrder).ToListAsync(c);
         }, ct);

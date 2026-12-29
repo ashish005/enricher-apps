@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra.EnricherAi;
+using Shared.Infra.Services;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.DomainEntities.Rental.Events;
@@ -56,7 +57,7 @@ public sealed class RentalAutomationService(
                     await db.SaveChangesAsync(ct);
                 }
 
-                await notifications.CreateOncePerDayAsync(branch.OrgUnitIdRef, branch.OrgBranchIdRef, branch.TimeZoneId,
+                await notifications.CreateOncePerDayAsync(branch.TimeZoneId,
                     await RenterRecipient.KindAsync(db, agreement.RenterId, ct), agreement.RenterId.ToString(), NotificationType.AgreementOverdue,
                     $"Agreement {agreement.AgreementRef} overdue",
                     $"Agreement {agreement.AgreementRef} expired on {expiryDate:yyyy-MM-dd}.", ct);
@@ -87,7 +88,7 @@ public sealed class RentalAutomationService(
                     await RequestFinanceDocumentAsync(payment, agreement, key, ct);
                 }
 
-                await notifications.CreateOncePerDayAsync(branch.OrgUnitIdRef, branch.OrgBranchIdRef, branch.TimeZoneId,
+                await notifications.CreateOncePerDayAsync(branch.TimeZoneId,
                     await RenterRecipient.KindAsync(db, agreement.RenterId, ct), agreement.RenterId.ToString(), NotificationType.LateFeeAccrued,
                     $"Late fee accruing {agreement.AgreementRef}",
                     $"Daily late fees are accruing on agreement {agreement.AgreementRef}.", ct);
@@ -237,7 +238,7 @@ public sealed class RentalAutomationService(
                     RefundAmount = refundAmount,
                     CurrencyCode = agreement.CurrencyCode,
                 });
-                await notifications.CreateAsync(branch.OrgUnitIdRef, branch.OrgBranchIdRef,
+                await notifications.CreateAsync(
                     await RenterRecipient.KindAsync(db, agreement.RenterId, ct),
                     agreement.RenterId.ToString(), NotificationType.DepositRefund,
                     $"Deposit refund {agreement.AgreementRef}",

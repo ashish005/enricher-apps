@@ -12,7 +12,6 @@ namespace RMS.BAL.Services;
 
 public sealed partial class SeedTenantService(
     IAppDbContext db,
-    ITenantContext tenantContext,
     ICatalogSeeder catalogSeeder,
     ITimeZoneService clock,
     ILogger<SeedTenantService> logger,
@@ -21,10 +20,6 @@ public sealed partial class SeedTenantService(
     public async Task SeedTenantAsync(SeedTenantReq request, CancellationToken ct = default)
     {
         logger.LogInformation("RMS seed started for org {OrgId} branch {BranchId}", request.OrgId, request.OrgBranchId);
-
-        // Set tenant context so AuditInterceptor populates OrgUnitId/OrgBranchId automatically.
-        if (!tenantContext.IsInitialized)
-            tenantContext.SetSystemForTenantContext(request.OrgId, request.OrgBranchId);
 
         var orgId = request.OrgId;
         var branchId = request.OrgBranchId;

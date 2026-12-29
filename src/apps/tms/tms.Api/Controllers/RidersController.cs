@@ -16,13 +16,13 @@ namespace TMS.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/riders")]
-public class RidersController(AppDbContext db, ITenantContext tenant) : ControllerBase
+public class RidersController(AppDbContext db, ITenantContextService tenantContextService) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<object>> GetAll(
         [FromQuery] string? search, CancellationToken ct)
     {
-        if (tenant.Permissions.Count > 0 && !tenant.HasPermission("TMS.riders.read"))
+        if (tenantContextService.ForbiddenAccess("TMS.riders.read"))
             return Forbid();
 
         var query = db.Riders.AsNoTracking()

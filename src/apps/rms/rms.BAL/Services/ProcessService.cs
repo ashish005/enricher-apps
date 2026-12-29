@@ -21,24 +21,22 @@ public interface IProcessService
     Task<bool> CompleteProcess(int id, CancellationToken ct = default);
 }
 
-public sealed class ProcessService(IAppDbContext db, ITenantContext tenant) : IProcessService
+public sealed class ProcessService(IAppDbContext db) : IProcessService
 {
     private DbSet<ProjectProcess> Set => db.Set<ProjectProcess>();
 
     public async Task<List<ProjectProcess>> GetProcesses(Guid moduleId, CancellationToken ct = default) =>
         await Set.AsNoTracking()
-            .Where(p => p.ModuleId == moduleId && p.OrgUnitId == tenant.OrgId!.Value && !p.IsDeleted)
+            .Where(p => p.ModuleId == moduleId && !p.IsDeleted)
             .OrderBy(p => p.SortOrder ?? 0).ToListAsync(ct);
 
     public async Task<ProjectProcess?> GetProcess(int id, CancellationToken ct = default) =>
         await Set.AsNoTracking()
             .Include(p => p.Tasks).Include(p => p.Children).Include(p => p.EmployeeUser)
-            .FirstOrDefaultAsync(p => p.Id == id && p.OrgUnitId == tenant.OrgId!.Value && !p.IsDeleted, ct);
+            .FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted, ct);
 
     public async Task<ProjectProcess> CreateProcess(ProjectProcess process, CancellationToken ct = default)
     {
-        process.CreatedBy = tenant.UserId;
-        process.CreatedDate = DateTimeOffset.UtcNow;
         process.IsActive = true;
         process.IsDeleted = false;
         Set.Add(process);
@@ -48,7 +46,7 @@ public sealed class ProcessService(IAppDbContext db, ITenantContext tenant) : IP
 
     public async Task<ProjectProcess> UpdateProcess(int id, ProjectProcess process, CancellationToken ct = default)
     {
-        var existing = await Set.FirstOrDefaultAsync(p => p.Id == id && p.OrgUnitId == tenant.OrgId!.Value && !p.IsDeleted, ct)
+        var existing = await Set.FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted, ct)
             ?? throw new KeyNotFoundException($"Process {id} not found.");
         existing.Name = process.Name;
         existing.Description = process.Description;
@@ -58,41 +56,33 @@ public sealed class ProcessService(IAppDbContext db, ITenantContext tenant) : IP
         existing.SortOrder = process.SortOrder;
         existing.EmployeeUserId = process.EmployeeUserId;
         existing.OrgWorkflowPhaseId = process.OrgWorkflowPhaseId;
-        existing.ModifiedBy = tenant.UserId;
-        existing.ModifiedDate = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         return existing;
     }
 
     public async Task<bool> DeleteProcess(int id, CancellationToken ct = default)
     {
-        var existing = await Set.FirstOrDefaultAsync(p => p.Id == id && p.OrgUnitId == tenant.OrgId!.Value && !p.IsDeleted, ct);
+        var existing = await Set.FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted, ct);
         if (existing is null) return false;
         existing.IsDeleted = true;
-        existing.ModifiedBy = tenant.UserId;
-        existing.ModifiedDate = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         return true;
     }
 
     public async Task<bool> StartProcess(int id, CancellationToken ct = default)
     {
-        var existing = await Set.FirstOrDefaultAsync(p => p.Id == id && p.OrgUnitId == tenant.OrgId!.Value && !p.IsDeleted, ct);
+        var existing = await Set.FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted, ct);
         if (existing is null) return false;
         existing.ProcessStartDate ??= DateTime.UtcNow;
-        existing.ModifiedBy = tenant.UserId;
-        existing.ModifiedDate = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         return true;
     }
 
     public async Task<bool> CompleteProcess(int id, CancellationToken ct = default)
     {
-        var existing = await Set.FirstOrDefaultAsync(p => p.Id == id && p.OrgUnitId == tenant.OrgId!.Value && !p.IsDeleted, ct);
+        var existing = await Set.FirstOrDefaultAsync(p => p.Id == id && !p.IsDeleted, ct);
         if (existing is null) return false;
         existing.ProcessEndDate ??= DateTime.UtcNow;
-        existing.ModifiedBy = tenant.UserId;
-        existing.ModifiedDate = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         return true;
     }
