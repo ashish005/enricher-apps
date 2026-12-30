@@ -5,9 +5,6 @@ namespace Shared.Infra;
 
 public interface ITenantContextService
 {
-    //ITenantContext Context { get; }
-    string ExternalSubject { get; }
-    string UserId { get; }
     bool ForbiddenAccess(string permission);
     Task InitializeIdentityUser(Identity identity, CancellationToken ct);
     Task InitializeEnvelopeAsync(MessageEnvelopeBase envelope, CancellationToken ct);
@@ -17,13 +14,13 @@ public interface ITenantContextService
     void Clear();
 }
 
-public sealed class TenantContextService(ITenantContext context) : ITenantContextService
+public sealed class TenantContextService : ITenantContextService
 {
-    private ITenantContext Context => context;
-    public string ExternalSubject => context.ExternalSubject;
-    public Guid UserId => context.UserId;
+    private readonly ITenantContext _context;
+    internal TenantContextService(ITenantContext context) { _context = context; }
 
-    public bool ForbiddenAccess(string permission) => context.Permissions.Count > 0 && !context.HasPermission(permission);
+    public bool ForbiddenAccess(string permission) => _context.Permissions.Count > 0 && !_context.HasPermission(permission);
+
     private async Task<OrgBranch> GetOrgBranch(Guid orgIdRef, Guid branchIdRef, CancellationToken ct = default)
     {
         var branch = await db.Set<OrgBranch>().AsNoTracking().SingleOrDefaultAsync(b => b.OrgUnitIdRef == orgIdRef && b.OrgBranchIdRef == branchIdRef && !b.IsDeleted, ct);
@@ -39,22 +36,36 @@ public sealed class TenantContextService(ITenantContext context) : ITenantContex
     {
         var branch = await GetOrgBranch(identity.OrgId.Value, identity.OrgBranchId, ct);
 
-        context.SetTenantContext(branch.OrgUnitIdRef, branch.OrgBranchIdRef);
+        context.SetApiTenantContext(branch.OrgUnitIdRef, branch.OrgBranchIdRef, identity.UserId, identity.ExternalSubject, identity.RoleIds, identity.Permissions);
         context.SetLocationContext(branch.CountryCode, branch.TimeZoneId);
-        context.SetIdentityContext(identity.UserId, identity.ExternalSubject, identity.RoleIds, identity.Permissions);
     }
 
     public async Task InitializeEnvelopeAsync(MessageEnvelopeBase envelope, CancellationToken ct)
     {
+        // Already initialized (e.g. API intake inside a request): only allow the same tenant.
+        if (_context.IsInitialized)
+        {
+            if (
+                _context.OrgId != envelope.OrgUnitId ||
+                (envelope.OrgBranchId != Guid.Empty && _context.OrgBranchId != envelope.OrgBranchId)
+            )
+                throw SecurityErrors.TenantAccessDenied();
+            return;
+        }
+
         if (envelope.ActorType == MessageActorType.System)
         {
             if (envelope.UserId is { } userId && userId != RoboUser.UserId)
                 throw SecurityErrors.InvalidSystemUser();
+
+            tenantContextService.InitializeForSystemTenant(envelope.OrgUnitId, envelope.OrgBranchId);
         }
         else
         {
             if (envelope.UserId is not { } userId || userId == Guid.Empty)
                 throw SecurityErrors.UserNotFound();
+
+            context.SetApiTenantContext(envelope.OrgUnitId, envelope.OrgBranchId, userId, userId.ToString(), new HashSet<Guid>(), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
         }
 
 
@@ -63,9 +74,7 @@ public sealed class TenantContextService(ITenantContext context) : ITenantContex
         if (null == branch)
             throw SecurityErrors.InvalidBranch();
 
-        context.SetSystemForTenantContext(branch.OrgUnitIdRef, branch.OrgBranchIdRef);
         context.SetLocationContext(branch.CountryCode, branch.TimeZoneId);
-        context.SetIdentityContext(userId, userId.ToString(), new HashSet<Guid>(), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
     }
 
     public void InitializeForSystemTenant(Guid orgId, Guid orgBranchId)
@@ -79,18 +88,14 @@ public sealed class TenantContextService(ITenantContext context) : ITenantContex
         context.SetSystemContext();
     }
 
-    /// <summary>
-    /// Clears any existing tenant context and configures system context for the
-    /// given branch, resolving country/timezone from the branch row.
-    /// </summary>
     public void SetWorkerBranchContext(OrgBranch branch)
     {
-        context.SetSystemForTenantContext(branch.OrgUnitIdRef, branch.OrgBranchIdRef);
-        context.SetLocationContext(branch.CountryCode, branch.TimeZoneId);
+        _context.SetSystemForTenantContext(branch.OrgUnitIdRef, branch.OrgBranchIdRef);
+        _context.SetLocationContext(branch.CountryCode, branch.TimeZoneId);
     }
 
     public void Clear()
     {
-        context.Clear();
+        _context.Clear();
     }
 }

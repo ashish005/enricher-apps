@@ -32,7 +32,7 @@ public abstract class CachedLookupService
     protected CachedLookupService(
         IAppDbContext db,
         IDistributedCache cache,
-        ITenantContextService tenantContextService,
+        ITenantContext tenantContext,
         IConfiguration configuration,
         ILogger logger,
         string cachePrefix = DefaultCachePrefix,
@@ -40,7 +40,7 @@ public abstract class CachedLookupService
     {
         Db = db;
         Cache = cache;
-        TenantContext = tenantContextService.Context;
+        TenantContext = tenantContext;
         Configuration = configuration;
         Logger = logger;
         CachePrefix = cachePrefix;
@@ -53,7 +53,7 @@ public abstract class CachedLookupService
     protected string Key(string type) => $"{CachePrefix}:{type}:{TenantContext.OrgId:N}";
 
     /// <summary>Builds an org+branch-scoped cache key: {prefix}:{type}:{orgId}:{branchId}.</summary>
-    protected string BranchKey(string type) => $"{CachePrefix}:{type}:{TenantContext.OrgId ?? Guid.Empty:N}:{TenantContext.OrgBranchId ?? Guid.Empty:N}";
+    protected string BranchKey(string type) => $"{CachePrefix}:{type}:{TenantContext.OrgId:N}:{TenantContext.OrgBranchId:N}";
 
     /// <summary>Cached list retrieval with per-org key.</summary>
     protected async Task<List<T>> GetCachedListAsync<T>(string type, Func<CancellationToken, Task<List<T>>> factory, CancellationToken ct)

@@ -46,7 +46,7 @@ public sealed class TenantResolutionMiddleware
 
         if (SkippedPaths.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase))
             || context.User?.Identity?.IsAuthenticated != true
-            )//|| tenantContextService.Context.IsInitialized
+            )//|| tenantContextService.IsInitialized
         {
             await _next(context);
             return;

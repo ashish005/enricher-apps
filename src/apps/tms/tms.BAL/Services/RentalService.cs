@@ -48,13 +48,13 @@ public interface IRentalService
     Task<RentalDamage> WaiveDamageAsync(int damageId, CancellationToken ct = default);
 }
 
-public sealed class RentalService(AppDbContext db, ITenantContext tenant, IPaymentService payments, INotificationService notifications) : IRentalService
+public sealed class RentalService(AppDbContext db, ITenantContextService tenant, IPaymentService payments, INotificationService notifications) : IRentalService
 {
     public async Task<RentalAgreement> CreateAgreementAsync(CreateAgreementRequest request, CancellationToken ct = default)
     {
         var renterId = request.RenterId ?? request.CustomerId
             ?? throw new InvalidOperationException("RenterId or CustomerId is required.");
-        var branchId = tenant.OrgBranchId;
+        //Guid? branchId = tenant.OrgBranchId;
         if (request.RenterId is { } riderId)
             _ = await db.Riders.FirstOrDefaultAsync(r => r.Id == riderId, ct)
                 ?? throw new InvalidOperationException($"Rider {riderId} not found.");
@@ -70,7 +70,7 @@ public sealed class RentalService(AppDbContext db, ITenantContext tenant, IPayme
         {
             var location = await db.ServiceLocations.AsNoTracking().FirstOrDefaultAsync(l => l.Id == pickupId, ct)
                 ?? throw new InvalidOperationException($"Pickup location {pickupId} not found.");
-            branchId ??= location.OrgBranchId;
+            //branchId ??= location.OrgBranchId;
         }
         if (request.DropoffLocationId is { } dropoffId)
             _ = await db.ServiceLocations.FirstOrDefaultAsync(l => l.Id == dropoffId, ct)
@@ -78,8 +78,8 @@ public sealed class RentalService(AppDbContext db, ITenantContext tenant, IPayme
         if (request.AllottedVehicleId is { } vehicleId)
             _ = await db.RentalVehicles.FirstOrDefaultAsync(v => v.Id == vehicleId, ct)
                 ?? throw new InvalidOperationException($"Rental vehicle {vehicleId} not found.");
-        if (branchId is null || branchId.Value == Guid.Empty)
-            throw new InvalidOperationException("Agreement branch cannot be resolved (user branch context or pickup location required).");
+        // if (branchId is null || branchId.Value == Guid.Empty)
+        //     throw new InvalidOperationException("Agreement branch cannot be resolved (user branch context or pickup location required).");
 
         var isLease = plan.PlanType == RentalPlanType.Lease;
         var agreement = new RentalAgreement

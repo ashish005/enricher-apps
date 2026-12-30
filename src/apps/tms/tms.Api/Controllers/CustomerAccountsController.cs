@@ -72,8 +72,6 @@ public class CustomerAccountsController(AppDbContext db, ITenantContextService t
         var location = await db.ServiceLocations.AsNoTracking()
             .FirstOrDefaultAsync(l => l.Id == request.ServiceLocationId && l.IsActive && !l.IsDeleted, ct);
         if (location is null) return NotFound($"Service location {request.ServiceLocationId} not found.");
-        if (location.OrgUnitId != orgId)
-            return Conflict("The selected location belongs to a different org than your account.");
 
         var customer = new Customer
         {

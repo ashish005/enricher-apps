@@ -3,7 +3,7 @@ using System.Security;
 using System.Security.Claims;
 namespace Shared.Infra;
 
-internal interface ITenantContext
+public interface ITenantContext
 {
     bool IsInitialized { get; }
     bool IsAuthenticated { get; }
@@ -24,14 +24,11 @@ internal interface ITenantContext
     void SetSystemContext();
     void SetLocationContext(string? countryCode, string? timeZoneId);
 
-
-    void SetTenantContext(Guid orgId, Guid orgBranchId);
-    void SetIdentityContext(Guid userId, string externalSubject, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions);
-
+    void SetApiTenantContext(Guid orgId, Guid orgBranchId, Guid userId, string externalSubject, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions);
     void Clear();
 }
 
-internal sealed class TenantContext : ITenantContext
+public sealed class TenantContext : ITenantContext
 {
     private readonly HashSet<string> _permissions = new(StringComparer.OrdinalIgnoreCase);
     private HashSet<Guid> _roleIds = [];
@@ -61,26 +58,13 @@ internal sealed class TenantContext : ITenantContext
         return _permissions.Contains(permission);
     }
 
-    public void SetIdentityContext(Guid userId, string externalSubject, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions)
-    {
-        if (userId == Guid.Empty)
-        {
-            throw SecurityErrors.UserNotFound();
-        }
-
-        ArgumentException.ThrowIfNullOrWhiteSpace(externalSubject);
-        ArgumentNullException.ThrowIfNull(roleIds);
-        ArgumentNullException.ThrowIfNull(permissions);
-        SetUserContext(userId, externalSubject, roleIds, permissions);
-    }
-
     public void SetLocationContext(string? countryCode, string? timeZoneId)
     {
         CountryCode = countryCode;
         TimeZoneId = timeZoneId;
     }
 
-    public void SetTenantContext(Guid orgId, Guid orgBranchId)//, Guid systemUserId
+    public void SetApiTenantContext(Guid orgId, Guid orgBranchId, Guid userId, string externalSubject, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions)//, Guid systemUserId
     {
         if (_initialized)
         {
@@ -89,13 +73,22 @@ internal sealed class TenantContext : ITenantContext
 
         ValidateTenant(orgId, orgBranchId);
 
+        if (userId == Guid.Empty)
+        {
+            throw SecurityErrors.UserNotFound();
+        }
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(externalSubject);
+        ArgumentNullException.ThrowIfNull(roleIds);
+        ArgumentNullException.ThrowIfNull(permissions);
+
         IsAuthenticated = true;
         IsSystemContext = false;
 
         OrgId = orgId;
         OrgBranchId = orgBranchId;
 
-        SetUserContext(null, null, new HashSet<Guid>(), new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+        SetUserContext(userId, externalSubject, roleIds, permissions);
         SetLocationContext(null, null);
 
         _initialized = true;

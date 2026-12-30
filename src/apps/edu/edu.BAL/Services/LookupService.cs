@@ -25,9 +25,8 @@ public interface ILookupService
 
 public partial class LookupService : CachedLookupService, ILookupService
 {
-    public LookupService(IAppDbContext db, IDistributedCache cache, ITenantContextService tenantContextService,
-        IConfiguration configuration, ILogger<LookupService> logger)
-        : base(db, cache, tenantContextService, configuration, logger, "edu:lookup", 30)
+    public LookupService(IAppDbContext db, IDistributedCache cache, ITenantContext tenantContext, IConfiguration configuration, ILogger<LookupService> logger)
+        : base(db, cache, tenantContext, configuration, logger, "edu:lookup", 30)
     {
     }
 
