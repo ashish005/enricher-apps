@@ -36,7 +36,6 @@ namespace Microsoft.Extensions.DependencyInjection
                 services.AddSingleton<IModelCacheKeyFactory, TenantModelCacheKeyFactory>();
 
                 services.AddScoped<ITenantContext, TenantContext>();
-                services.AddScoped<ITenantContextService, TenantContextService>();
                 // Domain-event → outbox interceptor (runs inside SaveChanges so events are
                 // persisted atomically with the state change).
                 services.AddScoped<AuditInterceptor>();

@@ -3,11 +3,9 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
 using System.Data.Common;
 using Microsoft.EntityFrameworkCore.Storage;
-
-using Shared.Infra.Persistence.DbContext;
-namespace Shared.Infra.Persistence.DbContext;
-
 using Microsoft.EntityFrameworkCore.Metadata;
+
+namespace Shared.Infra.Persistence.DbContext;
 
 public interface IAppDbContext
 {

@@ -2,7 +2,7 @@ using Shared.Core;
 using Shared.Infra.Persistence.DbContext;
 using Microsoft.EntityFrameworkCore;
 
-namespace Shared.Infra;
+namespace Shared.BAL;
 
 public interface ITenantContextService
 {
