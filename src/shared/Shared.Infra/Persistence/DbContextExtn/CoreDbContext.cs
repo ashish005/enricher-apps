@@ -35,6 +35,24 @@ public class CoreDbContext : DbCtx
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<AutomationJob> AutomationJobs => Set<AutomationJob>();
 
+    // <summary>
+    /// Exposes the tenant context for the model cache key factory.
+    /// Not intended for direct use in application code.
+    /// </summary>
+    public ITenantContext TenantContextAccessor => _tenantContext;
+
+    /// <summary>Whether a tenant context has been initialized on this context instance.</summary>
+    public bool IsTenantInitialized => _tenantContext.IsInitialized;
+
+    /// <summary>Current org unit id, resolved per query from the tenant context.</summary>
+    public Guid CurrentOrgUnitId => _tenantContext.OrgId ?? Guid.Empty;
+
+    /// <summary>Current org branch id, resolved per query from the tenant context.</summary>
+    public Guid CurrentOrgBranchId => _tenantContext.OrgBranchId ?? Guid.Empty;
+
+    /// <summary>Whether this context is executing as a system context, resolved per query.</summary>
+    public bool CurrentIsSystemContext => _tenantContext.IsSystemContext;
+
     public CoreDbContext(DbContextOptions options, ITenantContext tenantContext, ILogger logger) : base(options)
     {
         _logger = logger;

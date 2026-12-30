@@ -5,8 +5,9 @@ using Microsoft.Extensions.Options;
 using Shared.Core;
 using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Services;
+using Shared.Infra.Messaging;
 
-namespace Shared.Infra.Messaging;
+namespace Shared.BAL;
 
 public enum InboxProcessingResult
 {
@@ -29,26 +30,14 @@ public interface IInboxProcessor
 {
     /// <summary>Non-generic core — used when the payload type is only known at runtime
     /// (e.g. outbox rows). The envelope must be a <see cref="MessageEnvelopeBase"/>.</summary>
-    Task<InboxProcessingResult> ProcessAsync(
-        MessageEnvelopeBase envelope,
-        string consumerName,
-        Func<CancellationToken, Task> handler,
-        int? maxAttempts = null,
-        CancellationToken ct = default);
-
-    Task<InboxProcessingResult> ProcessAsync<T>(
-        MessageEnvelope<T> envelope,
-        string consumerName,
-        Func<CancellationToken, Task> handler,
-        int? maxAttempts = null,
-        CancellationToken ct = default);
+    Task<InboxProcessingResult> ProcessAsync(MessageEnvelopeBase envelope, string consumerName, Func<CancellationToken, Task> handler, int? maxAttempts = null, CancellationToken ct = default);
+    Task<InboxProcessingResult> ProcessAsync<T>(MessageEnvelope<T> envelope, string consumerName, Func<CancellationToken, Task> handler, int? maxAttempts = null, CancellationToken ct = default);
 }
 
 public sealed class InboxProcessor(
     IInboxStore inboxStore,
     IAppDbContext db,
-    ITenantContext tenantContext,
-    IMessageSecurityContextBuilder securityContextBuilder,
+    IMessageSecurityContextBuilder messageSecurityContextBuilder,
     ITimeZoneService timeService,
     IOptions<MessagingOptions> options,
     IServiceScopeFactory scopeFactory,
@@ -59,20 +48,8 @@ public sealed class InboxProcessor(
     private string LeaseId => options.Value.InstanceId
         ?? $"{Environment.MachineName}:{Environment.ProcessId}";
 
-    public Task<InboxProcessingResult> ProcessAsync<T>(
-        MessageEnvelope<T> envelope,
-        string consumerName,
-        Func<CancellationToken, Task> handler,
-        int? maxAttempts = null,
-        CancellationToken ct = default)
-        => ProcessAsync((MessageEnvelopeBase)envelope, consumerName, handler, maxAttempts, ct);
-
-    public async Task<InboxProcessingResult> ProcessAsync(
-        MessageEnvelopeBase envelope,
-        string consumerName,
-        Func<CancellationToken, Task> handler,
-        int? maxAttempts = null,
-        CancellationToken ct = default)
+    public Task<InboxProcessingResult> ProcessAsync<T>(MessageEnvelope<T> envelope, string consumerName, Func<CancellationToken, Task> handler, int? maxAttempts = null, CancellationToken ct = default) => ProcessAsync((MessageEnvelopeBase)envelope, consumerName, handler, maxAttempts, ct);
+    public async Task<InboxProcessingResult> ProcessAsync(MessageEnvelopeBase envelope, string consumerName, Func<CancellationToken, Task> handler, int? maxAttempts = null, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         ArgumentException.ThrowIfNullOrWhiteSpace(consumerName);
@@ -82,18 +59,17 @@ public sealed class InboxProcessor(
 
         // Only tear down a context we initialized ourselves — an API request's
         // tenant context must survive message processing.
-        var initializedByUs = !tenantContext.IsInitialized;
+        var initializedByUs = !tenantContextService.IsInitialized;
 
         try
         {
-            await securityContextBuilder.InitializeAsync(envelope, ct);
+            await messageSecurityContextBuilder.InitializeAsync(envelope, ct);
         }
         catch (AppSecurityException ex)
         {
             // Permanent rejection (bad tenant/branch/actor) — retrying can never
             // succeed, so report Rejected and let the caller acknowledge the message.
-            logger.LogWarning("Message {MessageId} rejected by security validation for {Consumer}: {Error}",
-                envelope.MessageId, consumerName, ex.Message);
+            logger.LogWarning("Message {MessageId} rejected by security validation for {Consumer}: {Error}", envelope.MessageId, consumerName, ex.Message);
             return InboxProcessingResult.Rejected;
         }
 
@@ -153,7 +129,7 @@ public sealed class InboxProcessor(
             try { await renewal; } catch { /* renewal already logged its own failures */ }
 
             if (initializedByUs)
-                tenantContext.Clear();
+                tenantContextService.Clear();
         }
     }
 

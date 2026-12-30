@@ -1,4 +1,5 @@
 using Shared.Core;
+using Shared.Infra;
 using Shared.Infra.Persistence.DbContext;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,8 +7,9 @@ namespace Shared.BAL;
 
 public interface ITenantContextService
 {
+    bool IsInitialized { get; }
     bool ForbiddenAccess(string permission);
-    Task InitializeIdentityUser(Identity identity, CancellationToken ct);
+    Task InitializeIdentityUser(TenantIdentity identity, CancellationToken ct);
     Task InitializeEnvelopeAsync(MessageEnvelopeBase envelope, CancellationToken ct);
     Task InitializeForSystemTenantAsync(Guid orgId, Guid orgBranchId, CancellationToken ct = default);
     void InitializeForSystem();
@@ -17,7 +19,8 @@ public interface ITenantContextService
 
 public sealed class TenantContextService(IAppDbContext db, ITenantContext context) : ITenantContextService
 {
-    public bool ForbiddenAccess(string permission) => !_context.HasPermission(permission) || !_context.IsInitialized;
+    public bool IsInitialized => context.IsInitialized;
+    public bool ForbiddenAccess(string permission) => !_context.HasPermission(permission) || !context.IsInitialized;
 
     private async Task<OrgBranch> GetOrgBranch(Guid orgIdRef, Guid branchIdRef, CancellationToken ct = default)
     {
@@ -30,7 +33,7 @@ public sealed class TenantContextService(IAppDbContext db, ITenantContext contex
         return branch;
     }
 
-    public async Task InitializeIdentityUser(Identity identity, CancellationToken ct)
+    public async Task InitializeIdentityUser(TenantIdentity identity, CancellationToken ct)
     {
         var branch = await GetOrgBranch(identity.OrgId.Value, identity.OrgBranchId, ct);
 
@@ -40,17 +43,6 @@ public sealed class TenantContextService(IAppDbContext db, ITenantContext contex
 
     public async Task InitializeEnvelopeAsync(MessageEnvelopeBase envelope, CancellationToken ct)
     {
-        // Already initialized (e.g. API intake inside a request): only allow the same tenant.
-        if (_context.IsInitialized)
-        {
-            if (
-                _context.OrgId != envelope.OrgUnitId ||
-                (envelope.OrgBranchId != Guid.Empty && _context.OrgBranchId != envelope.OrgBranchId)
-            )
-                throw SecurityErrors.TenantAccessDenied();
-            return;
-        }
-
         if (envelope.ActorType == MessageActorType.System)
         {
             if (envelope.UserId is { } userId && userId != RoboUser.UserId)

@@ -38,10 +38,9 @@ public static partial class DependencyInjection
         services.AddSingleton(messaging);
 
         services.AddScoped<IMessageRouteResolver, DatabaseMessageRouteResolver>();
-        services.AddScoped<IMessageSecurityContextBuilder, MessageSecurityContextBuilder>();
         services.AddScoped<IInboxStore, InboxStore>();
         services.AddScoped<IOutboxStore, OutboxStore>();
-        services.AddScoped<IInboxProcessor, InboxProcessor>();
+
         services.AddScoped<IMessagePublisher, OutboxMessagePublisher>();
 
         // In-process bus — always available, selected only by explicit routes.

@@ -32,8 +32,7 @@ public sealed class MessageConsumerProcessor(
     private readonly MessageConsumerRegistration _registration = registration;
     private readonly IReadOnlyList<IMessageConsumerProvider> _providers = providers.ToList();
     private readonly IReadOnlyDictionary<string, MessageHandlerRegistration> _handlers =
-        handlers.GroupBy(h => h.PayloadTypeName, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+        handlers.GroupBy(h => h.PayloadTypeName, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
     private readonly ILogger<MessageConsumerProcessor> _logger = logger;
     private readonly IOptionsSnapshot<MessageConsumerOptions> _optionsSnapshot = optionsSnapshot;
 
@@ -160,8 +159,7 @@ public sealed class MessageConsumerProcessor(
         if (_provider is null || _enumerator is null)
         {
             // Provider not available — will retry with backoff
-            throw new InvalidOperationException(
-                $"Message consumer '{_registration.ConsumerName}' has no provider available for {_currentProvider}");
+            throw new InvalidOperationException($"Message consumer '{_registration.ConsumerName}' has no provider available for {_currentProvider}");
         }
 
         bool hasNext;
