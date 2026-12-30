@@ -23,6 +23,6 @@ public class EduDesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbCo
             b.MigrationsAssembly("edu.Migrations");
             b.MigrationsHistoryTable("__MigrationsHistory", "edu");
         });
-        return new AppDbContext(optionsBuilder.Options, new TenantContextService(new TenantContext()), logger);
+        return new AppDbContext(optionsBuilder.Options, new TenantContext(), logger);
     }
 }

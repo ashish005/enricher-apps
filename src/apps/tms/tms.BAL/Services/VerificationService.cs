@@ -23,7 +23,7 @@ public interface IVerificationService
     Task<RenterIdentityVerification> SetBackgroundCheckAsync(Guid riderId, bool done, CancellationToken ct = default);
 }
 
-public sealed class VerificationService(AppDbContext db, ITenantContextService tenantContextService, INotificationService notifications)
+public sealed class VerificationService(AppDbContext db, ITenantContext tenantContext, INotificationService notifications)
     : IVerificationService
 {
     public async Task<RenterIdentityVerification?> GetForRiderAsync(Guid riderId, CancellationToken ct = default)
@@ -41,7 +41,7 @@ public sealed class VerificationService(AppDbContext db, ITenantContextService t
     {
         var document = await LoadDocumentAsync(documentId, ct);
         document.Status = VerificationDocumentStatus.Verified;
-        document.VerifiedBy = tenantContextService.ExternalSubject;
+        document.VerifiedBy = tenantContext.ExternalSubject;
         document.VerifiedAt = DateTimeOffset.UtcNow;
         document.RejectionReason = null;
         await db.SaveChangesAsync(ct);
@@ -56,7 +56,7 @@ public sealed class VerificationService(AppDbContext db, ITenantContextService t
         var document = await LoadDocumentAsync(documentId, ct);
         document.Status = VerificationDocumentStatus.Rejected;
         document.RejectionReason = reason;
-        document.VerifiedBy = tenantContextService.ExternalSubject;
+        document.VerifiedBy = tenantContext.ExternalSubject;
         document.VerifiedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(ct);
         await RecomputeAsync(document, ct);

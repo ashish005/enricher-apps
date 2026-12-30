@@ -1,5 +1,6 @@
 using Shared.Core;
 using Shared.Infra.Persistence.DbContext;
+using Microsoft.EntityFrameworkCore;
 
 namespace Shared.Infra;
 
@@ -8,18 +9,15 @@ public interface ITenantContextService
     bool ForbiddenAccess(string permission);
     Task InitializeIdentityUser(Identity identity, CancellationToken ct);
     Task InitializeEnvelopeAsync(MessageEnvelopeBase envelope, CancellationToken ct);
-    void InitializeForSystemTenant(Guid orgId, Guid? orgBranchId);
+    Task InitializeForSystemTenantAsync(Guid orgId, Guid orgBranchId, CancellationToken ct = default);
     void InitializeForSystem();
     void SetWorkerBranchContext(OrgBranch branch);
     void Clear();
 }
 
-public sealed class TenantContextService : ITenantContextService
+public sealed class TenantContextService(IAppDbContext db, ITenantContext context) : ITenantContextService
 {
-    private readonly ITenantContext _context;
-    internal TenantContextService(ITenantContext context) { _context = context; }
-
-    public bool ForbiddenAccess(string permission) => _context.Permissions.Count > 0 && !_context.HasPermission(permission);
+    public bool ForbiddenAccess(string permission) => !_context.HasPermission(permission) || !_context.IsInitialized;
 
     private async Task<OrgBranch> GetOrgBranch(Guid orgIdRef, Guid branchIdRef, CancellationToken ct = default)
     {
@@ -77,15 +75,17 @@ public sealed class TenantContextService : ITenantContextService
         context.SetLocationContext(branch.CountryCode, branch.TimeZoneId);
     }
 
-    public void InitializeForSystemTenant(Guid orgId, Guid orgBranchId)
+    public async Task InitializeForSystemTenantAsync(Guid orgId, Guid orgBranchId, CancellationToken ct = default)
     {
-        var branch = await GetOrgBranch(orgId, orgBranchId, CancellationToken.None);
-        SetWorkerBranchContext(branch);
+        var branch = await GetOrgBranch(orgId, orgBranchId, ct);
+
+        _context.SetSystemForTenantContext(orgId, orgBranchId);
+        _context.SetLocationContext(branch.CountryCode, branch.TimeZoneId);
     }
 
     public void InitializeForSystem()
     {
-        context.SetSystemContext();
+        _context.SetSystemContext();
     }
 
     public void SetWorkerBranchContext(OrgBranch branch)

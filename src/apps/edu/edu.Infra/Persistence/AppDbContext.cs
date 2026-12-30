@@ -8,7 +8,7 @@ using Shared.Infra;
 
 namespace Edu.Infra.Persistence;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContextService tenantContextService, ILogger<AppDbContext> logger) : CoreDbContext(options, tenantContextService, logger), IAppDbContext
+public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext tenantContext, ILogger<AppDbContext> logger) : CoreDbContext(options, tenantContext, logger), IAppDbContext
 {
     private const string DefaultSchema = "edu";
 

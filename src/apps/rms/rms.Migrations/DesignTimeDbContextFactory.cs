@@ -23,6 +23,6 @@ public class RmsDesignTimeDbContextFactory : IDesignTimeDbContextFactory<AppDbCo
             b.MigrationsAssembly("rms.Migrations");
             b.MigrationsHistoryTable("__MigrationsHistory", "rms");
         });
-        return new AppDbContext(optionsBuilder.Options, new TenantContextService(new TenantContext()), logger);
+        return new AppDbContext(optionsBuilder.Options, new TenantContext(), logger);
     }
 }

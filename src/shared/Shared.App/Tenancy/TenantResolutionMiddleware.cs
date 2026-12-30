@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using Shared.App.Tenancy;
 using Shared.Core;
 using Shared.Infra;
+using Shared.BAL.Services;
 using Shared.Infra.Persistence.DbContext;
 
 namespace Shared.App.Tenancy;
