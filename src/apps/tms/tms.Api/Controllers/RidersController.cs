@@ -6,6 +6,7 @@ using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
 using TMS.Infra.Persistence;
+using Shared.App.Authorization;
 
 namespace TMS.Api.Controllers;
 
@@ -16,15 +17,12 @@ namespace TMS.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/riders")]
-public class RidersController(AppDbContext db, ITenantContextService tenantContextService) : ControllerBase
+[TenantAuthorize("RMS.riders.read")]
+public class RidersController(AppDbContext db) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<object>> GetAll(
-        [FromQuery] string? search, CancellationToken ct)
+    public async Task<ActionResult<object>> GetAll([FromQuery] string? search, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("TMS.riders.read"))
-            return Forbid();
-
         var query = db.Riders.AsNoTracking()
             .Include(r => r.IdentityVerification)
             .AsQueryable();

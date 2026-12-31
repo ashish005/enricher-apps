@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Shared.Infra;
 using TMS.DomainEntities.Rental;
 using TMS.BAL.Services;
+using Shared.App.Authorization;
 
 namespace TMS.Api.Controllers;
 
@@ -14,7 +15,7 @@ namespace TMS.Api.Controllers;
 [ApiController]
 [Route("api/rental-payments")]
 public class RentalPaymentsController(
-    IEntityService<RentalPayment> service, IPaymentService payments, ITenantContextService tenantContextService) : ControllerBase
+    IEntityService<RentalPayment> service, IPaymentService payments) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<RentalPayment>>> GetAll(CancellationToken ct)
@@ -28,10 +29,9 @@ public class RentalPaymentsController(
     }
 
     [HttpPost("{id:int}/record-cash")]
+    [TenantAuthorize("TMS.payments.record")]
     public async Task<ActionResult<RentalPayment>> RecordCash(int id, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("TMS.payments.record"))
-            return Forbid();
         try { return Ok(await payments.RecordCashAsync(id, ct)); }
         catch (InvalidOperationException ex) { return Conflict(ex.Message); }
     }

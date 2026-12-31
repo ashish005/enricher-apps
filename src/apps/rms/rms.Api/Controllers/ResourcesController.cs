@@ -8,14 +8,12 @@ namespace Rms.Api.Controllers;
 
 [ApiController]
 [Route("api/rms/resources")]
-[Authorize]
-public sealed class ResourcesController(IResourceService resourceService, ITenantContextService tenantContextService) : ControllerBase
+[TenantAuthorize("RMS.projects.read")]
+public sealed class ResourcesController(IResourceService resourceService) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] Guid? moduleId, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("RMS.projects.read"))
-            return Forbid();
         var items = await resourceService.GetResources(moduleId, ct);
         return Ok(items.Select(r => r.GetGridRow()));
     }
@@ -28,19 +26,17 @@ public sealed class ResourcesController(IResourceService resourceService, ITenan
     }
 
     [HttpPost]
+    [TenantAuthorize("RMS.projects.write")]
     public async Task<IActionResult> Create([FromBody] ProjectResource resource, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
-            return Forbid();
         var created = await resourceService.CreateResource(resource, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
     [HttpPut("{id:guid}")]
+    [TenantAuthorize("RMS.projects.write")]
     public async Task<IActionResult> Update(Guid id, [FromBody] ProjectResource resource, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
-            return Forbid();
         try
         {
             var updated = await resourceService.UpdateResource(id, resource, ct);
@@ -53,10 +49,9 @@ public sealed class ResourcesController(IResourceService resourceService, ITenan
     }
 
     [HttpDelete("{id:guid}")]
+    [TenantAuthorize("RMS.projects.write")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
-            return Forbid();
         var deleted = await resourceService.DeleteResource(id, ct);
         return deleted ? NoContent() : NotFound();
     }

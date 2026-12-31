@@ -13,14 +13,12 @@ namespace Rms.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/rms/projects")]
-[Authorize]
-public sealed class ProjectsController(IProjectService projectService, ITenantContextService tenantContextService) : ControllerBase
+[TenantAuthorize("RMS.projects.read")]
+public sealed class ProjectsController(IProjectService projectService) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAll([FromQuery] string? search, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("RMS.projects.read"))
-            return Forbid();
         var items = await projectService.GetProjects(search, ct);
         return Ok(items.Select(p => p.GetGridRow()));
     }
@@ -33,19 +31,17 @@ public sealed class ProjectsController(IProjectService projectService, ITenantCo
     }
 
     [HttpPost]
+    [TenantAuthorize("RMS.projects.write")]
     public async Task<IActionResult> Create([FromBody] Project project, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
-            return Forbid();
         var created = await projectService.CreateProject(project, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
     [HttpPut("{id:guid}")]
+    [TenantAuthorize("RMS.projects.write")]
     public async Task<IActionResult> Update(Guid id, [FromBody] Project project, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
-            return Forbid();
         try
         {
             var updated = await projectService.UpdateProject(id, project, ct);
@@ -58,10 +54,9 @@ public sealed class ProjectsController(IProjectService projectService, ITenantCo
     }
 
     [HttpDelete("{id:guid}")]
+    [TenantAuthorize("RMS.projects.write")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
-            return Forbid();
         var deleted = await projectService.DeleteProject(id, ct);
         return deleted ? NoContent() : NotFound();
     }

@@ -8,7 +8,7 @@ using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Services;
 using Shared.Infra.Messaging;
 
-namespace Shared.BAL;
+namespace Shared.BAL.Services;
 
 public enum InboxProcessingResult
 {

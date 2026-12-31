@@ -8,14 +8,12 @@ namespace Rms.Api.Controllers;
 
 [ApiController]
 [Route("api/rms/modules")]
-[Authorize]
-public sealed class ModulesController(IModuleService moduleService, ITenantContextService tenantContextService) : ControllerBase
+[TenantAuthorize("RMS.projects.read")]
+public sealed class ModulesController(IModuleService moduleService) : ControllerBase
 {
     [HttpGet("project/{projectId:guid}")]
     public async Task<IActionResult> GetByProject(Guid projectId, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("RMS.projects.read"))
-            return Forbid();
         var items = await moduleService.GetModules(projectId, ct);
         return Ok(items.Select(m => m.GetGridRow()));
     }
@@ -28,19 +26,17 @@ public sealed class ModulesController(IModuleService moduleService, ITenantConte
     }
 
     [HttpPost]
+    [TenantAuthorize("RMS.projects.write")]
     public async Task<IActionResult> Create([FromBody] ProjectModule module, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
-            return Forbid();
         var created = await moduleService.CreateModule(module, ct);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
     [HttpPut("{id:guid}")]
+    [TenantAuthorize("RMS.projects.write")]
     public async Task<IActionResult> Update(Guid id, [FromBody] ProjectModule module, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
-            return Forbid();
         try
         {
             var updated = await moduleService.UpdateModule(id, module, ct);
@@ -53,10 +49,9 @@ public sealed class ModulesController(IModuleService moduleService, ITenantConte
     }
 
     [HttpDelete("{id:guid}")]
+    [TenantAuthorize("RMS.projects.write")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("RMS.projects.write"))
-            return Forbid();
         var deleted = await moduleService.DeleteModule(id, ct);
         return deleted ? NoContent() : NotFound();
     }

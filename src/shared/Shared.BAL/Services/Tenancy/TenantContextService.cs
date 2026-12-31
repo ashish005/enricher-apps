@@ -3,12 +3,10 @@ using Shared.Infra;
 using Shared.Infra.Persistence.DbContext;
 using Microsoft.EntityFrameworkCore;
 
-namespace Shared.BAL;
+namespace Shared.BAL.Services;
 
 public interface ITenantContextService
 {
-    bool IsInitialized { get; }
-    bool ForbiddenAccess(string permission);
     Task InitializeForSystemTenantAsync(Guid orgId, Guid orgBranchId, CancellationToken ct = default);
     void InitializeForSystem();
     void Clear();
@@ -16,8 +14,6 @@ public interface ITenantContextService
 
 public sealed class TenantContextService(IAppDbContext db, ITenantContext context) : ITenantContextService
 {
-    public bool IsInitialized => context.IsInitialized;
-    public bool ForbiddenAccess(string permission) => !context.HasPermission(permission) || !context.IsInitialized;
 
     private async Task<OrgBranch> GetOrgBranch(Guid orgIdRef, Guid branchIdRef, CancellationToken ct = default)
     {

@@ -3,7 +3,7 @@ using Shared.Core;
 using Shared.Infra.Persistence.DbContext;
 using Shared.Infra;
 
-namespace Shared.BAL;
+namespace Shared.BAL.Services;
 
 public interface IMessageSecurityContextBuilder
 {

@@ -7,6 +7,7 @@ using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
 using TMS.Enums;
 using TMS.Infra.Persistence;
+using Shared.App.Authorization;
 
 public sealed record RegisterCustomerRequest(
     int ServiceLocationId, string Name, string MobileNo, string EmailId,
@@ -38,15 +39,13 @@ public sealed record ReportOwnDamageRequest(
 /// </summary>
 [ApiController]
 [Route("api/customers")]
-public class CustomerAccountsController(AppDbContext db, ITenantContextService tenantContextService, IRentalService rental) : ControllerBase
+[TenantAuthorize("TMS.customers.read")]
+public class CustomerAccountsController(AppDbContext db, ITenantContext tenantContext, IRentalService rental) : ControllerBase
 {
     /// <summary>Staff customer directory for agreement pickers (tenant-scoped).</summary>
     [HttpGet]
     public async Task<ActionResult<object>> GetAll([FromQuery] string? search, CancellationToken ct)
     {
-        if (tenantContextService.ForbiddenAccess("TMS.customers.read"))
-            return Forbid();
-
         var query = db.Customers.AsNoTracking().AsQueryable();
         if (!string.IsNullOrWhiteSpace(search))
             query = query.Where(c => c.Name.Contains(search) || c.MobileNo.Contains(search) || c.EmailId.Contains(search));
@@ -62,7 +61,7 @@ public class CustomerAccountsController(AppDbContext db, ITenantContextService t
     [HttpPost("register")]
     public async Task<ActionResult<Customer>> Register([FromBody] RegisterCustomerRequest request, CancellationToken ct)
     {
-        var subject = tenantContextService.ExternalSubject;
+        var subject = tenantContext.ExternalSubject;
         if (string.IsNullOrWhiteSpace(subject))
             return Unauthorized("Customer subject/tenant context is required (complete OTP verification first).");
 
@@ -77,7 +76,7 @@ public class CustomerAccountsController(AppDbContext db, ITenantContextService t
         {
             Id = Guid.NewGuid(),
             ExternalSubject = subject,
-            UserId = tenantContextService.UserId,
+            UserId = tenantContextService.GetUserId(),
             Name = request.Name,
             MobileNo = request.MobileNo,
             EmailId = request.EmailId,
@@ -113,7 +112,7 @@ public class CustomerAccountsController(AppDbContext db, ITenantContextService t
     [HttpPut("me")]
     public async Task<ActionResult<Customer>> UpdateMe([FromBody] UpdateCustomerProfileRequest request, CancellationToken ct)
     {
-        var subject = tenantContextService.ExternalSubject;
+        var subject = tenantContext.ExternalSubject;
         if (string.IsNullOrWhiteSpace(subject)) return Unauthorized();
         var customer = await db.Customers.FirstOrDefaultAsync(c => c.ExternalSubject == subject, ct);
         if (customer is null) return NotFound();
@@ -304,7 +303,7 @@ public class CustomerAccountsController(AppDbContext db, ITenantContextService t
 
     private async Task<Customer?> CurrentCustomerAsync(CancellationToken ct)
     {
-        var subject = tenantContextService.ExternalSubject;
+        var subject = tenantContextService.GetExternalSubject();
         if (string.IsNullOrWhiteSpace(subject)) return null;
         return await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.ExternalSubject == subject, ct);
     }
