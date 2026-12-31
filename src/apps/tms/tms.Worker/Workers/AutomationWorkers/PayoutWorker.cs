@@ -29,8 +29,6 @@ public sealed class PayoutWorker(
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
         var db = services.GetRequiredService<AppDbContext>();
-        var tenantContextService = services.GetRequiredService<ITenantContextService>();
-        var timeService = services.GetRequiredService<ITimeZoneService>();
 
         var branches = await db.OrgBranches
             .Where(b => !b.IsDeleted && b.SeedStatusEnum == SeedStatus.Seeded)
@@ -38,7 +36,7 @@ public sealed class PayoutWorker(
 
         foreach (var branch in branches)
         {
-            tenantContextService.SetWorkerBranchContext(branch);
+            base.InitializeWorkerBranchContext(services, branch);
 
             try
             {

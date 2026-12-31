@@ -25,6 +25,8 @@ namespace Microsoft.Extensions.DependencyInjection
 
             services.AddHealthChecks().AddCheck<WorkerHealthCheck>("worker");
 
+            services.AddScoped<IWorkerSecurityContextBuilder, WorkerSecurityContextBuilder>();
+
             services.AddHostedService<BranchSeedWorker>();
             services.AddOutboxHandler<TenantSeedHandler>();
 

@@ -27,8 +27,6 @@ public sealed class RentalAutomationWorker(
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
         var db = services.GetRequiredService<AppDbContext>();
-        var tenantContextService = services.GetRequiredService<ITenantContextService>();
-        var timeService = services.GetRequiredService<ITimeZoneService>();
         var lockService = services.GetRequiredService<IDistributedLockService>();
 
         var branches = await db.OrgBranches
@@ -37,6 +35,8 @@ public sealed class RentalAutomationWorker(
 
         foreach (var branch in branches)
         {
+            base.InitializeWorkerBranchContext(services, branch);
+
             var resource = $"rental:automation:{branch.Id}";
             var holder = WorkerName;
 
@@ -49,8 +49,6 @@ public sealed class RentalAutomationWorker(
 
             try
             {
-                tenantContextService.SetWorkerBranchContext(branch);
-
                 await services.GetRequiredService<IRentalAutomationService>().RunBranchAsync(branch, ct);
             }
             catch (Exception ex)

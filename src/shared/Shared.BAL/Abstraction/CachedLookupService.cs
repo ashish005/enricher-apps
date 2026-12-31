@@ -24,7 +24,7 @@ public abstract class CachedLookupService
 
     protected readonly IAppDbContext Db;
     protected readonly IDistributedCache Cache;
-    protected readonly ITenantContextService TenantContext;
+    protected readonly ITenantContext _tenantContext;
     protected readonly IConfiguration Configuration;
     protected readonly ILogger Logger;
     protected readonly TimeSpan Ttl;
@@ -32,7 +32,7 @@ public abstract class CachedLookupService
     protected CachedLookupService(
         IAppDbContext db,
         IDistributedCache cache,
-        ITenantContextService tenantContextService,
+        ITenantContext tenantContext,
         IConfiguration configuration,
         ILogger logger,
         string cachePrefix = DefaultCachePrefix,
@@ -40,7 +40,7 @@ public abstract class CachedLookupService
     {
         Db = db;
         Cache = cache;
-        TenantContext = tenantContextService;
+        _tenantContext = tenantContext;
         Configuration = configuration;
         Logger = logger;
         CachePrefix = cachePrefix;
@@ -50,10 +50,10 @@ public abstract class CachedLookupService
     protected string CachePrefix { get; }
 
     /// <summary>Builds an org-scoped cache key: {prefix}:{type}:{orgId}.</summary>
-    protected string Key(string type) => $"{CachePrefix}:{type}:{TenantContext.GetOrgId():N}";
+    protected string Key(string type) => $"{CachePrefix}:{type}:{_tenantContext.OrgId:N}";
 
     /// <summary>Builds an org+branch-scoped cache key: {prefix}:{type}:{orgId}:{branchId}.</summary>
-    protected string BranchKey(string type) => $"{CachePrefix}:{type}:{TenantContext.GetOrgId():N}:{TenantContext.GetOrgBranchId():N}";
+    protected string BranchKey(string type) => $"{CachePrefix}:{type}:{_tenantContext.OrgId:N}:{_tenantContext.OrgBranchId:N}";
 
     /// <summary>Cached list retrieval with per-org key.</summary>
     protected async Task<List<T>> GetCachedListAsync<T>(string type, Func<CancellationToken, Task<List<T>>> factory, CancellationToken ct)
@@ -65,7 +65,7 @@ public abstract class CachedLookupService
             var items = JsonSerializer.Deserialize<List<T>>(cached, JsonOptions);
             if (items is not null)
             {
-                Logger.LogDebug("Lookup cache hit: {Type} for org {OrgId}, {Count} items", type, TenantContext.GetOrgId(), items.Count);
+                Logger.LogDebug("Lookup cache hit: {Type} for org {OrgId}, {Count} items", type, _tenantContext.OrgId, items.Count);
                 return items;
             }
         }
@@ -75,7 +75,7 @@ public abstract class CachedLookupService
         {
             AbsoluteExpirationRelativeToNow = Ttl
         }, ct);
-        Logger.LogDebug("Lookup cache miss: {Type} for org {OrgId}, cached {Count} items (TTL {Ttl})", type, TenantContext.GetOrgId(), result.Count, Ttl);
+        Logger.LogDebug("Lookup cache miss: {Type} for org {OrgId}, cached {Count} items (TTL {Ttl})", type, _tenantContext.OrgId, result.Count, Ttl);
         return result;
     }
 
@@ -89,7 +89,7 @@ public abstract class CachedLookupService
             var items = JsonSerializer.Deserialize<List<T>>(cached, JsonOptions);
             if (items is not null)
             {
-                Logger.LogDebug("Lookup cache hit: {Type} for org {OrgId} branch {BranchId}, {Count} items", type, TenantContext.GetOrgId(), TenantContext.GetOrgBranchId(), items.Count);
+                Logger.LogDebug("Lookup cache hit: {Type} for org {OrgId} branch {BranchId}, {Count} items", type, _tenantContext.OrgId, _tenantContext.OrgBranchId, items.Count);
                 return items;
             }
         }
@@ -99,7 +99,7 @@ public abstract class CachedLookupService
         {
             AbsoluteExpirationRelativeToNow = Ttl
         }, ct);
-        Logger.LogDebug("Lookup cache miss: {Type} for org {OrgId} branch {BranchId}, cached {Count} items (TTL {Ttl})", type, TenantContext.GetOrgId(), TenantContext.GetOrgBranchId(), result.Count, Ttl);
+        Logger.LogDebug("Lookup cache miss: {Type} for org {OrgId} branch {BranchId}, cached {Count} items (TTL {Ttl})", type, _tenantContext.OrgId, _tenantContext.OrgBranchId, result.Count, Ttl);
         return result;
     }
 
@@ -113,7 +113,7 @@ public abstract class CachedLookupService
             var dict = JsonSerializer.Deserialize<Dictionary<string, object>>(cached, JsonOptions);
             if (dict is not null)
             {
-                Logger.LogDebug("Lookup cache hit: {Type} for org {OrgId} branch {BranchId}", type, TenantContext.GetOrgId(), TenantContext.GetOrgBranchId());
+                Logger.LogDebug("Lookup cache hit: {Type} for org {OrgId} branch {BranchId}", type, _tenantContext.OrgId, _tenantContext.OrgBranchId);
                 return dict;
             }
         }
@@ -123,7 +123,7 @@ public abstract class CachedLookupService
         {
             AbsoluteExpirationRelativeToNow = Ttl
         }, ct);
-        Logger.LogDebug("Lookup cache miss: {Type} for org {OrgId} branch {BranchId}, cached", type, TenantContext.GetOrgId(), TenantContext.GetOrgBranchId());
+        Logger.LogDebug("Lookup cache miss: {Type} for org {OrgId} branch {BranchId}, cached", type, _tenantContext.OrgId, _tenantContext.OrgBranchId);
         return result;
     }
     protected async Task<Dictionary<string, object>> GetCachedDictionaryAsync(string type, Func<CancellationToken, Task<Dictionary<string, object>>> factory, CancellationToken ct)
@@ -135,7 +135,7 @@ public abstract class CachedLookupService
             var dict = JsonSerializer.Deserialize<Dictionary<string, object>>(cached, JsonOptions);
             if (dict is not null)
             {
-                Logger.LogDebug("Lookup cache hit: {Type} for org {OrgId}", type, TenantContext.GetOrgId());
+                Logger.LogDebug("Lookup cache hit: {Type} for org {OrgId}", type, _tenantContext.OrgId);
                 return dict;
             }
         }
@@ -145,7 +145,7 @@ public abstract class CachedLookupService
         {
             AbsoluteExpirationRelativeToNow = Ttl
         }, ct);
-        Logger.LogDebug("Lookup cache miss: {Type} for org {OrgId}, cached", type, TenantContext.GetOrgId());
+        Logger.LogDebug("Lookup cache miss: {Type} for org {OrgId}, cached", type, _tenantContext.OrgId);
         return result;
     }
 
@@ -156,6 +156,6 @@ public abstract class CachedLookupService
         {
             Cache.Remove(Key(type));
         }
-        Logger.LogInformation("Lookup cache cleared for org {OrgId}", TenantContext.GetOrgId());
+        Logger.LogInformation("Lookup cache cleared for org {OrgId}", _tenantContext.OrgId);
     }
 }

@@ -31,7 +31,6 @@ public sealed class SyncWorker(IServiceScopeFactory scopeFactory, ILogger<SyncWo
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
         var db = services.GetRequiredService<AppDbContext>();
-        var tenantContextService = services.GetRequiredService<ITenantContextService>();
         var lockService = services.GetRequiredService<IDistributedLockService>();
 
         var branches = await db.OrgBranches
@@ -43,6 +42,8 @@ public sealed class SyncWorker(IServiceScopeFactory scopeFactory, ILogger<SyncWo
 
         foreach (var branch in branches)
         {
+            base.InitializeWorkerBranchContext(services, branch);
+
             var resource = $"sync:{branch.Id}";
             var holder = WorkerName;
 
@@ -54,7 +55,6 @@ public sealed class SyncWorker(IServiceScopeFactory scopeFactory, ILogger<SyncWo
 
             try
             {
-                tenantContextService.SetWorkerBranchContext(branch);
                 await SyncBranchAsync(db, services, branch, TimeSpan.FromSeconds(configuration.GetValue("Worker__SyncStepTimeoutSeconds", 120)), ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

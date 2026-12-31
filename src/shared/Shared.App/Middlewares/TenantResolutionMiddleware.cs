@@ -40,7 +40,7 @@ public sealed class TenantResolutionMiddleware
         _logger = logger;
     }
 
-    public async Task InvokeAsync(HttpContext context, ITenantContextService tenantContextService)
+    public async Task InvokeAsync(HttpContext context, ITenantSecurityContextBuilder tenantSecurityContextBuilder)
     {
         var path = context.Request.Path.Value ?? string.Empty;
         var traceId = context.TraceIdentifier;
@@ -94,8 +94,8 @@ public sealed class TenantResolutionMiddleware
                 return;
             }
 
-            await tenantContextService.InitializeIdentityUser(identity, context.RequestAborted);
-            _logger.LogDebug("Tenant context resolved [{TraceId}] {Path}: UserId={UserId}, OrgId={OrgId}, BranchId={BranchId}", traceId, path, identity.UserId, orgId, orgBranch.Id);
+            await tenantSecurityContextBuilder.InitializeIdentityUser(identity, context.RequestAborted);
+            _logger.LogDebug("Tenant context resolved [{TraceId}] {Path}: UserId={UserId}, OrgId={OrgId}, BranchId={OrgBranchId}", traceId, path, identity.UserId, identity.OrgId, identity.OrgBranchId);
 
             await _next(context);
         }

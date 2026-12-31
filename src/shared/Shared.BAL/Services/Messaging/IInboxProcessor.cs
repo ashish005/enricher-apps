@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Shared.Core;
+using Shared.Infra;
 using Shared.Infra.Persistence.DbContext;
 using Shared.Infra.Services;
 using Shared.Infra.Messaging;
@@ -59,7 +60,7 @@ public sealed class InboxProcessor(
 
         // Only tear down a context we initialized ourselves — an API request's
         // tenant context must survive message processing.
-        var initializedByUs = !tenantContextService.IsInitialized;
+        var initializedByUs = !messageSecurityContextBuilder.IsInitialized;
 
         try
         {
@@ -129,7 +130,7 @@ public sealed class InboxProcessor(
             try { await renewal; } catch { /* renewal already logged its own failures */ }
 
             if (initializedByUs)
-                tenantContextService.Clear();
+                messageSecurityContextBuilder.Clear();
         }
     }
 

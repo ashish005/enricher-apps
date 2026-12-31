@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Shared.Core;
 
 namespace Shared.Worker;
 
@@ -87,6 +88,12 @@ public abstract class ResilientWorker(IServiceScopeFactory scopeFactory, ILogger
             _logger.LogInformation("{Worker} stopped", WorkerName);
         }
     }
+
+    protected void InitializeWorkerBranchContext(IServiceProvider services, OrgBranch branch)
+    {
+        services.GetRequiredService<IWorkerSecurityContextBuilder>().InitializeWorkerBranchContext(branch);
+    }
+
 
     private TimeSpan CalculateDelay(bool success, DateTimeOffset cycleStart)
     {

@@ -23,7 +23,6 @@ public sealed class BranchSeedWorker(IServiceScopeFactory scopeFactory, ILogger<
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
-        var tenantContextService = services.GetRequiredService<ITenantContextService>();
         var db = services.GetRequiredService<IAppDbContext>();
         var seedHelper = services.GetRequiredService<SeedHelper>();
 
@@ -42,8 +41,10 @@ public sealed class BranchSeedWorker(IServiceScopeFactory scopeFactory, ILogger<
 
         foreach (var branch in branches)
         {
+            base.InitializeWorkerBranchContext(services, branch);
+
             logger.LogInformation("Processing branch {BranchId}: OrgId={OrgId}, SeedStatusEnum={SeedStatusEnum}, SeedApplied={SeedApplied}", branch.Id, branch.OrgUnitIdRef, branch.SeedStatusEnum, branch.SeedApplied);
-            tenantContextService.SetWorkerBranchContext(branch);
+
             try
             {
                 await seedHelper.SeedBranchAsync(branch.GetSeedReq(), ct);

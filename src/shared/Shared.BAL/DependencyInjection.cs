@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Shared.Infra;
+using Shared.BAL;
 namespace Microsoft.Extensions.DependencyInjection;
 
 public static partial class DependencyInjection

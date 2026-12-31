@@ -48,7 +48,7 @@ public interface IRentalService
     Task<RentalDamage> WaiveDamageAsync(int damageId, CancellationToken ct = default);
 }
 
-public sealed class RentalService(AppDbContext db, ITenantContextService tenant, IPaymentService payments, INotificationService notifications) : IRentalService
+public sealed class RentalService(AppDbContext db, IPaymentService payments, INotificationService notifications) : IRentalService
 {
     public async Task<RentalAgreement> CreateAgreementAsync(CreateAgreementRequest request, CancellationToken ct = default)
     {

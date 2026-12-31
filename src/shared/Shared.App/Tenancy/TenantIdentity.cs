@@ -1,7 +1,5 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
-
-using Shared.BAL;
 namespace Shared.App.Tenancy;
 
 /// <summary>Outcome of parsing the caller identity from the request.</summary>
@@ -9,6 +7,27 @@ public sealed record TenantIdentityParseResult(TenantIdentity? Identity, int? Er
 {
     public static TenantIdentityParseResult Ok(TenantIdentity identity) => new(identity, null, null);
     public static TenantIdentityParseResult Fail(int statusCode, string error) => new(null, statusCode, error);
+}
+
+public sealed record TenantIdentity(
+    Guid UserId,
+    string ExternalSubject,
+    Guid? OrgId,
+    Guid? OrgBranchId,
+    string? BranchName,
+    string? CountryCode,
+    string? TimeZoneId,
+    string? UserType,
+    string? DisplayName,
+    string? Email,
+    string? Phone,
+    IReadOnlySet<Guid> RoleIds,
+    IReadOnlySet<string> Permissions,
+    bool IsRootUser)
+{
+    /// <summary>True when a usable tenant (org) id is present.</summary>
+    public bool HasTenant => OrgId is { } orgId && orgId != Guid.Empty;
+    public bool IsValid => OrgId is { } orgId && orgId != Guid.Empty && OrgBranchId is { } orgBranchId && orgBranchId != Guid.Empty;
 }
 
 /// <summary>
