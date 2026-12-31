@@ -76,7 +76,7 @@ public class CustomerAccountsController(AppDbContext db, ITenantContext tenantCo
         {
             Id = Guid.NewGuid(),
             ExternalSubject = subject,
-            UserId = tenantContextService.GetUserId(),
+            UserId = tenantContext.UserId,
             Name = request.Name,
             MobileNo = request.MobileNo,
             EmailId = request.EmailId,
@@ -303,7 +303,7 @@ public class CustomerAccountsController(AppDbContext db, ITenantContext tenantCo
 
     private async Task<Customer?> CurrentCustomerAsync(CancellationToken ct)
     {
-        var subject = tenantContextService.GetExternalSubject();
+        var subject = tenantContext.ExternalSubject;
         if (string.IsNullOrWhiteSpace(subject)) return null;
         return await db.Customers.AsNoTracking().FirstOrDefaultAsync(c => c.ExternalSubject == subject, ct);
     }
