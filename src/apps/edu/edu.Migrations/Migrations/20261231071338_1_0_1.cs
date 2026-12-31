@@ -110,6 +110,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -131,8 +132,8 @@ namespace edu.Migrations.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    DueDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    AfterDueDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    DueDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
+                    AfterDueDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     FirstRemainder = table.Column<string>(type: "text", nullable: false),
                     SecondRemainder = table.Column<string>(type: "text", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
@@ -157,6 +158,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     IsRefundable = table.Column<bool>(type: "boolean", nullable: true),
                     ExternalAccountRef = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                     SortOrder = table.Column<int>(type: "integer", nullable: true),
@@ -244,10 +246,10 @@ namespace edu.Migrations.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgUnitIdRef = table.Column<Guid>(type: "uuid", nullable: false),
                     OrgBranchIdRef = table.Column<Guid>(type: "uuid", nullable: false),
                     Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                    CountryCode = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
+                    CountryCode = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
                     TimeZoneId = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     ApplyDemoSeed = table.Column<bool>(type: "boolean", nullable: false),
                     SeedApplied = table.Column<bool>(type: "boolean", nullable: false),
@@ -268,26 +270,6 @@ namespace edu.Migrations.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "OrgMembers",
-                schema: "edu",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    OrgUserId = table.Column<Guid>(type: "uuid", nullable: false),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
-                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false),
-                    IsActive = table.Column<bool>(type: "boolean", nullable: false),
-                    IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
-                    IsLocked = table.Column<bool>(type: "boolean", nullable: false),
-                    CreatedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    CreatedBy = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_OrgMembers", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "OrgSessions",
                 schema: "edu",
                 columns: table => new
@@ -295,6 +277,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
                     StartDate = table.Column<DateOnly>(type: "date", nullable: false),
                     EndDate = table.Column<DateOnly>(type: "date", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
@@ -304,40 +287,12 @@ namespace edu.Migrations.Migrations
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_OrgSessions", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "OrgUnits",
-                schema: "edu",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    OrgIdRef = table.Column<Guid>(type: "uuid", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_OrgUnits", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "OrgUsers",
-                schema: "edu",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ExternalUserRef = table.Column<Guid>(type: "uuid", nullable: false),
-                    Name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                    Email = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                    MobileNo = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_OrgUsers", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -400,7 +355,8 @@ namespace edu.Migrations.Migrations
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -413,15 +369,14 @@ namespace edu.Migrations.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    ExternalSubject = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
-                    ExternalAccountRef = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
+                    ExternalSubject = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
+                    ExternalAccountRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     Title = table.Column<string>(type: "text", nullable: true),
                     FName = table.Column<string>(type: "text", nullable: false),
                     LName = table.Column<string>(type: "text", nullable: false),
-                    DOB = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    NationalityId = table.Column<int>(type: "integer", nullable: true),
-                    RegistrationNo = table.Column<string>(type: "text", nullable: false),
-                    RegistrationDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    DOB = table.Column<DateOnly>(type: "date", nullable: true),
+                    RegistrationNo = table.Column<string>(type: "text", nullable: true),
+                    RegistrationDate = table.Column<DateOnly>(type: "date", nullable: true),
                     CasteId = table.Column<int>(type: "integer", nullable: true),
                     ReservationCategoryId = table.Column<int>(type: "integer", nullable: true),
                     Address = table.Column<string>(type: "text", nullable: false),
@@ -437,7 +392,8 @@ namespace edu.Migrations.Migrations
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -452,6 +408,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     ShortName = table.Column<string>(type: "text", nullable: false),
                     IsJuniorBoard = table.Column<bool>(type: "boolean", nullable: false),
                     IsSeniorBoard = table.Column<bool>(type: "boolean", nullable: false),
@@ -478,6 +435,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     MasterType = table.Column<string>(type: "text", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -501,6 +459,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     MasterType = table.Column<string>(type: "text", nullable: false),
                     SortOrder = table.Column<int>(type: "integer", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
@@ -525,6 +484,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     IsDefault = table.Column<bool>(type: "boolean", nullable: true),
                     SortOrder = table.Column<int>(type: "integer", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
@@ -549,6 +509,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     MasterType = table.Column<string>(type: "text", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -622,7 +583,6 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    VendorId = table.Column<int>(type: "integer", nullable: true),
                     ContactNo = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -631,7 +591,8 @@ namespace edu.Migrations.Migrations
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -646,6 +607,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: true),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -670,8 +632,8 @@ namespace edu.Migrations.Migrations
                     Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     No = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
                     TransportId = table.Column<int>(type: "integer", nullable: true),
-                    InsuranceDueOn = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    RoadTaxDueOn = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    InsuranceDueOn = table.Column<DateOnly>(type: "date", nullable: true),
+                    RoadTaxDueOn = table.Column<DateOnly>(type: "date", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
                     IsLocked = table.Column<bool>(type: "boolean", nullable: false),
@@ -728,6 +690,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     StudyLevelId = table.Column<int>(type: "integer", nullable: false),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
                     IsDeleted = table.Column<bool>(type: "boolean", nullable: false),
@@ -804,6 +767,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     StartDate = table.Column<DateOnly>(type: "date", nullable: false),
                     OrgSessionId = table.Column<int>(type: "integer", nullable: false),
                     StudyModeTypeId = table.Column<int>(type: "integer", nullable: true),
@@ -844,6 +808,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     StudyModeTypeId = table.Column<int>(type: "integer", nullable: false),
                     IsDemo = table.Column<bool>(type: "boolean", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
@@ -876,6 +841,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     CalculationType = table.Column<int>(type: "integer", nullable: true),
                     CalculationValue = table.Column<double>(type: "double precision", nullable: false),
                     Remark = table.Column<string>(type: "text", nullable: true),
@@ -951,7 +917,7 @@ namespace edu.Migrations.Migrations
                     CourseCode = table.Column<string>(type: "text", nullable: true),
                     ReservationRemark = table.Column<string>(type: "text", nullable: true),
                     AccreditedByInsitute = table.Column<string>(type: "text", nullable: true),
-                    AccreditationDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    AccreditationDate = table.Column<DateOnly>(type: "date", nullable: true),
                     ParentId = table.Column<int>(type: "integer", nullable: true),
                     DepartmentId = table.Column<int>(type: "integer", nullable: true),
                     TotalSeat = table.Column<int>(type: "integer", nullable: true),
@@ -1007,7 +973,8 @@ namespace edu.Migrations.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Name = table.Column<string>(type: "text", nullable: false),
+                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    Code = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: true),
                     OrgClassId = table.Column<int>(type: "integer", nullable: false),
                     IsDemo = table.Column<bool>(type: "boolean", nullable: true),
                     IsActive = table.Column<bool>(type: "boolean", nullable: false),
@@ -1017,7 +984,8 @@ namespace edu.Migrations.Migrations
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -1141,6 +1109,7 @@ namespace edu.Migrations.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Name = table.Column<string>(type: "text", nullable: false),
+                    Code = table.Column<string>(type: "text", nullable: true),
                     OrgSessionId = table.Column<int>(type: "integer", nullable: false),
                     StudyModeTypeId = table.Column<int>(type: "integer", nullable: false),
                     LevelTypeId = table.Column<int>(type: "integer", nullable: false),
@@ -1252,7 +1221,8 @@ namespace edu.Migrations.Migrations
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -1283,7 +1253,7 @@ namespace edu.Migrations.Migrations
                     LastExamResultDocumentId = table.Column<Guid>(type: "uuid", nullable: true),
                     ApplicationFormNo = table.Column<string>(type: "text", nullable: false),
                     RollNo = table.Column<string>(type: "text", nullable: false),
-                    EnrollmentDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    EnrollmentDate = table.Column<DateOnly>(type: "date", nullable: true),
                     OrgClassId = table.Column<int>(type: "integer", nullable: false),
                     ClassSectionId = table.Column<int>(type: "integer", nullable: false),
                     CourseId = table.Column<int>(type: "integer", nullable: false),
@@ -1302,7 +1272,8 @@ namespace edu.Migrations.Migrations
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -1383,7 +1354,8 @@ namespace edu.Migrations.Migrations
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -1411,10 +1383,10 @@ namespace edu.Migrations.Migrations
                 {
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    ChallanNo = table.Column<string>(type: "text", nullable: false),
+                    ChallanNo = table.Column<string>(type: "character varying(60)", maxLength: 60, nullable: false),
                     StudentBatchId = table.Column<Guid>(type: "uuid", nullable: false),
                     ExternalVoucherRef = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
-                    DueDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    DueDate = table.Column<DateOnly>(type: "date", nullable: false),
                     TotalFee = table.Column<decimal>(type: "numeric", nullable: false),
                     OrgBatchId = table.Column<int>(type: "integer", nullable: true),
                     OrgClassId = table.Column<int>(type: "integer", nullable: true),
@@ -1426,7 +1398,8 @@ namespace edu.Migrations.Migrations
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -1479,7 +1452,8 @@ namespace edu.Migrations.Migrations
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -1519,7 +1493,8 @@ namespace edu.Migrations.Migrations
                     CreatedBy = table.Column<Guid>(type: "uuid", nullable: false),
                     ModifiedDate = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     ModifiedBy = table.Column<Guid>(type: "uuid", nullable: true),
-                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false)
+                    OrgUnitId = table.Column<Guid>(type: "uuid", nullable: false),
+                    OrgBranchId = table.Column<Guid>(type: "uuid", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -1776,10 +1751,10 @@ namespace edu.Migrations.Migrations
                 column: "StudyModeTypeId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_OrgBranches_OrgUnitId_OrgBranchIdRef",
+                name: "IX_OrgBranches_OrgUnitIdRef_OrgBranchIdRef",
                 schema: "edu",
                 table: "OrgBranches",
-                columns: new[] { "OrgUnitId", "OrgBranchIdRef" },
+                columns: new[] { "OrgUnitIdRef", "OrgBranchIdRef" },
                 unique: true,
                 filter: "\"IsDeleted\" = false");
 
@@ -1794,28 +1769,6 @@ namespace edu.Migrations.Migrations
                 schema: "edu",
                 table: "OrgClassSections",
                 column: "OrgClassId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OrgMembers_OrgUserId_OrgUnitId",
-                schema: "edu",
-                table: "OrgMembers",
-                columns: new[] { "OrgUserId", "OrgUnitId" },
-                unique: true,
-                filter: "\"IsDeleted\" = false");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OrgUnits_OrgIdRef",
-                schema: "edu",
-                table: "OrgUnits",
-                column: "OrgIdRef",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OrgUsers_ExternalUserRef",
-                schema: "edu",
-                table: "OrgUsers",
-                column: "ExternalUserRef",
-                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_OutboxMessages_ClaimPending",
@@ -1961,18 +1914,6 @@ namespace edu.Migrations.Migrations
 
             migrationBuilder.DropTable(
                 name: "OrgBranches",
-                schema: "edu");
-
-            migrationBuilder.DropTable(
-                name: "OrgMembers",
-                schema: "edu");
-
-            migrationBuilder.DropTable(
-                name: "OrgUnits",
-                schema: "edu");
-
-            migrationBuilder.DropTable(
-                name: "OrgUsers",
                 schema: "edu");
 
             migrationBuilder.DropTable(

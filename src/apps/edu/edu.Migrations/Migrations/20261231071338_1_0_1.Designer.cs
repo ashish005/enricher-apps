@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace edu.Migrations.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261227220230_1_0_4")]
-    partial class _1_0_4
+    [Migration("20261231071338_1_0_1")]
+    partial class _1_0_1
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -2582,7 +2582,7 @@ namespace edu.Migrations.Migrations
                     b.Property<Guid>("OrgBranchIdRef")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("OrgUnitId")
+                    b.Property<Guid>("OrgUnitIdRef")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("SeedApplied")
@@ -2609,96 +2609,11 @@ namespace edu.Migrations.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OrgUnitId", "OrgBranchIdRef")
+                    b.HasIndex("OrgUnitIdRef", "OrgBranchIdRef")
                         .IsUnique()
                         .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("OrgBranches", "edu");
-                });
-
-            modelBuilder.Entity("Shared.Core.OrgMember", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("CreatedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("CreatedDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsDeleted")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsLocked")
-                        .HasColumnType("boolean");
-
-                    b.Property<Guid>("OrgBranchId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("OrgUnitId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("OrgUserId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OrgUserId", "OrgUnitId")
-                        .IsUnique()
-                        .HasFilter("\"IsDeleted\" = false");
-
-                    b.ToTable("OrgMembers", "edu");
-                });
-
-            modelBuilder.Entity("Shared.Core.OrgUnit", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("OrgIdRef")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OrgIdRef")
-                        .IsUnique();
-
-                    b.ToTable("OrgUnits", "edu");
-                });
-
-            modelBuilder.Entity("Shared.Core.OrgUser", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Email")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<Guid>("ExternalUserRef")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("MobileNo")
-                        .HasMaxLength(30)
-                        .HasColumnType("character varying(30)");
-
-                    b.Property<string>("Name")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ExternalUserRef")
-                        .IsUnique();
-
-                    b.ToTable("OrgUsers", "edu");
                 });
 
             modelBuilder.Entity("Shared.Core.OutboxMessage", b =>
