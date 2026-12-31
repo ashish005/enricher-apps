@@ -32,6 +32,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ITenantContext
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.HasDefaultSchema(DefaultSchema);
+
+        builder.Entity<Employee>()
+            .HasMany(e => e.ManagedProjects)
+            .WithOne(p => p.Manager)
+            .HasForeignKey(p => p.ManagerId);
+
+        builder.Entity<Employee>()
+            .HasMany(e => e.ExecutiveModules)
+            .WithOne(m => m.EmpExecutive)
+            .HasForeignKey(m => m.EmpExecutiveId);
+
+        builder.Entity<Employee>()
+            .HasMany(e => e.ExecutiveResources)
+            .WithOne(r => r.EmpExecutive)
+            .HasForeignKey(r => r.EmpExecutiveId);
+
         base.OnModelCreating(builder);
     }
 }

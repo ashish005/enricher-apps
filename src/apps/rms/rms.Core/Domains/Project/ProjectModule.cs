@@ -23,23 +23,16 @@ namespace RMS.DomainEntities
         public DateOnly? ActualStartDate { get; set; }
         [StringLength(300)]
         public string? StatusRemark { get; set; }
-
-        public DateTimeOffset? AuditedDate { get; set; }
-        [StringLength(300)]
-        public string? AuditerRemark { get; set; }
         public Guid? EmpExecutiveId { get; set; }
-        public Guid? AuditedById { get; set; }
 
         public virtual Project Project { get; set; } = null!;
         public virtual ProjectDivision Division { get; set; } = null!;
         public virtual Employee? EmpExecutive { get; set; }
-        public virtual Employee? AuditedBy { get; set; }
         public virtual ICollection<ProjectProcess> Process { get; set; } = new List<ProjectProcess>();
         public virtual ICollection<ProjectPhaseTracker> StatusTrackers { get; set; } = new List<ProjectPhaseTracker>();
         public virtual ICollection<ProjectResource> Resources { get; set; } = new List<ProjectResource>();
 
-        public ProjectPhaseTracker? CurrentPhase =>
-            StatusTrackers?.OrderByDescending(k => k.ModifiedDate ?? k.CreatedDate).FirstOrDefault();
+        public ProjectPhaseTracker? CurrentPhase => StatusTrackers?.OrderByDescending(k => k.ModifiedDate ?? k.CreatedDate).FirstOrDefault();
 
         public object GetGridRow() => new
         {
@@ -54,9 +47,6 @@ namespace RMS.DomainEntities
             ApprovedCost,
             ActualStartDate,
             StatusRemark,
-            AuditedById,
-            AuditedDate,
-            AuditerRemark,
             Status = CurrentPhase?.OrgWorkflowPhase?.Name,
             Division = Division?.Name,
             EmpExecutive = EmpExecutive?.Name,
@@ -74,9 +64,6 @@ namespace RMS.DomainEntities
             EstimatedStartDate,
             ApprovedCost,
             ActualStartDate,
-            AuditedById,
-            AuditedDate,
-            AuditerRemark,
             Status = CurrentPhase?.OrgWorkflowPhase?.Name,
             EmpExecutiveId,
             EmpExecutive = EmpExecutive?.Name

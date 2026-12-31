@@ -40,14 +40,14 @@ public sealed class TenantResolutionMiddleware
         _logger = logger;
     }
 
-    public async Task InvokeAsync(HttpContext context, ITenantSecurityContextBuilder tenantSecurityContextBuilder)
+    public async Task InvokeAsync(HttpContext context, ITenantContext tenantContext)
     {
         var path = context.Request.Path.Value ?? string.Empty;
         var traceId = context.TraceIdentifier;
 
         if (SkippedPaths.Any(p => path.StartsWith(p, StringComparison.OrdinalIgnoreCase))
             || context.User?.Identity?.IsAuthenticated != true
-            || tenantSecurityContextBuilder.IsInitialized)
+            )
         {
             await _next(context);
             return;
@@ -94,7 +94,15 @@ public sealed class TenantResolutionMiddleware
                 return;
             }
 
-            await tenantSecurityContextBuilder.InitializeIdentityUser(identity, context.RequestAborted);
+            var db = context.RequestServices.GetRequiredService<IAppDbContext>();
+            var ct = context.RequestAborted;
+            var branch = await db.Set<OrgBranch>().AsNoTracking()
+                .FirstOrDefaultAsync(b => b.OrgUnitIdRef == orgId && b.OrgBranchIdRef == externalBranchId.Value && !b.IsDeleted, ct);
+            if (branch is null)
+                throw SecurityErrors.InvalidBranch();
+
+            tenantContext.SetApiTenantContext(orgId, externalBranchId.Value, identity.UserId, identity.ExternalSubject, identity.RoleIds, identity.Permissions);
+            tenantContext.SetLocationContext(branch.CountryCode, branch.TimeZoneId);
             _logger.LogDebug("Tenant context resolved [{TraceId}] {Path}: UserId={UserId}, OrgId={OrgId}, BranchId={OrgBranchId}", traceId, path, identity.UserId, identity.OrgId, identity.OrgBranchId);
 
             await _next(context);

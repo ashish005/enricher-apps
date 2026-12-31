@@ -134,7 +134,7 @@ public sealed class TenantContext : ITenantContext
         _initialized = true;
     }
 
-    private void SetUserContext(Guid userId, string externalSubject, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions)
+    private void SetUserContext(Guid userId, string? externalSubject, IReadOnlySet<Guid> roleIds, IReadOnlySet<string> permissions)
     {
         UserId = userId;
         ExternalSubject = externalSubject;
@@ -182,7 +182,7 @@ public sealed class TenantContext : ITenantContext
 
         ValidateTenant(OrgId, OrgBranchId);
 
-        if (null == UserId || UserId == Guid.Empty)
+        if (UserId == Guid.Empty)
         {
             throw SecurityErrors.TenantAccessDenied();
         }

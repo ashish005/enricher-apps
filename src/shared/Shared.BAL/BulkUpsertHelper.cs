@@ -84,6 +84,7 @@ public static class BulkUpsertHelper
         Action<TModel, TUpdate> updateCallback,
         Action<TModel> deleteCallback)
         where TModel : class
+        where TId : notnull
     {
         var modelDict = modelCollection.ToDictionary(modelId);
 
