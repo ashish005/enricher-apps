@@ -5,7 +5,7 @@ using Shared.App.Tenancy;
 namespace Shared.App.Authorization;
 
 /// <summary>
-/// Centralized API authorization. Applies permission check via ITenantContextService.ForbiddenAccess.
+/// Centralized API authorization. Applies permission check via ITenantSecurityContextBuilder.ForbiddenAccess.
 /// Usage: [TenantAuthorize("TMS.riders.read")]
 /// </summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]

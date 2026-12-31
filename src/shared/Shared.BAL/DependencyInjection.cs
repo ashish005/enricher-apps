@@ -10,8 +10,6 @@ public static partial class DependencyInjection
         services.RegisterSharedInfraServices(configuration);
         services.AddScoped<IInboxProcessor, InboxProcessor>();
         services.AddScoped<IMessageSecurityContextBuilder, MessageSecurityContextBuilder>();
-
-        services.AddScoped<ITenantContextService, TenantContextService>();
         return services;
     }
 }
