@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using RMS.BAL.Services;
 using RMS.DomainEntities;
 using Shared.Infra;
+using Shared.App.Authorization;
 
 namespace Rms.Api.Controllers;
 
