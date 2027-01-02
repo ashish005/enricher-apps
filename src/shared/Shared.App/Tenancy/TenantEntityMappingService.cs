@@ -56,14 +56,14 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
         IEnricherAiClient? aiClient = null,
         IMessagePublisher? publisher = null,
         IMemoryCache? cache = null,
-        IConfiguration? configuration = null)
+        AppConfiguration? configuration = null)
     {
         _logger = logger;
         _aiClient = aiClient;
         _publisher = publisher;
         _cache = cache;
-        _mappingTtl = TimeSpan.FromMinutes(Math.Max(1, configuration?.GetValue("Tenancy:MappingCacheMinutes", 5) ?? 5));
-        _branchTtl = TimeSpan.FromMinutes(Math.Max(1, configuration?.GetValue("Tenancy:BranchCacheMinutes", 30) ?? 30));
+        _mappingTtl = TimeSpan.FromMinutes(Math.Max(1, configuration?.MappingCacheMinutes ?? 5));
+        _branchTtl = TimeSpan.FromMinutes(Math.Max(1, configuration?.BranchCacheMinutes ?? 30));
     }
 
     public async Task<InternalTenantIds> MapTenantAsync(IAppDbContext db, Guid externalOrgIdRef, Guid externalBranchIdRef, CancellationToken ct = default)
@@ -76,11 +76,14 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
 
         var result = await MapTenantUncachedAsync(db, externalOrgIdRef, externalBranchIdRef, ct);
 
-        _cache?.Set(cacheKey, result, _mappingTtl);
+        if (result is not null)
+        {
+            _cache?.Set(cacheKey, result, _mappingTtl);
+        }
         return result;
     }
 
-    private async Task<InternalTenantIds> MapTenantUncachedAsync(IAppDbContext db, Guid externalOrgIdRef, Guid externalBranchIdRef, CancellationToken ct)
+    private async Task<InternalTenantIds?> MapTenantUncachedAsync(IAppDbContext db, Guid externalOrgIdRef, Guid externalBranchIdRef, CancellationToken ct)
     {
         Guid? internalBranchId = null;
         string? countryCode = null;
@@ -92,7 +95,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
             var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.OrgUnitIdRef == externalOrgIdRef && b.OrgBranchIdRef == branchIdRef && !b.IsDeleted, ct);
             var fetched = await FetchBranchAsync(branchIdRef, ct);
 
-            if (fetched is null) return new InternalTenantIds(internalBranchId, countryCode, timeZoneId);
+            if (fetched is null) return null;
 
             if (branch is null)
             {
@@ -152,10 +155,19 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
             branch = null;
         }
 
-        if (branch is null)
+        if (branch is not null)
+        {
+            _logger.LogDebug("Branch {ExternalBranchId} resolved: Name={Name}, CountryCode={CountryCode}, TimeZoneId={TimeZoneId}", externalBranchId, branch.Name, branch.CountryCode, branch.TimeZoneId);
+        }
+        else
+        {
             _logger.LogDebug("Branch {ExternalBranchId} not resolved from enricher-ai-extension; using token claims only", externalBranchId);
+        }
 
-        _cache?.Set(cacheKey, new BranchCacheEntry(branch), _branchTtl);
+        if (branch is not null)
+        {
+            _cache?.Set(cacheKey, new BranchCacheEntry(branch), _branchTtl);
+        }
         return branch;
     }
 }

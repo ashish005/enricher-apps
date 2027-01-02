@@ -21,6 +21,7 @@ public static partial class DependencyInjection
 {
     public static IServiceCollection RegisterSharedInfraServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddSingleton<AppConfiguration>();
         services.AddMemoryCache();
         services.AddDistributedMemoryCache();
 

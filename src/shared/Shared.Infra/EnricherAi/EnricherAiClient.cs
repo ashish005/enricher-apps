@@ -8,12 +8,11 @@ using Shared.Infra.Resilience;
 namespace Shared.Infra.EnricherAi;
 
 /// <summary>Default <see cref="IEnricherAiClient"/> over a shared HttpClient. See interface docs.</summary>
-public sealed class EnricherAiClient(IConfiguration configuration, CircuitBreaker circuitBreaker, ILogger<EnricherAiClient> logger) : IEnricherAiClient
+public sealed class EnricherAiClient(AppConfiguration configuration, CircuitBreaker circuitBreaker, ILogger<EnricherAiClient> logger) : IEnricherAiClient
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
     private readonly CircuitBreaker _circuitBreaker = circuitBreaker;
-
-    private string? BaseUrl => configuration["EnricherAi__BaseUrl"]?.TrimEnd('/');
+    private string? BaseUrl => configuration.EnricherAiBaseUrl;
 
     public async Task<IdentityContextDto?> GetIdentityContextAsync(string externalSubject, CancellationToken ct = default)
     {
@@ -33,40 +32,54 @@ public sealed class EnricherAiClient(IConfiguration configuration, CircuitBreake
         });
     }
 
-    public async Task<IReadOnlyList<TenantRef>> GetTenantsAsync(CancellationToken ct = default)
-    {
-        var json = await GetJsonAsync("/api/v1/Tenant", ct);
-        return json is null ? [] : ParseList(json, el =>
-        {
-            var id = JsonFlex.GetGuid(el, "id", "Id");
-            return id is null ? null : new TenantRef(id.Value, JsonFlex.GetString(el, "name", "Name"));
-        });
-    }
+    // public async Task<IReadOnlyList<TenantRef>> GetTenantsAsync(CancellationToken ct = default)
+    // {
+    //     var json = await GetJsonAsync("/api/v1/Tenant", ct);
+    //     return json is null ? [] : ParseList(json, el =>
+    //     {
+    //         var id = JsonFlex.GetGuid(el, "id", "Id");
+    //         return id is null ? null : new TenantRef(id.Value, JsonFlex.GetString(el, "name", "Name"));
+    //     });
+    // }
 
-    public async Task<IReadOnlyList<BranchRef>> GetBranchesAsync(CancellationToken ct = default)
-    {
-        var json = await GetJsonAsync("/api/v1/Branch", ct);
-        return json is null ? [] : ParseList(json, ParseBranch);
-    }
+    // public async Task<IReadOnlyList<BranchRef>> GetBranchesAsync(CancellationToken ct = default)
+    // {
+    //     var json = await GetJsonAsync("/api/v1/Branch", ct);
+    //     return json is null ? [] : ParseList(json, ParseBranch);
+    // }
 
     public async Task<BranchRef?> GetBranchAsync(Guid branchId, CancellationToken ct = default)
     {
-        var json = await GetJsonAsync($"/api/v1/Branch/{branchId}", ct);
+        var json = await GetJsonAsync($"/api/v1/Branch/{branchId}/branch-sync-info", ct);
         var branch = json is null ? null : Parse(json, ParseBranch);
-        if (branch is not null) return branch;
-        var branches = await GetBranchesAsync(ct);
-        return branches.FirstOrDefault(b => b.Id == branchId);
+        return branch;
     }
+
+    private static readonly string[] BranchIdAliases = ["id", "Id"];
+    private static readonly string[] BranchOrgIdAliases = ["orgId", "tenantId", "orgUnitId", "OrgId", "TenantId", "OrgUnitId"];
+    private static readonly string[] BranchNameAliases = ["name", "Name"];
+    private static readonly string[] BranchCountryAliases = ["countryCode", "CountryCode"];
+    private static readonly string[] BranchTimeZoneAliases = ["timeZoneId", "TimeZoneId", "tz", "Tz"];
+    private static readonly string[] BranchAddressAliases = ["address", "Address"];
+    private static readonly string[] BranchRegionAliases = ["region", "Region"];
+    private static readonly string[] BranchCityAliases = ["city", "City"];
+    private static readonly string[] BranchPostalCodeAliases = ["postalCode", "PostalCode"];
+    private static readonly string[] BranchCurrencyAliases = ["currencyCode", "CurrencyCode"];
 
     private static BranchRef? ParseBranch(JsonElement el)
     {
-        var id = JsonFlex.GetGuid(el, "id", "Id");
+        var id = JsonFlex.GetGuid(el, BranchIdAliases);
         return id is null ? null : new BranchRef(
             id.Value,
-            JsonFlex.GetGuid(el, "orgId", "tenantId", "orgUnitId", "OrgId", "TenantId", "OrgUnitId"),
-            JsonFlex.GetString(el, "name", "Name"),
-            JsonFlex.GetString(el, "countryCode", "CountryCode"),
-            JsonFlex.GetString(el, "timeZoneId", "TimeZoneId", "tz", "Tz"));
+            JsonFlex.GetGuid(el, BranchOrgIdAliases),
+            JsonFlex.GetString(el, BranchNameAliases),
+            JsonFlex.GetString(el, BranchAddressAliases),
+            JsonFlex.GetString(el, BranchCountryAliases),
+            JsonFlex.GetString(el, BranchRegionAliases),
+            JsonFlex.GetString(el, BranchCityAliases),
+            JsonFlex.GetString(el, BranchPostalCodeAliases),
+            JsonFlex.GetString(el, BranchTimeZoneAliases),
+            JsonFlex.GetString(el, BranchCurrencyAliases));
     }
 
     public async Task<PaymentStatusDto?> CreatePaymentRequestAsync(PaymentRequestDto request, CancellationToken ct = default)
@@ -193,7 +206,7 @@ public sealed class EnricherAiClient(IConfiguration configuration, CircuitBreake
     private HttpRequestMessage NewRequest(HttpMethod method, string url)
     {
         var request = new HttpRequestMessage(method, url);
-        var token = configuration["EnricherAi__ServiceToken"];
+        var token = configuration.EnricherAiServiceToken;
         if (!string.IsNullOrWhiteSpace(token))
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return request;

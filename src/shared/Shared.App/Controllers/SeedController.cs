@@ -33,7 +33,7 @@ public sealed class SeedController(IAppDbContext db, ITenantEntityMappingService
 
         // Ensure OrgBranch exists via ITenantEntityMappingService (creates from enricher-ai-extension if missing).
         var mapping = await mappingService.MapTenantAsync(db, req.OrgId, req.OrgBranchId, ct);
-        if (mapping.InternalBranchId is null)
+        if (mapping is null)
         {
             result = Fail("OrgBranch could not be resolved.");
             return Ok(result);

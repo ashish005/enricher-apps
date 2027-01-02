@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
+using Shared.Infra;
 using Shared.Infra.EnricherAi;
 
 namespace Shared.App.Identity;
@@ -32,7 +34,7 @@ public sealed class IdentityUserResult
 /// shared <see cref="IEnricherAiClient"/>. Bounds role/deactivation revocation latency;
 /// unreachable + no cache → null → middleware denies.
 /// </summary>
-public sealed class IdentitySessionService(IConfiguration configuration, IMemoryCache cache, IEnricherAiClient enricherAi) : IIdentitySessionService
+public sealed class IdentitySessionService(AppConfiguration configuration, IMemoryCache cache, IEnricherAiClient enricherAi) : IIdentitySessionService
 {
     public async Task<IdentityUserResult?> ValidateSessionAsync(string externalSubject, CancellationToken ct = default)
     {
@@ -58,7 +60,7 @@ public sealed class IdentitySessionService(IConfiguration configuration, IMemory
             Permissions = dto.Permissions,
         };
 
-        var ttlMinutes = configuration.GetValue("Identity__SessionCacheMinutes", 5);
+        var ttlMinutes = configuration.IdentitySessionCacheMinutes;
         cache.Set(cacheKey, result, TimeSpan.FromMinutes(Math.Max(1, ttlMinutes)));
         return result;
     }

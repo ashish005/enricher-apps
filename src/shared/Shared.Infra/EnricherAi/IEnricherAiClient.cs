@@ -1,10 +1,7 @@
 namespace Shared.Infra.EnricherAi;
 
-/// <summary>Tenant reference synced from enricher-ai-extension.</summary>
-public sealed record TenantRef(Guid Id, string? Name);
-
 /// <summary>Branch reference synced from enricher-ai-extension (Phase 3.2).</summary>
-public sealed record BranchRef(Guid Id, Guid? OrgId, string? Name, string? CountryCode, string? TimeZoneId);
+public sealed record BranchRef(Guid Id, Guid? OrgId, string? Name, string? Address, string? CountryCode, string? Region, string? City, string? PostalCode, string? TimeZoneId, string? CurrencyCode, bool? ApplyDemoSeed = false);
 
 /// <summary>Identity context resolved by external subject (hybrid fallback, Phase 1).</summary>
 public sealed record IdentityContextDto(
@@ -69,8 +66,6 @@ public sealed record AccountProvisionResultDto(string? ExternalUserId, string? E
 public interface IEnricherAiClient
 {
     Task<IdentityContextDto?> GetIdentityContextAsync(string externalSubject, CancellationToken ct = default);
-    Task<IReadOnlyList<TenantRef>> GetTenantsAsync(CancellationToken ct = default);
-    Task<IReadOnlyList<BranchRef>> GetBranchesAsync(CancellationToken ct = default);
 
     /// <summary>Single branch by external id (tenant-mapping fetch on first encounter); list-fallback when the single endpoint is unavailable.</summary>
     Task<BranchRef?> GetBranchAsync(Guid branchId, CancellationToken ct = default);

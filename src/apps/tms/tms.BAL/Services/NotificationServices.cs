@@ -71,11 +71,11 @@ public interface INotificationDeliveryService
     Task ProcessBranchAsync(OrgBranch branch, CancellationToken ct = default);
 }
 
-public sealed class NotificationDeliveryService(AppDbContext db, IConfiguration configuration, ILogger<NotificationDeliveryService> logger) : INotificationDeliveryService
+public sealed class NotificationDeliveryService(AppDbContext db, AppConfiguration configuration, ILogger<NotificationDeliveryService> logger) : INotificationDeliveryService
 {
     public async Task ProcessBranchAsync(OrgBranch branch, CancellationToken ct = default)
     {
-        var maxAttempts = Math.Max(1, configuration.GetValue("Notification:MaxAttempts", 3));
+        var maxAttempts = Math.Max(1, configuration.NotificationMaxAttempts);
         var pending = await db.Notifications
             .Where(n => n.OrgUnitId == branch.OrgUnitIdRef && n.OrgBranchId == branch.OrgBranchIdRef
                 && n.DeliveryStatus == NotificationDeliveryStatus.Pending && !n.IsDeleted)

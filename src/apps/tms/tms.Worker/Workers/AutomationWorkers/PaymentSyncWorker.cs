@@ -20,12 +20,12 @@ namespace TMS.Worker.Workers;
 /// Cash payments skip execution and only receive voucher sync.
 /// </summary>
 public sealed class PaymentSyncWorker(
-    IServiceScopeFactory scopeFactory, ILogger<PaymentSyncWorker> logger, IConfiguration configuration)
+    IServiceScopeFactory scopeFactory, ILogger<PaymentSyncWorker> logger, AppConfiguration configuration)
     : ResilientWorker(scopeFactory, logger)
 {
     protected override string WorkerName => nameof(PaymentSyncWorker);
-    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.GetValue("Worker__PaymentSyncMinutes", 5));
-    protected override int BatchSize => configuration.GetValue("Worker__PaymentSyncBatchSize", 50);
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.WorkerPaymentSyncMinutes);
+    protected override int BatchSize => configuration.WorkerPaymentSyncBatchSize;
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {

@@ -19,12 +19,12 @@ namespace TMS.Worker.Workers;
 /// next recurrence; this worker only fills gaps.
 /// </summary>
 public sealed class InspectionSweepWorker(
-    IServiceScopeFactory scopeFactory, ILogger<InspectionSweepWorker> logger, IConfiguration configuration)
+    IServiceScopeFactory scopeFactory, ILogger<InspectionSweepWorker> logger, AppConfiguration configuration)
     : ResilientWorker(scopeFactory, logger)
 {
     protected override string WorkerName => nameof(InspectionSweepWorker);
-    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.GetValue("Worker__InspectionSweepMinutes", 60));
-    protected override int BatchSize => configuration.GetValue("Worker__InspectionSweepBatchSize", 50);
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.WorkerInspectionSweepMinutes);
+    protected override int BatchSize => configuration.WorkerInspectionSweepBatchSize;
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {

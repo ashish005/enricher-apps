@@ -17,12 +17,12 @@ namespace TMS.Worker.Workers;
 /// completion deposit refunds. All generated rows are idempotency-keyed.
 /// </summary>
 public sealed class RentalAutomationWorker(
-    IServiceScopeFactory scopeFactory, ILogger<RentalAutomationWorker> logger, IConfiguration configuration)
+    IServiceScopeFactory scopeFactory, ILogger<RentalAutomationWorker> logger, AppConfiguration configuration)
     : ResilientWorker(scopeFactory, logger)
 {
     protected override string WorkerName => nameof(RentalAutomationWorker);
-    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.GetValue("Worker__RentalAutomationMinutes", 60));
-    protected override int BatchSize => configuration.GetValue("Worker__RentalAutomationBatchSize", 50);
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.WorkerRentalAutomationMinutes);
+    protected override int BatchSize => configuration.WorkerRentalAutomationBatchSize;
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {

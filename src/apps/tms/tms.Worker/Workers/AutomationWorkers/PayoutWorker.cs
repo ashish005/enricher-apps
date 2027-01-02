@@ -19,12 +19,12 @@ namespace TMS.Worker.Workers;
 /// payout-day guard + existence checks make it idempotent.
 /// </summary>
 public sealed class PayoutWorker(
-    IServiceScopeFactory scopeFactory, ILogger<PayoutWorker> logger, IConfiguration configuration)
+    IServiceScopeFactory scopeFactory, ILogger<PayoutWorker> logger, AppConfiguration configuration)
     : ResilientWorker(scopeFactory, logger)
 {
     protected override string WorkerName => nameof(PayoutWorker);
-    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.GetValue("Worker__PayoutMinutes", 60));
-    protected override int BatchSize => configuration.GetValue("Worker__PayoutBatchSize", 50);
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.WorkerPayoutMinutes);
+    protected override int BatchSize => configuration.WorkerPayoutBatchSize;
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {

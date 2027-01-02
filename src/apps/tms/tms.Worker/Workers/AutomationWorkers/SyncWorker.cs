@@ -21,12 +21,12 @@ namespace TMS.Worker.Workers;
 /// This complements the dedicated workers (calculation, seeding, heavy jobs) rather
 /// than replacing them; every step is idempotent and keyed, so concurrent runs are safe.
 /// </summary>
-public sealed class SyncWorker(IServiceScopeFactory scopeFactory, ILogger<SyncWorker> logger, IConfiguration configuration)
+public sealed class SyncWorker(IServiceScopeFactory scopeFactory, ILogger<SyncWorker> logger, AppConfiguration configuration)
     : ResilientWorker(scopeFactory, logger)
 {
     protected override string WorkerName => nameof(SyncWorker);
-    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.GetValue("Worker__SyncMinutes", 5));
-    protected override int BatchSize => configuration.GetValue("Worker__SyncBatchSize", 50);
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.WorkerSyncMinutes);
+    protected override int BatchSize => configuration.WorkerSyncBatchSize;
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
@@ -55,7 +55,7 @@ public sealed class SyncWorker(IServiceScopeFactory scopeFactory, ILogger<SyncWo
 
             try
             {
-                await SyncBranchAsync(db, services, branch, TimeSpan.FromSeconds(configuration.GetValue("Worker__SyncStepTimeoutSeconds", 120)), ct);
+                await SyncBranchAsync(db, services, branch, TimeSpan.FromSeconds(configuration.WorkerSyncStepTimeoutSeconds), ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {

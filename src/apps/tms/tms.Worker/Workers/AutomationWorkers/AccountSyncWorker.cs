@@ -17,12 +17,12 @@ namespace TMS.Worker.Workers;
 /// (and subject-less rider) accounts into enricher-ai-extension, stamping ExternalSubject.
 /// </summary>
 public sealed class AccountSyncWorker(
-    IServiceScopeFactory scopeFactory, ILogger<AccountSyncWorker> logger, IConfiguration configuration)
+    IServiceScopeFactory scopeFactory, ILogger<AccountSyncWorker> logger, AppConfiguration configuration)
     : ResilientWorker(scopeFactory, logger)
 {
     protected override string WorkerName => nameof(AccountSyncWorker);
-    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.GetValue("Worker__AccountSyncMinutes", 1));
-    protected override int BatchSize => configuration.GetValue("Worker__AccountSyncBatchSize", 50);
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.WorkerAccountSyncMinutes);
+    protected override int BatchSize => configuration.WorkerAccountSyncBatchSize;
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {

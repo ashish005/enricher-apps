@@ -25,7 +25,8 @@ public sealed class TenantResolutionMiddleware
         "/health",
         "/healthz",
         "/swagger",
-        "/favicon.ico"
+        "/favicon.ico",
+        "/api/v1/seed/tenant"
     };
 
     private readonly RequestDelegate _next;

@@ -15,11 +15,11 @@ namespace Shared.Worker;
 /// security context from a system envelope via <see cref="IMessageSecurityContextBuilder"/>,
 /// then delegates to <see cref="ITenantSeedService"/> for idempotent per-branch seeding.
 /// </summary>
-public sealed class BranchSeedWorker(IServiceScopeFactory scopeFactory, ILogger<BranchSeedWorker> logger, IConfiguration configuration) : ResilientWorker(scopeFactory, logger)
+public sealed class BranchSeedWorker(IServiceScopeFactory scopeFactory, ILogger<BranchSeedWorker> logger, AppConfiguration configuration) : ResilientWorker(scopeFactory, logger)
 {
     protected override string WorkerName => nameof(BranchSeedWorker);
-    protected override TimeSpan PollInterval => TimeSpan.FromSeconds(configuration.GetValue("Worker__BranchSeedMinutes", 10));
-    protected override int BatchSize => configuration.GetValue("Worker__BranchSeedBatchSize", 50);
+    protected override TimeSpan PollInterval => TimeSpan.FromSeconds(configuration.WorkerBranchSeedMinutes);
+    protected override int BatchSize => configuration.WorkerBranchSeedBatchSize;
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {

@@ -17,12 +17,12 @@ namespace TMS.Worker.Workers;
 /// external channels retry up to Notification__MaxAttempts then terminate Failed.
 /// </summary>
 public sealed class NotificationDeliveryWorker(
-    IServiceScopeFactory scopeFactory, ILogger<NotificationDeliveryWorker> logger, IConfiguration configuration)
+    IServiceScopeFactory scopeFactory, ILogger<NotificationDeliveryWorker> logger, AppConfiguration configuration)
     : ResilientWorker(scopeFactory, logger)
 {
     protected override string WorkerName => nameof(NotificationDeliveryWorker);
-    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.GetValue("Worker__NotificationDeliveryMinutes", 5));
-    protected override int BatchSize => configuration.GetValue("Worker__NotificationDeliveryBatchSize", 50);
+    protected override TimeSpan PollInterval => TimeSpan.FromMinutes(configuration.WorkerNotificationDeliveryMinutes);
+    protected override int BatchSize => configuration.WorkerNotificationDeliveryBatchSize;
 
     protected override async Task ExecuteCycleAsync(IServiceProvider services, CancellationToken ct)
     {
