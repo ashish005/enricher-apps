@@ -26,12 +26,36 @@ public static partial class DependencyInjection
         services.AddDistributedMemoryCache();
 
         services.RegistereInfraPersistenceServices(configuration);
-        services.AddScoped<IEnricherAiClient, EnricherAiClient>();
+
+        services.AddHttpContextAccessor();
+        services.RegisterInfraHttpClients(configuration);  // Generic authenticated HTTP client (reusable by API and Worker)
+
 
         // Circuit breaker shared across all EnricherAiClient calls; trips when the
         // ai-extension is flaky so workers fail fast and degrade gracefully.
         var resilience = configuration.GetSection("Resilience").Get<CircuitBreakerOptions>() ?? new CircuitBreakerOptions();
         services.AddSingleton(new CircuitBreaker(resilience));
+
+        services.AddResiliencePipeline("messaging",
+            builder =>
+            {
+                builder
+                    .AddRetry(new RetryStrategyOptions
+                    {
+                        MaxRetryAttempts = 5,
+                        Delay = TimeSpan.FromSeconds(2),
+                        BackoffType = DelayBackoffType.Exponential,
+                        UseJitter = true
+                    })
+                    .AddCircuitBreaker(new CircuitBreakerStrategyOptions
+                    {
+                        FailureRatio = 0.5,
+                        SamplingDuration = TimeSpan.FromSeconds(30),
+                        MinimumThroughput = 20,
+                        BreakDuration = TimeSpan.FromSeconds(15)
+                    })
+                    .AddTimeout(TimeSpan.FromSeconds(30));
+            });
 
         // ---------- Messaging ----------
         var messaging = configuration.GetSection(MessagingOptions.SectionName).Get<MessagingOptions>() ?? new MessagingOptions();

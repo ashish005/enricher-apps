@@ -95,28 +95,31 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
             var branch = await db.Set<OrgBranch>().FirstOrDefaultAsync(b => b.OrgUnitIdRef == externalOrgIdRef && b.OrgBranchIdRef == branchIdRef && !b.IsDeleted, ct);
             var fetched = await FetchBranchAsync(branchIdRef, ct);
 
-            if (fetched is null) return null;
-
             if (branch is null)
             {
+                // Creating a branch needs ai-ext data (name/country/timezone); without it we can't proceed.
+                if (fetched is null) return null;
+
                 branch = new OrgBranch
                 {
                     Id = Guid.NewGuid(),
                     OrgUnitIdRef = externalOrgIdRef,
                     OrgBranchIdRef = branchIdRef,
-                    Name = fetched?.Name,
-                    CountryCode = fetched?.CountryCode,
-                    TimeZoneId = fetched?.TimeZoneId,
+                    Name = fetched.Name,
+                    CountryCode = fetched.CountryCode,
+                    TimeZoneId = fetched.TimeZoneId,
                     IsActive = true,
                     SeedStatusEnum = SeedStatus.None
                 };
                 db.Set<OrgBranch>().Add(branch);
             }
-            else
+            else if (fetched is not null)
             {
-                branch.Name = fetched?.Name;
-                branch.CountryCode = fetched?.CountryCode;
-                branch.TimeZoneId = fetched?.TimeZoneId;
+                // Best-effort refresh — an unreachable ai-ext must not fail tenant mapping
+                // for a branch we already have.
+                branch.Name = fetched.Name;
+                branch.CountryCode = fetched.CountryCode;
+                branch.TimeZoneId = fetched.TimeZoneId;
             }
             await db.SaveChangesAsync(ct);
 

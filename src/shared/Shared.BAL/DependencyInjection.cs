@@ -8,6 +8,8 @@ public static partial class DependencyInjection
     public static IServiceCollection RegisterSharedBalServices(this IServiceCollection services, IConfiguration configuration)
     {
         services.RegisterSharedInfraServices(configuration);
+        services.RegisterExternalHttpServices(configuration);
+
         services.AddScoped<IInboxProcessor, InboxProcessor>();
         services.AddScoped<IMessageSecurityContextBuilder, MessageSecurityContextBuilder>();
         return services;

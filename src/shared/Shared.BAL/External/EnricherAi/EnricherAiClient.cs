@@ -170,7 +170,11 @@ public sealed class EnricherAiClient(AppConfiguration configuration, CircuitBrea
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "EnricherAi GET {Path} failed after retries", path);
+            // Caller/timeout cancellation is expected under the 3s branch-fetch budget — Debug, not Warning.
+            if (ex is OperationCanceledException && ct.IsCancellationRequested)
+                logger.LogDebug(ex, "EnricherAi GET {Path} canceled", path);
+            else
+                logger.LogWarning(ex, "EnricherAi GET {Path} failed after retries", path);
             return null;
         }
     }

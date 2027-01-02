@@ -34,7 +34,6 @@ namespace Microsoft.Extensions.DependencyInjection
 
             services.AddMemoryCache();
             services.AddProblemDetails();
-            services.AddHttpContextAccessor();
 
             services.AddLogging(logging =>
             {
