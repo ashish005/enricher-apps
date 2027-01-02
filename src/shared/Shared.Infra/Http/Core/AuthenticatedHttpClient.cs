@@ -18,6 +18,9 @@ public interface IAuthenticatedHttpClient
 
     Task<T> PostAsync<T>(string requestUri, object? body = null, CancellationToken ct = default);
 
+    /// <summary>POST with extra per-request headers (e.g. Idempotency-Key).</summary>
+    Task<T> PostAsync<T>(string requestUri, object? body, IDictionary<string, string>? headers, CancellationToken ct = default);
+
     Task<T> PutAsync<T>(string requestUri, object? body = null, CancellationToken ct = default);
 
     Task<T> PatchAsync<T>(string requestUri, object? body = null, CancellationToken ct = default);
@@ -62,10 +65,19 @@ public sealed class AuthenticatedHttpClient : IAuthenticatedHttpClient
         return await DeserializeAsync<T>(response, requestUri, ct, _jsonOptions).ConfigureAwait(false);
     }
 
-    public async Task<T> PostAsync<T>(string requestUri, object? body = null, CancellationToken ct = default)
+    public Task<T> PostAsync<T>(string requestUri, object? body = null, CancellationToken ct = default)
+        => PostAsync<T>(requestUri, body, null, ct);
+
+    public async Task<T> PostAsync<T>(string requestUri, object? body, IDictionary<string, string>? headers, CancellationToken ct = default)
     {
-        var content = CreateJsonContent(body);
-        var response = await SendWithRetryAsync(() => _httpClient.PostAsync(requestUri, content, ct), ct).ConfigureAwait(false);
+        var response = await SendWithRetryAsync(() =>
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, requestUri) { Content = CreateJsonContent(body) };
+            if (headers is not null)
+                foreach (var header in headers)
+                    request.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            return _httpClient.SendAsync(request, ct);
+        }, ct).ConfigureAwait(false);
         return await DeserializeAsync<T>(response, requestUri, ct, _jsonOptions).ConfigureAwait(false);
     }
 

@@ -1,5 +1,3 @@
-namespace Shared.Infra.EnricherAi;
-
 /// <summary>Branch reference synced from enricher-ai-extension (Phase 3.2).</summary>
 public sealed record BranchRef(Guid Id, Guid? OrgId, string? Name, string? Address, string? CountryCode, string? Region, string? City, string? PostalCode, string? TimeZoneId, string? CurrencyCode, bool? ApplyDemoSeed = false);
 

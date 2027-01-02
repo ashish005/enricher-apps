@@ -3,15 +3,16 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Polly;
+using Polly.CircuitBreaker;
+using Polly.Retry;
 using Shared.Infra;
-using Shared.Infra.EnricherAi;
 using Shared.Infra.Messaging;
 using Shared.Infra.Messaging.Providers;
 using Shared.Infra.Messaging.Providers.Aws;
 using Shared.Infra.Messaging.Providers.Kafka;
 using Shared.Core;
 using Shared.Infra.Persistence.DbContext;
-using Shared.Infra.Resilience;
 using Shared.Infra.Services;
 using Shared.Infra.Services.Abstraction;
 
@@ -30,11 +31,6 @@ public static partial class DependencyInjection
         services.AddHttpContextAccessor();
         services.RegisterInfraHttpClients(configuration);  // Generic authenticated HTTP client (reusable by API and Worker)
 
-
-        // Circuit breaker shared across all EnricherAiClient calls; trips when the
-        // ai-extension is flaky so workers fail fast and degrade gracefully.
-        var resilience = configuration.GetSection("Resilience").Get<CircuitBreakerOptions>() ?? new CircuitBreakerOptions();
-        services.AddSingleton(new CircuitBreaker(resilience));
 
         services.AddResiliencePipeline("messaging",
             builder =>

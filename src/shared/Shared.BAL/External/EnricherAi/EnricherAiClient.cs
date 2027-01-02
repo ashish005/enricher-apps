@@ -1,24 +1,45 @@
-using System.Net.Http.Headers;
-using System.Text;
 using System.Text.Json;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Shared.Infra.Resilience;
+using Microsoft.Extensions.Options;
+using Shared.Infra.Http;
 
-namespace Shared.Infra.EnricherAi;
-
-/// <summary>Default <see cref="IEnricherAiClient"/> over a shared HttpClient. See interface docs.</summary>
-public sealed class EnricherAiClient(AppConfiguration configuration, CircuitBreaker circuitBreaker, ILogger<EnricherAiClient> logger) : IEnricherAiClient
+/// <summary>
+/// Configuration for the enricher-ai-extension downstream API. Bound from the
+/// <c>EnricherAi</c> section: non-secret settings (AuthType, AuthHeaderName, Timeout)
+/// live in appsettings.json; BaseUrl and ApiKey come from .env
+/// (<c>EnricherAi__BaseUrl</c>, <c>EnricherAi__ApiKey</c>).
+/// </summary>
+public sealed class EnricherAiOptions : DownstreamApiOptions
 {
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
-    private readonly CircuitBreaker _circuitBreaker = circuitBreaker;
-    private string? BaseUrl => configuration.EnricherAiBaseUrl;
+    public const string SectionName = "ExternalApis:EnricherApi";
+}
+
+/// <summary>
+/// Default <see cref="IEnricherAiClient"/> over the shared downstream HTTP pipeline
+/// (<see cref="IAuthenticatedHttpClient"/>): named HttpClient with ApiKey auth,
+/// correlation ID, default headers, retry on transient failures and a configurable
+/// timeout — all driven by the <c>EnricherAi</c> config section.
+/// All methods degrade gracefully: when <c>EnricherAi__BaseUrl</c> is unset or a call
+/// fails they return null/empty so polling workers retry later and the identity
+/// fallback fails closed.
+/// </summary>
+public sealed class EnricherAiClient : DownstreamServiceBase, IEnricherAiClient
+{
+    private readonly ILogger<EnricherAiClient> _logger;
+    private readonly EnricherAiOptions _options;
+
+    public EnricherAiClient(IAuthenticatedHttpClient client, IOptions<EnricherAiOptions> options, ILogger<EnricherAiClient> logger)
+        : base(client)
+    {
+        _options = options.Value;
+        _logger = logger;
+    }
 
     public async Task<IdentityContextDto?> GetIdentityContextAsync(string externalSubject, CancellationToken ct = default)
     {
-        var json = await GetJsonAsync($"/api/v1/identity/by-subject/{Uri.EscapeDataString(externalSubject)}", ct);
-        if (json is null) return null;
-        return Parse(json, root =>
+        var el = await GetJsonAsync($"/api/v1/identity/by-subject/{Uri.EscapeDataString(externalSubject)}", ct);
+        if (el is null) return null;
+        return Parse(el.Value, root =>
         {
             var orgId = JsonFlex.GetGuid(root, "orgId", "tenantId", "OrgId", "TenantId");
             return orgId is null ? null : new IdentityContextDto(
@@ -32,27 +53,10 @@ public sealed class EnricherAiClient(AppConfiguration configuration, CircuitBrea
         });
     }
 
-    // public async Task<IReadOnlyList<TenantRef>> GetTenantsAsync(CancellationToken ct = default)
-    // {
-    //     var json = await GetJsonAsync("/api/v1/Tenant", ct);
-    //     return json is null ? [] : ParseList(json, el =>
-    //     {
-    //         var id = JsonFlex.GetGuid(el, "id", "Id");
-    //         return id is null ? null : new TenantRef(id.Value, JsonFlex.GetString(el, "name", "Name"));
-    //     });
-    // }
-
-    // public async Task<IReadOnlyList<BranchRef>> GetBranchesAsync(CancellationToken ct = default)
-    // {
-    //     var json = await GetJsonAsync("/api/v1/Branch", ct);
-    //     return json is null ? [] : ParseList(json, ParseBranch);
-    // }
-
     public async Task<BranchRef?> GetBranchAsync(Guid branchId, CancellationToken ct = default)
     {
-        var json = await GetJsonAsync($"/api/v1/Branch/{branchId}/branch-sync-info", ct);
-        var branch = json is null ? null : Parse(json, ParseBranch);
-        return branch;
+        var el = await GetJsonAsync($"/api/v1/Branch/{branchId}/branch-sync-info", ct);
+        return el is null ? null : Parse(el.Value, ParseBranch);
     }
 
     private static readonly string[] BranchIdAliases = ["id", "Id"];
@@ -84,7 +88,7 @@ public sealed class EnricherAiClient(AppConfiguration configuration, CircuitBrea
 
     public async Task<PaymentStatusDto?> CreatePaymentRequestAsync(PaymentRequestDto request, CancellationToken ct = default)
     {
-        var body = JsonSerializer.Serialize(new
+        var el = await PostJsonAsync("/api/v1/payments/requests", new
         {
             idempotencyKey = request.IdempotencyKey,
             amount = request.Amount,
@@ -92,20 +96,19 @@ public sealed class EnricherAiClient(AppConfiguration configuration, CircuitBrea
             paymentMethod = request.PaymentMethod,
             partyRef = request.PartyRef,
             description = request.Description,
-        });
-        var json = await PostJsonAsync("/api/v1/payments/requests", body, request.IdempotencyKey, ct);
-        return json is null ? null : ParsePaymentStatus(json);
+        }, request.IdempotencyKey, ct);
+        return el is null ? null : ParsePaymentStatus(el.Value);
     }
 
     public async Task<PaymentStatusDto?> GetPaymentStatusAsync(string idempotencyKey, CancellationToken ct = default)
     {
-        var json = await GetJsonAsync($"/api/v1/payments/status/{Uri.EscapeDataString(idempotencyKey)}", ct);
-        return json is null ? null : ParsePaymentStatus(json);
+        var el = await GetJsonAsync($"/api/v1/payments/status/{Uri.EscapeDataString(idempotencyKey)}", ct);
+        return el is null ? null : ParsePaymentStatus(el.Value);
     }
 
     public async Task<string?> CreateVoucherAsync(VoucherRequestDto request, CancellationToken ct = default)
     {
-        var body = JsonSerializer.Serialize(new
+        var el = await PostJsonAsync("/api/v1/finance/vouchers", new
         {
             idempotencyKey = request.IdempotencyKey,
             amount = request.Amount,
@@ -113,14 +116,13 @@ public sealed class EnricherAiClient(AppConfiguration configuration, CircuitBrea
             paymentMethod = request.PaymentMethod,
             externalPaymentRef = request.ExternalPaymentRef,
             description = request.Description,
-        });
-        var json = await PostJsonAsync("/api/v1/finance/vouchers", body, request.IdempotencyKey, ct);
-        return json is null ? null : Parse(json, root => JsonFlex.GetString(root, "voucherRef", "externalVoucherRef", "VoucherRef", "id", "Id"));
+        }, request.IdempotencyKey, ct);
+        return el is null ? null : Parse(el.Value, root => JsonFlex.GetString(root, "voucherRef", "externalVoucherRef", "VoucherRef", "id", "Id"));
     }
 
     public async Task<string?> CreateFinanceDocumentAsync(FinanceDocumentRequestDto request, CancellationToken ct = default)
     {
-        var body = JsonSerializer.Serialize(new
+        var el = await PostJsonAsync("/api/v1/finance/documents", new
         {
             idempotencyKey = request.IdempotencyKey,
             kind = request.Kind,
@@ -128,140 +130,82 @@ public sealed class EnricherAiClient(AppConfiguration configuration, CircuitBrea
             currencyCode = request.CurrencyCode,
             partyRef = request.PartyRef,
             description = request.Description,
-        });
-        var json = await PostJsonAsync("/api/v1/finance/documents", body, request.IdempotencyKey, ct);
-        return json is null ? null : Parse(json, root => JsonFlex.GetString(root, "documentRef", "externalInvoiceId", "id", "Id"));
+        }, request.IdempotencyKey, ct);
+        return el is null ? null : Parse(el.Value, root => JsonFlex.GetString(root, "documentRef", "externalInvoiceId", "id", "Id"));
     }
 
     public async Task<AccountProvisionResultDto?> ProvisionAccountAsync(AccountProvisionRequestDto request, CancellationToken ct = default)
     {
-        var body = JsonSerializer.Serialize(new
+        var el = await PostJsonAsync("/api/v1/accounts/provision", new
         {
             idempotencyKey = request.IdempotencyKey,
             email = request.Email,
             mobileNo = request.MobileNo,
             displayName = request.DisplayName,
             role = request.Role,
-        });
-        var json = await PostJsonAsync("/api/v1/accounts/provision", body, request.IdempotencyKey, ct);
-        return json is null ? null : Parse(json, root => new AccountProvisionResultDto(
+        }, request.IdempotencyKey, ct);
+        return el is null ? null : Parse(el.Value, root => new AccountProvisionResultDto(
             JsonFlex.GetString(root, "externalUserId", "userId", "UserId", "id", "Id"),
             JsonFlex.GetString(root, "externalSubject", "subject", "ExternalSubject", "Sub")));
     }
 
-    private async Task<string?> GetJsonAsync(string path, CancellationToken ct)
+    private bool IsConfigured => !string.IsNullOrWhiteSpace(_options.BaseUrl);
+
+    private async Task<JsonElement?> GetJsonAsync(string path, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(BaseUrl)) return null;
+        if (!IsConfigured) return null;
         try
         {
-            return await _circuitBreaker.ExecuteAsync(async _ =>
-                await RetryPolicy.ExecuteAsync(async c =>
-                {
-                    using var request = NewRequest(HttpMethod.Get, BaseUrl + path);
-                    using var response = await Http.SendAsync(request, c);
-                    return response.IsSuccessStatusCode ? await response.Content.ReadAsStringAsync(c) : null;
-                }, 3, TimeSpan.FromSeconds(1), ct),
-                "enricher-ai", ct);
-        }
-        catch (CircuitBreakerOpenException ex)
-        {
-            logger.LogWarning(ex, "EnricherAi circuit open — degrading GET {Path}", path);
-            return null;
+            return await Client.GetAsync<JsonElement>(path, ct);
         }
         catch (Exception ex)
         {
-            // Caller/timeout cancellation is expected under the 3s branch-fetch budget — Debug, not Warning.
-            if (ex is OperationCanceledException && ct.IsCancellationRequested)
-                logger.LogDebug(ex, "EnricherAi GET {Path} canceled", path);
-            else
-                logger.LogWarning(ex, "EnricherAi GET {Path} failed after retries", path);
+            LogFailure("GET", path, ex);
             return null;
         }
     }
 
-    private async Task<string?> PostJsonAsync(string path, string body, string idempotencyKey, CancellationToken ct)
+    private async Task<JsonElement?> PostJsonAsync(string path, object body, string? idempotencyKey, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(BaseUrl)) return null;
+        if (!IsConfigured) return null;
         try
         {
-            return await _circuitBreaker.ExecuteAsync(async _ =>
-                await RetryPolicy.ExecuteAsync(async c =>
-                {
-                    using var request = NewRequest(HttpMethod.Post, BaseUrl + path);
-                    request.Content = new StringContent(body, Encoding.UTF8, "application/json");
-                    request.Headers.TryAddWithoutValidation("Idempotency-Key", idempotencyKey);
-                    using var response = await Http.SendAsync(request, c);
-                    return response.IsSuccessStatusCode ? await response.Content.ReadAsStringAsync(c) : null;
-                }, 3, TimeSpan.FromSeconds(1), ct),
-                "enricher-ai", ct);
-        }
-        catch (CircuitBreakerOpenException ex)
-        {
-            logger.LogWarning(ex, "EnricherAi circuit open — degrading POST {Path}", path);
-            return null;
+            var headers = idempotencyKey is null
+                ? null
+                : new Dictionary<string, string> { ["Idempotency-Key"] = idempotencyKey };
+            return await Client.PostAsync<JsonElement>(path, body, headers, ct);
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "EnricherAi POST {Path} failed after retries", path);
+            LogFailure("POST", path, ex);
             return null;
         }
     }
 
-    private HttpRequestMessage NewRequest(HttpMethod method, string url)
+    private void LogFailure(string method, string path, Exception ex)
     {
-        var request = new HttpRequestMessage(method, url);
-        var token = configuration.EnricherAiServiceToken;
-        if (!string.IsNullOrWhiteSpace(token))
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        return request;
+        // Cancellation under a caller/timeout budget is routine — Debug; real failures are Warning.
+        if (ex is OperationCanceledException)
+            _logger.LogDebug(ex, "EnricherAi {Method} {Path} canceled", method, path);
+        else
+            _logger.LogWarning(ex, "EnricherAi {Method} {Path} failed", method, path);
     }
 
-    private static T? Parse<T>(string json, Func<JsonElement, T?> selector) where T : class
+    private static T? Parse<T>(JsonElement root, Func<JsonElement, T?> selector) where T : class
     {
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
-            var root = doc.RootElement;
-            if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("data", out var data)
-                && data.ValueKind != JsonValueKind.Null && data.ValueKind != JsonValueKind.Array)
-                root = data;
-            return root.ValueKind == JsonValueKind.Object ? selector(root) : null;
-        }
-        catch (JsonException)
-        {
-            return null;
-        }
+        if (root.ValueKind != JsonValueKind.Object) return null;
+        // Unwrap a { "data": {...} } envelope when present.
+        if (root.TryGetProperty("data", out var data)
+            && data.ValueKind is JsonValueKind.Object)
+            root = data;
+        return selector(root);
     }
 
-    private static IReadOnlyList<T> ParseList<T>(string json, Func<JsonElement, T?> selector) where T : class
-    {
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
-            var root = doc.RootElement;
-            if (root.ValueKind == JsonValueKind.Object)
-            {
-                foreach (var prop in new[] { "data", "items", "result" })
-                    if (root.TryGetProperty(prop, out var arr) && arr.ValueKind == JsonValueKind.Array)
-                        root = arr;
-            }
-            if (root.ValueKind != JsonValueKind.Array) return [];
-            var list = new List<T>();
-            foreach (var el in root.EnumerateArray())
-                if (selector(el) is { } item) list.Add(item);
-            return list;
-        }
-        catch (JsonException)
-        {
-            return [];
-        }
-    }
-
-    private static PaymentStatusDto? ParsePaymentStatus(string json) =>
-        Parse(json, root => new PaymentStatusDto(
-            JsonFlex.GetString(root, "externalPaymentRef", "ExternalPaymentRef", "reference", "Reference"),
-            JsonFlex.GetString(root, "status", "Status"),
-            JsonFlex.GetDecimal(root, "confirmedAmount", "ConfirmedAmount", "amount", "Amount")));
+    private static PaymentStatusDto? ParsePaymentStatus(JsonElement root) =>
+        Parse(root, el => new PaymentStatusDto(
+            JsonFlex.GetString(el, "externalPaymentRef", "ExternalPaymentRef", "reference", "Reference"),
+            JsonFlex.GetString(el, "status", "Status"),
+            JsonFlex.GetDecimal(el, "confirmedAmount", "ConfirmedAmount", "amount", "Amount")));
 }
 
 /// <summary>Lenient JSON property readers (ai-ext payload casing varies by endpoint).</summary>
