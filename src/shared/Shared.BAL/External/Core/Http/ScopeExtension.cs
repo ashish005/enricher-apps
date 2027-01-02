@@ -17,9 +17,9 @@ namespace Microsoft.Extensions.DependencyInjection
         public static IServiceCollection RegisterBALCoreHttpClients(this IServiceCollection services, IConfiguration configuration)
         {
             // Additional OAuth providers under TokenAuthentication:<name> sections.
-            foreach (var child in configuration.GetSection("TokenAuthentication").GetChildren())
+            foreach (var child in configuration.GetSection(TokenAuthenticationOptions.SectionName).GetChildren())
             {
-                var sectionName = $"TokenAuthentication:{child.Key}";
+                var sectionName = $"{TokenAuthenticationOptions.SectionName}:{child.Key}";
                 services
                     .AddOptions<TokenAuthenticationOptions>(sectionName)
                     .BindConfiguration(sectionName)
