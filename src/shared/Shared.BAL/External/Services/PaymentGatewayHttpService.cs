@@ -1,5 +1,5 @@
 using System.Net;
-using Shared.Infra.Http;
+using Shared.BAL.Http;
 using Microsoft.Extensions.Logging;
 
 public sealed class PaymentGatewayOptions : DownstreamApiOptions

@@ -61,7 +61,7 @@ public sealed record AccountProvisionResultDto(string? ExternalUserId, string? E
 /// (Tenant/Branch GETs); payment/voucher/account endpoints are conventions to
 /// re-verify against the deployed ai-extension build.
 /// </summary>
-public interface IEnricherAiClient
+public interface IEnricherApiClient
 {
     Task<IdentityContextDto?> GetIdentityContextAsync(string externalSubject, CancellationToken ct = default);
 

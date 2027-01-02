@@ -12,12 +12,7 @@ public interface IMessageConsumerReconfigurer
     /// will stop draining the old channel and start draining the new one on the
     /// next cycle. In-flight messages complete before the switch takes effect.
     /// </summary>
-    Task ReconfigureAsync(
-        string consumerName,
-        string destination,
-        MessageProvider provider,
-        CancellationToken ct = default);
-
+    Task ReconfigureAsync(string consumerName, string destination, MessageProvider provider, CancellationToken ct = default);
     /// <summary>Returns the currently configured destination/provider for a consumer.</summary>
     (string Destination, MessageProvider Provider) GetConfiguration(string consumerName);
 }

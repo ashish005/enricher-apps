@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Infra.EnricherAi;
 using Shared.Infra.Services;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
@@ -25,7 +24,7 @@ public interface IRentalAutomationService
 
 public sealed class RentalAutomationService(
     AppDbContext db, IPaymentService payments, INotificationService notifications,
-    IEnricherAiClient aiClient, ILogger<RentalAutomationService> logger) : IRentalAutomationService
+    IEnricherApiClient aiClient, ILogger<RentalAutomationService> logger) : IRentalAutomationService
 {
     public async Task RunBranchAsync(OrgBranch branch, CancellationToken ct = default)
     {

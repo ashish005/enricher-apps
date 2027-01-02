@@ -30,10 +30,7 @@ public sealed class ConsumerReconfigController(IMessagePublisher publisher) : Co
     /// <param name="consumerName">Name of the registered consumer (from <c>AddMessageConsumer</c>).</param>
     /// <param name="req">New destination and provider.</param>
     [HttpPost("{consumerName}/reconfigure")]
-    public async Task<IActionResult> Reconfigure(
-        string consumerName,
-        [FromBody] ReconfigureConsumerReq req,
-        CancellationToken ct)
+    public async Task<IActionResult> Reconfigure(string consumerName, [FromBody] ReconfigureConsumerReq req, CancellationToken ct)
     {
         await publisher.PublishAsync(req with { ConsumerName = consumerName }, ct);
 

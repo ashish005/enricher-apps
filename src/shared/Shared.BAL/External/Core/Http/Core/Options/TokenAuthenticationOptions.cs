@@ -1,4 +1,4 @@
-namespace Shared.Infra.Http;
+namespace Shared.BAL.Http;
 
 public sealed class TokenAuthenticationOptions
 {

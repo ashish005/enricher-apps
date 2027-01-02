@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Infra.EnricherAi;
 using TMS.DomainEntities;
 using TMS.Infra.Persistence;
 
@@ -21,7 +20,7 @@ public interface IAccountSyncService
 }
 
 public sealed class AccountSyncService(
-    AppDbContext db, IEnricherAiClient aiClient, ILogger<AccountSyncService> logger) : IAccountSyncService
+    AppDbContext db, IEnricherApiClient aiClient, ILogger<AccountSyncService> logger) : IAccountSyncService
 {
     public async Task SyncBranchAsync(OrgBranch branch, CancellationToken ct = default)
     {

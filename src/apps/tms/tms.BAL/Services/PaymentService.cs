@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra;
-using Shared.Infra.EnricherAi;
 using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
@@ -32,7 +31,7 @@ public interface IPaymentService
     Task RecomputeDamageAsync(RentalDamage damage, CancellationToken ct = default);
 }
 
-public sealed class PaymentService(IAppDbContext db, IEnricherAiClient aiClient, INotificationService notifications, ILogger<PaymentService> logger) : IPaymentService
+public sealed class PaymentService(IAppDbContext db, IEnricherApiClient aiClient, INotificationService notifications, ILogger<PaymentService> logger) : IPaymentService
 {
     private static readonly string[] SuccessStatuses = ["Success", "Succeeded", "Completed", "Confirmed", "Paid"];
 

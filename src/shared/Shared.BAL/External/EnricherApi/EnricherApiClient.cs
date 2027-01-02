@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Shared.Infra.Http;
+using Shared.BAL.Http;
 
 /// <summary>
 /// Configuration for the enricher-ai-extension downstream API. Bound from the
@@ -9,13 +9,13 @@ using Shared.Infra.Http;
 /// live in appsettings.json; BaseUrl and ApiKey come from .env
 /// (<c>EnricherAi__BaseUrl</c>, <c>EnricherAi__ApiKey</c>).
 /// </summary>
-public sealed class EnricherAiOptions : DownstreamApiOptions
+public sealed class EnricherApiOptions : DownstreamApiOptions
 {
-    public const string SectionName = "ExternalApis:EnricherApi";
+    public const string SectionName = "EnricherAi";
 }
 
 /// <summary>
-/// Default <see cref="IEnricherAiClient"/> over the shared downstream HTTP pipeline
+/// Default <see cref="IEnricherApiClient"/> over the shared downstream HTTP pipeline
 /// (<see cref="IAuthenticatedHttpClient"/>): named HttpClient with ApiKey auth,
 /// correlation ID, default headers, retry on transient failures and a configurable
 /// timeout — all driven by the <c>EnricherAi</c> config section.
@@ -23,13 +23,11 @@ public sealed class EnricherAiOptions : DownstreamApiOptions
 /// fails they return null/empty so polling workers retry later and the identity
 /// fallback fails closed.
 /// </summary>
-public sealed class EnricherAiClient : DownstreamServiceBase, IEnricherAiClient
+public sealed class EnricherApiClient : DownstreamServiceBase, IEnricherApiClient
 {
-    private readonly ILogger<EnricherAiClient> _logger;
-    private readonly EnricherAiOptions _options;
-
-    public EnricherAiClient(IAuthenticatedHttpClient client, IOptions<EnricherAiOptions> options, ILogger<EnricherAiClient> logger)
-        : base(client)
+    private readonly ILogger<EnricherApiClient> _logger;
+    private readonly EnricherApiOptions _options;
+    public EnricherApiClient(IAuthenticatedHttpClient client, IOptions<EnricherApiOptions> options, ILogger<EnricherApiClient> logger) : base(client)
     {
         _options = options.Value;
         _logger = logger;

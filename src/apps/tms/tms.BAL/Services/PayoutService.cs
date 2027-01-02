@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Infra.EnricherAi;
 using Shared.Infra.Services;
 using TMS.DomainEntities;
 using TMS.DomainEntities.Rental;
@@ -27,7 +26,7 @@ public interface IPayoutService
 }
 
 public sealed class PayoutService(
-    AppDbContext db, IEnricherAiClient aiClient, INotificationService notifications,
+    AppDbContext db, IEnricherApiClient aiClient, INotificationService notifications,
     ILogger<PayoutService> logger) : IPayoutService
 {
     private sealed record Period(DateOnly Start, DateOnly EndExclusive);

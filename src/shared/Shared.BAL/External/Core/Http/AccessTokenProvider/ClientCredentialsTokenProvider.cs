@@ -3,7 +3,7 @@ using System.Net.Http.Headers;
 using IdentityModel.Client;
 using Microsoft.Extensions.Options;
 
-namespace Shared.Infra.Http;
+namespace Shared.BAL.Http;
 /// <summary>
 /// Obtains and caches OAuth 2.0 client credentials access tokens.
 /// Tokens are cached in-memory with a refresh-before-expiry buffer to avoid

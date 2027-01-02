@@ -1,4 +1,4 @@
-namespace Shared.Infra.Http.Handlers;
+namespace Shared.BAL.Http.Handlers;
 
 /// <summary>
 /// Delegating handler that applies default headers to every outgoing request.

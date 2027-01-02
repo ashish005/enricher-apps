@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using Shared.Infra.Http;
-using Shared.Infra.Http.Handlers;
+using Shared.BAL.Http;
+using Shared.BAL.Http.Handlers;
 
 namespace Microsoft.Extensions.DependencyInjection
 {
@@ -14,7 +14,7 @@ namespace Microsoft.Extensions.DependencyInjection
         /// Supports multiple OAuth providers via keyed <see cref="IAccessTokenProvider"/>
         /// registrations under each <c>TokenAuthentication:{name}</c> config section.
         /// </summary>
-        public static IServiceCollection RegisterInfraHttpClients(this IServiceCollection services, IConfiguration configuration)
+        public static IServiceCollection RegisterBALCoreHttpClients(this IServiceCollection services, IConfiguration configuration)
         {
             // Additional OAuth providers under TokenAuthentication:<name> sections.
             foreach (var child in configuration.GetSection("TokenAuthentication").GetChildren())

@@ -7,7 +7,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Shared.App;
 using Shared.Infra;
-using Shared.Infra.EnricherAi;
 using Shared.Infra.Services;
 using Shared.App.Identity;
 using Shared.App.Tenancy;

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Http;
 
-namespace Shared.Infra.Http.Handlers;
+namespace Shared.BAL.Http.Handlers;
 
 /// <summary>
 /// Delegating handler that propagates a correlation ID from the incoming request

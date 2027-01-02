@@ -1,7 +1,7 @@
 using System.Net.Http;
 using Microsoft.Extensions.Options;
 
-namespace Shared.Infra.Http;
+namespace Shared.BAL.Http;
 
 public interface IAccessTokenProvider
 {

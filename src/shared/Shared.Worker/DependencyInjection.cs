@@ -1,6 +1,5 @@
 using Shared.Worker;
 using Shared.Infra;
-using Shared.Infra.EnricherAi;
 using Shared.Infra.Services;
 using Shared.Infra.Handlers;
 

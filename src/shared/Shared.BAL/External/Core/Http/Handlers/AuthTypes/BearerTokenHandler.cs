@@ -1,7 +1,7 @@
 using System.Net.Http.Headers;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Shared.Infra.Http.Handlers;
+namespace Shared.BAL.Http.Handlers;
 
 /// <summary>
 /// Delegating handler that injects a cached OAuth 2.0 client-credentials bearer token

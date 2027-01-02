@@ -1,7 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.Logging;
 
-namespace Shared.Infra.Http;
+namespace Shared.BAL.Http;
 
 /// <summary>
 /// Marker interface for downstream API services. Each downstream API gets

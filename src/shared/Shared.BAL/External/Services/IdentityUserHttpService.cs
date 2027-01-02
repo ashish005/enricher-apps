@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text.Json;
-using Shared.Infra.Http;
+using Shared.BAL.Http;
 using Microsoft.Extensions.Logging;
 
 public sealed class IdentityApiOptions : DownstreamApiOptions

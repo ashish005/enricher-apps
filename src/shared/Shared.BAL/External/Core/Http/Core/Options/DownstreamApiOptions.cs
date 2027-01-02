@@ -1,4 +1,4 @@
-namespace Shared.Infra.Http;
+namespace Shared.BAL.Http;
 
 /// <summary>
 /// Authentication flavor used when calling a downstream API.

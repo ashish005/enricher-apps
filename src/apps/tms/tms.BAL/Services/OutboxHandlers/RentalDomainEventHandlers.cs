@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Infra.EnricherAi;
 using Shared.Infra.Messaging.Handlers;
 using Shared.Infra.Persistence.DbContext;
 using TMS.DomainEntities;
@@ -84,7 +83,7 @@ public sealed class LeaseInstallmentGeneratedHandler(
         });
 
         var db = services.GetRequiredService<IAppDbContext>();
-        var aiClient = services.GetRequiredService<IEnricherAiClient>();
+        var aiClient = services.GetRequiredService<IEnricherApiClient>();
         var notifications = services.GetRequiredService<INotificationService>();
 
         var agreement = await db.Set<RentalAgreement>()

@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace Shared.Infra.Http;
+namespace Shared.BAL.Http;
 
 /// <summary>
 /// Typed exception thrown when a downstream API call fails.

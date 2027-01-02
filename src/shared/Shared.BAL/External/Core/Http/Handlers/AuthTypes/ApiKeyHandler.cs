@@ -1,6 +1,6 @@
 using System.Net.Http.Headers;
 
-namespace Shared.Infra.Http.Handlers;
+namespace Shared.BAL.Http.Handlers;
 
 /// <summary>
 /// Delegating handler that injects a static API key into outgoing requests as a header,

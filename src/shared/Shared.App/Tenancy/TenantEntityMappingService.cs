@@ -5,7 +5,6 @@ using Microsoft.Extensions.Logging;
 
 using Shared.Core;
 using Shared.Infra;
-using Shared.Infra.EnricherAi;
 using Shared.Infra.Messaging;
 using Shared.Infra.Persistence.DbContext;
 
@@ -20,7 +19,7 @@ public sealed record InternalTenantIds(Guid? InternalBranchId, string? CountryCo
 ///   OrgId (claim)        → used directly as OrgUnitIdRef
 ///   OrgBranchId (claim)  → used directly as OrgBranchIdRef
 /// A missing OrgBranch row is populated from enricher-ai-extension via
-/// <see cref="IEnricherAiClient"/> (name/country/timezone are not in the token).
+/// <see cref="IEnricherApiClient"/> (name/country/timezone are not in the token).
 /// Results are cached in <see cref="IMemoryCache"/> (Tenancy:MappingCacheMinutes,
 /// default 5) so the hot path costs zero DB round-trips; branch fetches are cached
 /// separately (Tenancy:BranchCacheMinutes, default 30).
@@ -37,7 +36,7 @@ public interface ITenantEntityMappingService
 public sealed class TenantEntityMappingService : ITenantEntityMappingService
 {
     private readonly ILogger<TenantEntityMappingService> _logger;
-    private readonly IEnricherAiClient? _aiClient;
+    private readonly IEnricherApiClient? _aiClient;
     private readonly IMessagePublisher? _publisher;
     private readonly IMemoryCache? _cache;
     private readonly TimeSpan _mappingTtl;
@@ -53,7 +52,7 @@ public sealed class TenantEntityMappingService : ITenantEntityMappingService
 
     public TenantEntityMappingService(
         ILogger<TenantEntityMappingService> logger,
-        IEnricherAiClient? aiClient = null,
+        IEnricherApiClient? aiClient = null,
         IMessagePublisher? publisher = null,
         IMemoryCache? cache = null,
         AppConfiguration? configuration = null)

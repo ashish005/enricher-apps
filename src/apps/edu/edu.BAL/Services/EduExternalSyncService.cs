@@ -3,7 +3,6 @@ using Edu.CoreEntities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
-using Shared.Infra.EnricherAi;
 
 namespace Edu.BAL.Services;
 
@@ -23,7 +22,7 @@ public interface IEduExternalSyncService
 }
 
 public sealed class EduExternalSyncService(
-    AppDbContext db, IEnricherAiClient aiClient, ILogger<EduExternalSyncService> logger) : IEduExternalSyncService
+    AppDbContext db, IEnricherApiClient aiClient, ILogger<EduExternalSyncService> logger) : IEduExternalSyncService
 {
     public async Task SyncOrgAsync(Guid orgUnitId, CancellationToken ct = default)
     {

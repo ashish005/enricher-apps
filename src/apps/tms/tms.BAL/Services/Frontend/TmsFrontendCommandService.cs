@@ -2,7 +2,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Shared.Core;
 using Shared.Infra;
-using Shared.Infra.EnricherAi;
 using Shared.Infra.Persistence.DbContext;
 using System.Text.Json;
 using TMS.DomainEntities;
@@ -33,7 +32,7 @@ public interface ITmsFrontendCommandService
 public sealed class TmsFrontendCommandService(
     IAppDbContext db,
     IInspectionService inspections,
-    IEnricherAiClient aiClient) : ITmsFrontendCommandService
+    IEnricherApiClient aiClient) : ITmsFrontendCommandService
 {
     // ==================== Vehicle / Driver ====================
 

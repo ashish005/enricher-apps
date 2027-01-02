@@ -2,7 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 
-namespace Shared.Infra.Http;
+namespace Shared.BAL.Http;
 
 /// <summary>
 /// High-level abstraction for making authenticated HTTP calls to downstream APIs.
